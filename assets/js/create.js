@@ -1,7 +1,8 @@
 /* 디어모먼트 — create wizard */
 
 import { $, $$, esc, store, toast, fileToPhoto, encodeGift, shareLink, copyText, sheet, todayISO, OPEN_AT, fmtDate, weekday } from './core.js';
-import { buildLetter, buildQuiz, buildGeneric, countCliche, deCliche, addressOf } from './letter.js';
+import { buildLetter, buildQuiz, buildGeneric, countCliche, deCliche, addressOf, scanText } from './letter.js';
+import { RULES, polish } from './humanize.js';
 import { openPlans } from './plans.js';
 import { priceOf, won, PLANS, grantPairCoupon } from './promos.js';
 import { getKey, setKey, getModel, setModel, FREE_MODELS, generateLetter, DEFAULT_MODEL } from './openrouter.js';
@@ -249,13 +250,13 @@ function autosize() {
   ta.style.height = Math.max(340, ta.scrollHeight + 8) + 'px';
 }
 function paintLetterMeta() {
-  const n = countCliche(ta.value);
+  const sc = scanText(ta.value);
   const badge = $('#clicheBadge');
-  if (n) {
-    badge.textContent = `뻔한 표현 ${n}개`;
+  if (sc.total) {
+    badge.textContent = `AI 티 ${sc.total}곳 · 눌러서 보기`;
     badge.classList.add('is-warn');
   } else {
-    badge.textContent = '뻔한 표현 0개 · AI 티 없음';
+    badge.textContent = 'AI 티 0곳 · 37패턴 통과';
     badge.classList.remove('is-warn');
   }
   $('#letterCount').textContent = `${ta.value.replace(/\s/g, '').length}자`;
@@ -285,6 +286,41 @@ ta.addEventListener('input', () => {
 $('#restoreLetter').addEventListener('click', () => {
   state.letterTouched = false;
   ensureLetter(true);
+});
+
+$('#clicheBadge').addEventListener('click', () => {
+  const sc = scanText(ta.value);
+  const rows = RULES.map(r => {
+    const hit = sc.hits.find(h => h.id === r.id);
+    return `<li class="${hit ? 'is-hit' : ''}">
+      <span class="pat-no">${String(r.id).padStart(2, '0')}</span>
+      <span class="pat-name">${r.name}</span>
+      <span class="pat-hint">${r.hint}</span>
+      <b class="pat-count">${hit ? hit.count + '곳' : '—'}</b>
+    </li>`;
+  }).join('');
+  sheet({
+    title: '한국어 AI 티 필터',
+    body: `
+      <p class="tiny" style="margin-bottom:12px">IsaacEryn/humanizer-ko 의 37패턴 중 편지에 실제로 나타나는 ${RULES.length}가지를 검사합니다. 걸린 표현은 문장을 지우지 않고 담백한 말로 바꿉니다.</p>
+      <div class="pat-sum ${sc.total ? 'is-warn' : ''}">
+        <b>${sc.total}</b><span>곳 · ${sc.total ? '지금 편지에서 찾았어요' : '지금 편지는 통과했어요'}</span>
+      </div>
+      <ul class="pat-list">${rows}</ul>
+      <p class="tiny" style="margin-top:12px">사실은 건드리지 않습니다. 별명·날짜·사건 단어는 그대로 둡니다.</p>`,
+    foot: sc.total ? `<button type="button" class="btn btn--ink btn--block" id="patFix">한 번에 다듬기</button>` : ''
+  }).el.querySelectorAll && null;
+  const w = document.querySelector('.sheet-wrap:last-of-type');
+  const fix = w && w.querySelector('#patFix');
+  if (fix) fix.addEventListener('click', () => {
+    const r = polish(ta.value);
+    ta.value = r.text;
+    state.letter = r.text;
+    state.letterTouched = true;
+    autosize(); paintLetterMeta(); save();
+    toast(`AI 티 ${r.before}곳을 ${r.after}곳으로 줄였어요`);
+    w.querySelector('.sheet-x').click();
+  });
 });
 
 $('#cleanToggle').addEventListener('change', e => {
@@ -385,7 +421,7 @@ async function runAI() {
   state.letter = tidy.text;
   state.letterTouched = true;
   autosize(); paintLetterMeta(); save();
-  toast(before ? `AI 초안에서 뻔한 표현 ${before}곳을 걷어냈어요` : 'AI로 다듬었어요');
+  toast(before ? `AI 초안의 AI 티 ${before}곳을 걷어냈어요` : 'AI로 다듬었어요');
 }
 $('#orBtn').addEventListener('click', () => { if (getKey()) runAI(); else openOrSheet(); });
 

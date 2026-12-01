@@ -1,45 +1,16 @@
 /* 디어모먼트 — letter builder, cliché filter, quiz */
 
-import { seeded, hashStr, pick, fmtDate, fmtDateShort, josa, parseDate } from './core.js';
+import { seeded, hashStr, pick, fmtDate, josa, parseDate } from './core.js';
+import { polish, scan } from './humanize.js';
 
-/* ---------------- clichés ---------------- */
-const CLICHE = [
-  [/소중한 추억/g, '그날'],
-  [/소중한 기억/g, '그날'],
-  [/따뜻한 마음/g, '고마운 마음'],
-  [/따스한 마음/g, '고마운 마음'],
-  [/행복한 순간/g, '그 순간'],
-  [/행복하길 바랍니다/g, '잘 지내'],
-  [/언제나 함께/g, '계속 옆에'],
-  [/진심으로/g, '정말'],
-  [/빛나는/g, '반짝이던'],
-  [/특별한 날/g, '그날'],
-  [/감사한 마음/g, '고마운 마음'],
-  [/감사드립니다/g, '고마워'],
-  [/추억을 되새/g, '그날을 떠올'],
-  [/마음이 따뜻/g, '기분이 좋'],
-  [/한 해를 보내/g, '올해를 보내'],
-  [/변함없는/g, '그대로인'],
-  [/그대/g, '너'],
-  [/당신/g, '너'],
-  [/가슴 깊이/g, '마음 한쪽에'],
-  [/잊지 못할/g, '잊히지 않는'],
-  [/모든 순간이/g, '그 순간들이']
-];
+/* ---------------- 한국어 AI 티 필터 (humanizer-ko 37패턴) ---------------- */
 
-export function countCliche(text) {
-  let n = 0;
-  CLICHE.forEach(([re]) => { const m = String(text || '').match(re); if (m) n += m.length; });
-  return n;
-}
+export function countCliche(text) { return scan(text).total; }
 export function deCliche(text) {
-  let n = 0;
-  let out = String(text || '');
-  CLICHE.forEach(([re, to]) => {
-    out = out.replace(re, () => { n++; return to; });
-  });
-  return { text: out, count: n };
+  const r = polish(text);
+  return { text: r.text, count: Math.max(0, r.before - r.after), before: r.before, after: r.after };
 }
+export function scanText(text) { return scan(text); }
 
 /* ---------------- address ---------------- */
 export function addressOf(gift) {
@@ -156,13 +127,14 @@ export function buildLetter(gift, { clean = true, nonce = 0 } = {}) {
 export function buildGeneric(gift) {
   const name = gift.to || '너';
   const eps = (gift.episodes || []).filter(e => e.text);
+  const dates = eps.map(e => (e.date ? fmtDate(e.date) : '어느 날'));
   return [
     `안녕, ${name}${josa(name, '아', '야')}. 12월이 되어 소중한 추억들을 떠올리며 이 편지를 씁니다.`,
     eps.length
-      ? `우리가 함께한 ${eps.map(e => (e.date ? fmtDate(e.date) : '어느 날')).join(', ')} — 그 모든 순간이 제게는 정말 행복한 순간이었어요. ${eps[0].text} 그때의 따뜻한 마음이 아직도 느껴집니다.`
+      ? `우리가 함께한 ${dates.join(', ')} — 그 모든 순간이 제게는 정말 행복한 순간이었어요. 그날의 시간을 통해 서로를 더 잘 알게 되었고, 그때의 따뜻한 마음이 아직도 느껴집니다.`
       : '우리가 함께한 모든 순간이 제게는 정말 행복한 순간이었어요.',
-    `${name}${josa(name, '은', '는')} 언제나 함께해줘서 진심으로 감사한 마음입니다. 앞으로도 변함없는 우리가 되길 바랍니다.`,
-    '따뜻한 마음으로 보내는 이 선물이 당신에게 작은 위로가 되길 바랍니다. 메리 크리스마스!',
+    `${name}${josa(name, '은', '는')} 언제나 함께해줘서 진심으로 감사한 마음입니다. 이것은 단순한 선물이 아니라 우리 사이의 소중한 전환점이 되어집니다.`,
+    `다양한 추억과 핵심적인 순간들, 그리고 변치 않는 사랑이 앞으로도 이어지길 바랍니다. 앞으로의 행보가 기대됩니다.`,
     '— ' + (gift.from || '나')
   ].join('\n\n');
 }

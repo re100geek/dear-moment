@@ -194,3 +194,16 @@
   .letter-paper::before { left: 26px; }
   .share-actions { flex-direction: column; }
 }
+
+/* AI 티 필터 시트 */
+.pat-sum { font-size: 14px; color: var(--ink-2); margin-bottom: 10px; }
+.pat-sum b { font-family: var(--serif); font-size: 26px; color: var(--pine); }
+.pat-sum.is-warn b { color: var(--berry); }
+.pat-list { border-top: 1px solid var(--line); }
+.pat-list li { display: grid; grid-template-columns: 26px 1fr auto; align-items: baseline; gap: 4px 8px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.pat-no { font-family: var(--latin); font-size: 11px; color: var(--ink-3); letter-spacing: .06em; }
+.pat-name { font-size: 13px; font-weight: 600; }
+.pat-hint { grid-column: 2 / 3; font-size: 11px; color: var(--ink-3); }
+.pat-count { font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.pat-list li.is-hit .pat-name { color: var(--berry-2); }
+.pat-list li.is-hit .pat-count { color: var(--berry-2); font-weight: 700; }
