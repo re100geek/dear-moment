@@ -7,7 +7,7 @@ const TYPES = [
   {
     id: 'billing', name: '결제·할인권',
     hint: '금액이 이상해요, 할인권이 안 보여요',
-    guide: '지금은 MVP 데모라 실제 결제가 일어나지 않습니다. 할인권과 스탬프는 이 브라우저(localStorage)에만 저장돼요. 초기화가 필요하면 아래 내용을 복사해 보관해 주세요.'
+    guide: '지금은 MVP 데모라 실제 결제는 일어나지 않아요. 할인권과 스탬프는 이 브라우저(localStorage)에만 저장돼요. 초기화가 필요하면 아래 내용을 복사해 보관해 주세요.'
   },
   {
     id: 'link', name: '링크 오류',
@@ -17,7 +17,7 @@ const TYPES = [
   {
     id: 'refund', name: '환불 요청',
     hint: '결제를 취소하고 싶어요',
-    guide: '데모 기간에는 실제 결제가 없어 환불 대상 금액이 없습니다. 정식 오픈 후에는 이 접수 ID로 처리돼요.'
+    guide: '데모 기간에는 실제 결제가 없어 환불할 금액도 없어요. 정식 오픈 후에는 이 접수 ID로 처리돼요.'
   },
   {
     id: 'etc', name: '기타',
@@ -40,7 +40,7 @@ export function openSupport(opts = {}) {
   const s = sheet({
     title: '문의 · 도움말',
     body: `
-      <p class="tiny" style="margin-bottom:14px">30초면 접수됩니다. 접수 ID를 바로 알려드려요. (편지 본문은 보내지 않습니다)</p>
+      <p class="tiny" style="margin-bottom:14px">30초면 접수돼요. 접수 ID를 바로 알려드려요. (편지 본문은 보내지 않아요)</p>
       <div class="field">
         <span class="label">유형</span>
         <div class="chip-row" id="spTypes">
@@ -92,7 +92,7 @@ export function openSupport(opts = {}) {
             <p class="sp-done__eyebrow">접수 완료${sent.ok ? '' : ' · 로컬 기록'}</p>
             <p class="sp-done__id">${esc(id)}</p>
             <p class="sp-done__type">${t.name}</p>
-            <p class="sp-done__guide">${t.guide}${sent.ok ? '' : '<br><br>서버에 연결하지 못해 이 브라우저에만 기록했어요. 아래 내용을 복사해 두면 나중에 그대로 이어서 확인할 수 있습니다.'}</p>
+            <p class="sp-done__guide">${t.guide}${sent.ok ? '' : '<br><br>서버에 연결하지 못해 이 브라우저에만 기록했어요. 아래 내용을 복사해 두면 나중에 그대로 이어서 확인할 수 있어요.'}</p>
             <div class="sp-copy">
               <p class="sp-copy__t">문의 내용</p>
               <pre class="sp-copy__box">${esc(block)}</pre>

@@ -25,7 +25,7 @@ setText('#sCta1b', S.cta1);
 setText('#sCta2b', S.cta2);
 setText('#sNavCta', S.cta2);
 setHTML('#sPill1', `<span class="dot-live"></span> ${S.pill1}`);
-setText('#sSealCardSub', `${S.opening} 0시에 열립니다`);
+setText('#sSealCardSub', `${S.opening} 0시에 열려요`);
 setText('#sBarOpen', `${S.opening} 0시 개봉`);
 setText('#ddayTagLabel', `${S.opening} 개봉까지`);
 setText('#sSealEyebrow', S.sealEyebrow);
@@ -35,7 +35,7 @@ setHTML('#sGrowH2', S.growH2);
 setText('#sOpenLabel', S.openLabel);
 document.title = isGrad
   ? '디어모먼트 — 2027 졸업·새해 복주머니 편지'
-  : '디어모먼트 — 한 사람을 위한 크리스마스 트리';
+  : '디어모먼트 — 한 사람에게 보내는 크리스마스 트리';
 
 /* ---------- paper reveals ---------- */
 const reveals = $$('.rise');

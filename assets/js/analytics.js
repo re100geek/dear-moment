@@ -143,7 +143,7 @@ export function openAdmin() {  const m = metrics();
       </div>
     </div>
     <div class="admin-note">
-      개인정보·편지 본문은 저장하지 않습니다. 브라우저 localStorage에 <b>클릭 횟수만</b> 기록돼요.
+      개인정보와 편지 본문은 저장하지 않아요. 브라우저 localStorage에 <b>클릭 횟수만</b> 기록돼요.
       ${m.first ? `<br>첫 기록 ${esc(new Date(m.first).toLocaleString('ko-KR'))}` : ''}
     </div>
     <div class="admin-actions">
@@ -158,7 +158,7 @@ export function openAdmin() {  const m = metrics();
         <button type="button" class="chip" data-season="graduation" aria-pressed="${document.body.classList.contains('season-graduation')}">2027 졸업·새해</button>
         <button type="button" class="chip" data-season="auto" aria-pressed="false">자동</button>
       </div>
-      <p class="tiny">12월 26일 00:00(KST)부터 자동으로 졸업·새해 모드가 됩니다.</p>
+      <p class="tiny">12월 26일 00:00(KST)부터 자동으로 졸업·새해 모드로 바뀌어요.</p>
     </div>`;
 
   const s = sheet({

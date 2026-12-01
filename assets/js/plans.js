@@ -109,7 +109,7 @@ export function openPlans({ selected = 'single', onConfirm, reason = '' } = {}) 
     </label>
 
     <div class="sum" aria-live="polite"></div>
-    <p class="demo-note">MVP 데모입니다. 실제 결제는 이루어지지 않아요. 결제 화면과 금액 계산을 확인하는 용도예요.</p>
+    <p class="demo-note">MVP 데모예요. 실제 결제는 이루어지지 않아요. 결제 화면과 금액 계산을 확인하는 용도예요.</p>
   `;
 
   const sh = sheet({
@@ -201,7 +201,7 @@ export function openPlans({ selected = 'single', onConfirm, reason = '' } = {}) 
               </div>
               <h3 class="pay-done__title">선물 준비 완료</h3>
               <p class="pay-done__price">${PLANS[state.plan].name} · <b>${total.free ? '0원' : won(total.total)}</b></p>
-              <p class="tiny">MVP 데모입니다. 실제 결제는 이루어지지 않았어요.</p>
+              <p class="tiny">MVP 데모예요. 실제 결제는 이루어지지 않았어요.</p>
               <div class="pay-done__stamp">${stampHTML(true)}</div>
               <button type="button" class="btn btn--ink btn--block" data-go>계속 만들기</button>
             </div>`;

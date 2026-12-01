@@ -28,7 +28,7 @@ function tidy(text, gift) {
   const sign = `— ${gift.from || '나'}`;
   if (!/^\s*[—–-]\s?\S/m.test(t)) t += `\n\n${sign}`;
   if (!/P\.S\./i.test(t)) {
-    t += `\n\nP.S. 12월 25일 0시에 열립니다.`;
+    t += `\n\nP.S. 12월 25일 0시에 열려요.`;
   }
   return t.replace(/\n{3,}/g, '\n\n').trim();
 }
@@ -38,7 +38,7 @@ let skipUntil = 0;   /* 네트워크·서버 장애 */
 let retryAt = 0;     /* 429 레이트리밋 */
 
 export async function generateLetter({ gift, onDelta } = {}) {
-  if (!gift) return { ok: false, error: '편지 재료가 없습니다.' };
+  if (!gift) return { ok: false, error: '편지 재료가 없어요.' };
 
   const memories = (gift.episodes || [])
     .filter(e => e.text && String(e.text).trim())

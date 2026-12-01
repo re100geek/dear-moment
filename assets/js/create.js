@@ -58,7 +58,7 @@ $('#upgradeBtn').addEventListener('click', openPlanSheet);
 function openPlanSheet() {
   openPlans({
     selected: state.plan,
-    reason: state.plan === 'free' ? '무료 체험은 사진 2장까지예요. 유료로 바꾸면 사진과 기억이 무제한이 됩니다.' : '',
+    reason: state.plan === 'free' ? '무료 체험은 사진 2장까지예요. 유료로 바꾸면 사진과 기억이 무제한이에요.' : '',
     onConfirm: ({ plan, extra }) => {
       state.plan = plan;
       if (extra) store.set('giftcardExtra', extra);
@@ -242,7 +242,7 @@ function pickPhoto(i) {
     if (!state.episodes[i].photo) {
       openPlans({
         selected: 'single',
-        reason: `무료 체험은 사진 ${maxPhotos()}장까지예요. 단건 프리미엄으로 바꾸면 사진이 무제한입니다.`,
+        reason: `무료 체험은 사진 ${maxPhotos()}장까지예요. 단건 프리미엄으로 바꾸면 사진이 무제한이에요.`,
         onConfirm: ({ plan }) => { state.plan = plan; paintPlan(); renderEps(); save(); }
       });
       return;
@@ -300,7 +300,7 @@ function go(n) {
   $('#wizBar').style.width = (n === 1 ? 33 : n === 2 ? 66 : 100) + '%';
   if (n === 3) {
     if (state.letter) { ta.value = state.letter; autosize(); paintLetterMeta(); }
-    else if (genStatus) { genStatus.textContent = '받는 사람 · 관계 · 말투 · 기억 세 줄로 편지를 씁니다.'; }
+    else if (genStatus) { genStatus.textContent = '받는 사람 · 관계 · 말투 · 기억 세 줄로 편지를 써요.'; }
     renderQuiz();
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -450,12 +450,12 @@ $('#clicheBadge').addEventListener('click', () => {
   sheet({
     title: '뻔한 표현 점검',
     body: `
-      <p class="tiny" style="margin-bottom:12px">편지에 자주 나오는 뻔한 표현을 찾아냅니다. 걸린 문장은 지우지 않고 담백한 말로 바꿉니다.</p>
+      <p class="tiny" style="margin-bottom:12px">편지에 자주 나오는 뻔한 표현을 찾아내요. 걸린 문장은 지우지 않고 담백한 말로 바꿔요.</p>
       <div class="pat-sum ${sc.total ? 'is-warn' : ''}">
         <b>${sc.total}</b><span>곳 · ${sc.total ? '지금 편지에서 찾았어요' : '지금 편지는 깨끗해요'}</span>
       </div>
       <ul class="pat-list">${rows}</ul>
-      <p class="tiny" style="margin-top:12px">사실은 건드리지 않습니다. 별명·날짜·사건 단어는 그대로 둡니다.</p>`,
+      <p class="tiny" style="margin-top:12px">사실은 건드리지 않아요. 별명이나 날짜, 사건 단어는 그대로 둬요.</p>`,
     foot: sc.total ? `<button type="button" class="btn btn--ink btn--block" id="patFix">한 번에 다듬기</button>` : ''
   });
   const w = document.querySelector('.sheet-wrap:last-of-type');
@@ -623,7 +623,7 @@ function openShare(url, gift, meta = {}) {
     body: `
       <div class="share-sheet__lead">
         <p class="share-sheet__t">${esc(gift.to)}에게 가는 트리가 완성됐어요</p>
-        <p class="tiny">링크를 복사해서 카톡·문자로 보내면 됩니다.${short ? ' 8자리 주소라 어디서나 잘리지 않아요.' : ''}</p>
+        <p class="tiny">링크를 복사해서 카톡·문자로 보내면 돼요.${short ? ' 8자리 주소라 어디서나 잘리지 않아요.' : ''}</p>
       </div>
       <div class="share-url" id="shareUrl">${esc(url)}</div>
       <div class="share-meta"><span>${short ? '짧은 링크 · 서버 저장됨' : `링크 무게 · ${weight} (${kb}KB)`}</span><span>사진 ${photoCount()}장</span></div>
@@ -639,10 +639,10 @@ function openShare(url, gift, meta = {}) {
         </div>
         <button type="button" class="btn btn--sm btn--paper" id="copyKey">열쇠 복사</button>
       </div>
-      <p class="share-note">링크를 공유하면 <b>1,000원 할인권</b>이 적립돼요. 받은 사람이 <b>나도 선물 만들기</b>를 누르면 그쪽에도 1,000원이 적용됩니다.</p>
+      <p class="share-note">링크를 공유하면 <b>1,000원 할인권</b>이 적립돼요. 받은 사람이 <b>나도 선물 만들기</b>를 누르면 그쪽에도 1,000원이 적용돼요.</p>
       ${!short ? `<p class="tiny" style="margin-top:10px">${meta.reason === 'too-large'
-        ? '사진이 많아 이번 선물은 긴 링크로 만들었어요. 사진 수를 줄이면 8자리 짧은 링크로 만들 수 있습니다.'
-        : '서버에 연결하지 못해 사진·편지가 링크 안에 담겼습니다. 일부 메신저는 긴 링크를 자를 수 있어요.'}</p>` : ''}
+        ? '사진이 많아 이번 선물은 긴 링크로 만들었어요. 사진 수를 줄이면 8자리 짧은 링크로 만들 수 있어요.'
+        : '서버에 연결하지 못해 사진·편지가 링크 안에 담겼어요. 일부 메신저는 긴 링크를 자를 수 있어요.'}</p>` : ''}
     `,
     foot: `<a class="btn btn--ink btn--block" id="openMine" href="${short ? `gift.html?open=1225&id=${encodeURIComponent(meta.shortId)}` : `gift.html?open=1225#gift=${encodeURIComponent(url.split('#gift=')[1])}`}">내 트리 미리 열어보기</a>`
   });

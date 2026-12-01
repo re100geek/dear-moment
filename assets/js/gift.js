@@ -248,8 +248,8 @@ function paintIntro() {
   const count = eps.length || gift.ep || 0;
   const photos = eps.filter(e => e.photo).length || gift.ph || 0;
   $('#introLead').textContent = gift.plan === 'group'
-    ? `${gift.from || '친구'}와 친구들이 함께 꾸민 트리입니다. ${gift.to}에게 가는 선물이에요.`
-    : `${gift.from || '친구'}가 3분을 들여 만든 트리입니다. ${gift.openAt ? fmtDate(gift.openAt) : '12월 25일'}, 편지가 열립니다.`;
+    ? `${gift.from || '친구'}와 친구들이 함께 꾸민 트리예요. ${gift.to}에게 가는 선물이에요.`
+    : `${gift.from || '친구'}가 3분을 들여 만든 트리예요. ${gift.openAt ? fmtDate(gift.openAt) : '12월 25일'}, 편지가 열려요.`;
   $('#introMeta').innerHTML = '';
   const meta = [relLabel(gift.rel), `기억 ${count}개`, photos ? `사진 ${photos}장` : '', `장식 ${(gift.ornaments || []).length}개`]
     .filter(Boolean);
@@ -327,7 +327,7 @@ function paintOrnaments() {
   });
   $('#ornDesc').textContent = unlocked
     ? `${orns.length}개의 장식이 걸려 있어요.`
-    : `${orns.length}개의 장식이 걸려 있어요. 한마디와 사진은 잠겨 있습니다.`;
+    : `${orns.length}개의 장식이 걸려 있어요. 한마디와 사진은 잠겨 있어요.`;
 }
 
 /* ---------------- countdown ---------------- */
@@ -357,7 +357,7 @@ function showOpened({ animate = true } = {}) {
     if (hint) {
       hint.textContent = lock && lock.type === 'q' && lock.question
         ? `보낸 사람이 정한 질문 — “${lock.question}”`
-        : '보낸 사람이 정한 4자리 숫자를 넣으면 열립니다.';
+        : '보낸 사람이 정한 4자리 숫자를 넣으면 열려요.';
     }
     paintTree();
     paintOrnaments();
@@ -440,7 +440,7 @@ function renderQuiz() {
     t.textContent = '퀴즈는 유료 요금제에 있어요';
     const d = document.createElement('p');
     d.className = 'q-result__d';
-    d.textContent = '단건 프리미엄으로 바꾸면 이 편지에 맞춘 퀴즈가 열립니다.';
+    d.textContent = '단건 프리미엄으로 바꾸면 이 편지에 맞춘 퀴즈가 열려요.';
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'btn btn--ink'; b.style.marginTop = '16px';
     b.textContent = '요금제 보기';
@@ -674,14 +674,14 @@ async function attemptUnlockServer(raw, isPin) {
   }
 
   if (r.status === 401) {
-    $('#lockErr').textContent = `열쇠가 맞지 않습니다. ${typeof r.attemptsLeft === 'number' ? r.attemptsLeft : 0}번 남았습니다.`;
+    $('#lockErr').textContent = `열쇠가 맞지 않아요. ${typeof r.attemptsLeft === 'number' ? r.attemptsLeft : 0}번 남았어요.`;
   } else if (r.status === 429) {
     const wait = r.retryAfter || 30;
     cooldownUntil = Date.now() + wait * 1000;
-    $('#lockErr').textContent = `너무 많이 틀렸습니다. ${wait}초 뒤에 다시 시도해 주세요.`;
+    $('#lockErr').textContent = `너무 많이 틀렸어요. ${wait}초 뒤에 다시 시도해 주세요.`;
     updateCooldown();
   } else if (r.status === 404) {
-    $('#lockErr').textContent = '이 선물을 찾을 수 없습니다.';
+    $('#lockErr').textContent = '이 선물을 찾을 수 없어요.';
   } else {
     $('#lockErr').textContent = '서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
   }
@@ -716,7 +716,7 @@ async function attemptUnlockLocal(raw, isPin) {
   clearFields();
   $('#lockErr').textContent = st.until
     ? '5번 틀렸어요. 30초 뒤에 다시 시도할 수 있어요.'
-    : `열쇠가 맞지 않아요. ${LOCK_MAX_TRIES - st.n}번 더 틀리면 잠시 잠깁니다.`;
+    : `열쇠가 맞지 않아요. ${LOCK_MAX_TRIES - st.n}번 더 틀리면 잠시 잠겨요.`;
   shake(box);
   updateCooldown();
 }
@@ -837,7 +837,7 @@ function openOrnSheet() {
   const s = sheet({
     title: '내 추억 오너먼트 달기',
     body: `
-      <p class="tiny" style="margin-bottom:14px">트리에 장식 하나가 늘어나요. 사진과 한마디는 열쇠를 가진 사람만 볼 수 있습니다.</p>
+      <p class="tiny" style="margin-bottom:14px">트리에 장식 하나가 늘어나요. 사진과 한마디는 열쇠를 가진 사람만 볼 수 있어요.</p>
       <div class="field">
         <label class="label" for="ornBy">이름 <span class="hint">트리에 이 이름으로 걸려요</span></label>
         <input class="input" id="ornBy" type="text" maxlength="12" placeholder="예) 하늘" autocomplete="off">
@@ -856,7 +856,7 @@ function openOrnSheet() {
         <span class="label">사진 <span class="hint">선택</span></span>
         <button type="button" class="photo-slot" id="ornPhoto" aria-label="사진 추가" style="width:100%;aspect-ratio:auto;height:96px;flex-direction:row;gap:10px">+ 사진</button>
       </div>
-      <p class="tiny">${shortId ? '장식은 서버에 바로 쌓입니다. 같은 링크를 연 사람 모두가 같은 트리를 봐요.' : '이 장식은 새 링크에 담깁니다. 달고 나서 <b>새 링크</b>를 다시 공유하면 트리가 계속 자라요.'}</p>
+      <p class="tiny">${shortId ? '장식은 서버에 바로 쌓여요. 같은 링크를 연 사람 모두가 같은 트리를 봐요.' : '이 장식은 새 링크에 담겨요. 달고 나서 <b>새 링크</b>를 다시 공유하면 트리가 계속 자라요.'}</p>
     `,
     foot: `<button type="button" class="btn btn--ink btn--block" id="ornSave">트리에 달기</button>`
   });
@@ -935,9 +935,9 @@ function showOrnDone(url, type) {
   const s = sheet({
     title: '장식이 달렸어요',
     body: `
-      <p class="tiny" style="margin-bottom:12px">트리에 <b>${ORNAMENT_META[type].name}</b>이 하나 늘었어요. 이 링크에 담겼습니다.</p>
+      <p class="tiny" style="margin-bottom:12px">트리에 <b>${ORNAMENT_META[type].name}</b>이 하나 늘었어요. 이 링크에 담겼어요.</p>
       <div class="share-url--short" id="ornUrlShort"></div>
-      <p class="share-note" style="margin-top:14px">서버에 연결하지 못해 장식이 <b>새 링크</b>로 만들어졌어요. 이 링크를 다시 공유하면 모두의 트리가 됩니다. 편지 본문은 암호화되어 그대로 잠겨 있습니다.</p>`,
+      <p class="share-note" style="margin-top:14px">서버에 연결하지 못해 장식이 <b>새 링크</b>로 만들어졌어요. 이 링크를 다시 공유하면 모두의 트리가 돼요. 편지 본문은 암호화된 채로 그대로 잠겨 있어요.</p>`,
     foot: `<button type="button" class="btn btn--ink btn--block" id="ornCopy">새 링크 복사</button>`
   });
   const box = s.el.querySelector('#ornUrlShort');
