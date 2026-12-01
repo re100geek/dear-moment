@@ -417,6 +417,12 @@ ul, ol { padding: 0; list-style: none; }
 [hidden] { display: none !important; }
 .file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
+@media print {
+  .rise { opacity: 1 !important; transform: none !important; }
+  .snow { display: none !important; }
+  .nav { position: static; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .snow { display: none; }

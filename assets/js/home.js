@@ -49,6 +49,8 @@ if (REDUCED || !('IntersectionObserver' in window)) {
     });
   }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
   reveals.forEach((n) => io.observe(n));
+  /* 안전장치: 스크롤 이벤트가 없는 환경(일부 인앱 브라우저·스크린샷)에서도 내용이 보이도록 */
+  setTimeout(() => reveals.forEach((n) => n.classList.add('is-in')), 3200);
 }
 
 /* ---------- hero parallax (아주 살짝) ---------- */
