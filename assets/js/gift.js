@@ -10,7 +10,7 @@ import {
   fmtDate, relLabel, query, todayISO
 } from './core.js';
 import { treeSVG, ornamentSVG, ORNAMENT_META, ORNAMENT_TYPES } from './tree.js';
-import { buildLetter, buildQuiz, addressOf } from './letter.js';
+import { buildLetter, buildQuiz, checkAnswer, addressOf } from './letter.js';
 import { openPlans } from './plans.js';
 import { grantReplyCoupon } from './promos.js';
 import { musicBox } from './audio.js';
@@ -426,8 +426,10 @@ function showOpened({ animate = true } = {}) {
   if (gift.plan === 'free') $('#musicBtn').classList.add('is-locked');
 }
 
-/* ---------------- quiz ---------------- */
-let quizState = { qs: [], i: 0, score: 0, answered: false };
+/* ---------------- quiz (단답형 · 서술형) ---------------- */
+let quizState = { qs: [], i: 0, right: 0, answered: false };
+
+const shortTotalOf = (qs) => qs.filter(q => q.kind === 'short').length;
 
 function renderQuiz() {
   const host = $('#quizHost');
@@ -450,8 +452,10 @@ function renderQuiz() {
     $('#quizDesc').textContent = '지금은 잠겨 있어요.';
     return;
   }
-  quizState = { qs: buildQuiz(gift), i: 0, score: 0, answered: false };
-  $('#quizDesc').textContent = `총 ${quizState.qs.length}문항. 다 맞히면 정답이에요.`;
+  quizState = { qs: buildQuiz(gift), i: 0, right: 0, answered: false };
+  $('#quizDesc').textContent = quizState.qs.length
+    ? `총 ${quizState.qs.length}문항이에요. 기억나는 대로 적어 주세요.`
+    : '기억을 더 쓰면 퀴즈가 만들어져요.';
   paintQ();
 }
 
@@ -459,6 +463,7 @@ function paintQ() {
   const host = $('#quizHost');
   host.innerHTML = '';
   const { qs, i } = quizState;
+
   if (!qs.length) {
     const p = document.createElement('p');
     p.className = 'tiny';
@@ -466,80 +471,162 @@ function paintQ() {
     host.appendChild(p);
     return;
   }
+
   if (i >= qs.length) {
-    const total = qs.length;
-    const msg = quizState.score === total ? '완벽해. 하나도 안 틀렸어.'
-      : quizState.score >= total - 1 ? '거의 다 맞혔어. 이 정도면 충분히 기억하고 있네.'
-        : '이 정도면… 25일에 다시 봐야겠다.';
+    const total = shortTotalOf(qs);
+    const msg = !total ? '퀴즈는 여기까지예요.'
+      : quizState.right >= total ? '단답형은 다 맞혔어요.'
+        : quizState.right >= total - 1 ? '거의 다 맞혔어요.'
+          : '다음에 다시 봐요.';
     const box = document.createElement('div');
     box.className = 'q-result';
-    const sc = document.createElement('p');
-    sc.className = 'q-result__score';
-    sc.textContent = String(quizState.score);
-    const sp = document.createElement('span');
-    sp.textContent = ` / ${total}`;
-    sc.appendChild(sp);
+    if (total) {
+      const sc = document.createElement('p');
+      sc.className = 'q-result__score';
+      sc.textContent = String(quizState.right);
+      const sp = document.createElement('span');
+      sp.textContent = ` / ${total}`;
+      sc.appendChild(sp);
+      box.appendChild(sc);
+    }
     const t = document.createElement('p');
     t.className = 'q-result__t'; t.textContent = msg;
     const d = document.createElement('p');
-    d.className = 'q-result__d'; d.textContent = '퀴즈는 여기까지예요.';
+    d.className = 'q-result__d'; d.textContent = '단답형은 한 단어로, 서술형은 한 줄로 적는 퀴즈예요.';
     const r = document.createElement('button');
     r.type = 'button'; r.className = 'btn btn--paper'; r.style.marginTop = '16px';
     r.textContent = '다시 풀기';
-    r.addEventListener('click', () => { quizState.i = 0; quizState.score = 0; quizState.answered = false; paintQ(); });
-    box.append(sc, t, d, r);
+    r.addEventListener('click', () => { quizState.i = 0; quizState.right = 0; quizState.answered = false; paintQ(); });
+    box.append(t, d, r);
     host.appendChild(box);
     return;
   }
+
   const q = qs[i];
   const card = document.createElement('div');
   card.className = 'q-card';
+
   const num = document.createElement('p');
-  num.className = 'q-num'; num.textContent = `Q${i + 1} / ${qs.length}`;
+  num.className = 'q-num';
+  num.textContent = `Q${i + 1} / ${qs.length}`;
+  const kind = document.createElement('span');
+  kind.className = 'q-kind';
+  kind.textContent = q.kind === 'short' ? '단답형' : '서술형';
+  num.appendChild(kind);
+
   const qt = document.createElement('p');
-  qt.className = 'q-text'; qt.textContent = q.q;
-  const opts = document.createElement('div');
-  opts.className = 'q-opts';
-  q.options.forEach((o, k) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'q-opt'; b.dataset.k = String(k);
-    b.textContent = o;
-    b.addEventListener('click', () => answerQ(k));
-    opts.appendChild(b);
-  });
+  qt.className = 'q-text';
+  qt.textContent = q.q;
+
+  const form = document.createElement('div');
+  form.className = 'q-form';
+  let field;
+  if (q.kind === 'short') {
+    field = document.createElement('input');
+    field.type = 'text';
+    field.className = 'q-input';
+    field.maxLength = 30;
+    field.autocomplete = 'off';
+    field.placeholder = '한 단어나 짧은 말로';
+  } else {
+    field = document.createElement('textarea');
+    field.className = 'q-input q-input--long';
+    field.rows = 2;
+    field.maxLength = 140;
+    field.placeholder = '한 줄로 적어 주세요';
+  }
+  field.setAttribute('aria-label', `${i + 1}번 문제 답`);
+  const submit = document.createElement('button');
+  submit.type = 'button';
+  submit.className = 'btn btn--sm btn--ink q-submit';
+  submit.textContent = q.kind === 'short' ? '확인' : '기록하기';
+  form.append(field, submit);
+
   const fb = document.createElement('div');
   fb.className = 'q-fb';
   fb.setAttribute('aria-live', 'polite');
-  card.append(num, qt, opts, fb);
+
+  card.append(num, qt, form);
+
+  if (q.kind === 'short' && q.hint) {
+    const hintBtn = document.createElement('button');
+    hintBtn.type = 'button';
+    hintBtn.className = 'link-btn q-hint-btn';
+    hintBtn.textContent = '힌트 보기';
+    const hint = document.createElement('p');
+    hint.className = 'q-hint';
+    hint.hidden = true;
+    hint.textContent = q.hint;
+    hintBtn.addEventListener('click', () => {
+      hint.hidden = !hint.hidden;
+      hintBtn.textContent = hint.hidden ? '힌트 보기' : '힌트 닫기';
+    });
+    card.append(hintBtn, hint);
+  }
+
+  card.append(fb);
   host.appendChild(card);
   quizState.answered = false;
+
+  const go = () => submitAnswer(q, field, submit, fb);
+  submit.addEventListener('click', go);
+  field.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && q.kind === 'short') { e.preventDefault(); go(); }
+  });
+  setTimeout(() => field.focus({ preventScroll: true }), 140);
 }
 
-function answerQ(k) {
+function submitAnswer(q, field, submit, fb) {
   if (quizState.answered) return;
+  const val = field.value.trim();
+  if (!val) {
+    fb.textContent = q.kind === 'short' ? '답을 적어 주세요.' : '한 줄만 적어 주세요.';
+    return;
+  }
   quizState.answered = true;
-  const q = quizState.qs[quizState.i];
-  const opts = $$('.q-opt', $('#quizHost'));
-  const right = k === q.answer;
-  if (right) quizState.score++;
-  opts.forEach((b, idx) => {
-    b.disabled = true;
-    if (idx === q.answer) b.classList.add('is-right');
-    else if (idx === k) b.classList.add('is-wrong');
-    else b.classList.add('is-dim');
-  });
-  const fb = $('.q-fb', $('#quizHost'));
+  field.disabled = true;
+  submit.disabled = true;
+
+  let verdict = 'long';
+  if (q.kind === 'short') {
+    verdict = checkAnswer(q, val);
+    if (verdict === 'right' || verdict === 'close') quizState.right++;
+  }
+
   const strong = document.createElement('b');
-  strong.textContent = right ? '맞았어. ' : '아쉽다. ';
+  strong.textContent = q.kind === 'long' ? '적어 두었어요. '
+    : verdict === 'right' ? '맞았어요. '
+      : verdict === 'close' ? '거의 맞았어요. '
+        : '아쉬워요. ';
   fb.appendChild(strong);
-  fb.appendChild(document.createTextNode(right ? q.ok : q.no));
+  fb.appendChild(document.createTextNode(q.ok || ''));
+
+  if (q.kind === 'short' && (verdict === 'wrong' || verdict === 'close')) {
+    const ans = document.createElement('p');
+    ans.className = 'q-ans';
+    ans.textContent = `정답은 ‘${(q.accept && q.accept[0]) || ''}’이에요.`;
+    fb.appendChild(ans);
+  }
+  if (q.kind === 'long') {
+    const mine = document.createElement('p');
+    mine.className = 'q-mine';
+    mine.textContent = `적어 주신 답 — ${val}`;
+    fb.appendChild(mine);
+  }
+  if (q.memory) {
+    const mem = document.createElement('p');
+    mem.className = 'q-memory';
+    mem.textContent = `그날 적힌 기억 — ${q.memory}`;
+    fb.appendChild(mem);
+  }
+
   const next = document.createElement('button');
   next.type = 'button';
   next.className = 'btn btn--sm btn--ink q-next';
   next.textContent = quizState.i + 1 >= quizState.qs.length ? '결과 보기' : '다음 문제';
   next.addEventListener('click', () => { quizState.i++; paintQ(); });
-  fb.appendChild(document.createElement('br'));
   fb.appendChild(next);
+  next.focus({ preventScroll: true });
 }
 
 /* ---------------- reveal + lock ---------------- */

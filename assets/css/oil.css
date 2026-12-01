@@ -946,3 +946,34 @@ body.page-gift::after { opacity: .4; }
 @media print {
   body::before, body::after { display: none !important; }
 }
+
+/* ---- 미니 퀴즈: 단답형 · 서술형 ---- */
+.q-kind {
+  font-family: var(--mono, monospace); font-size: 9.5px; letter-spacing: .12em;
+  color: var(--ink-4); border: 1px solid var(--line-2); padding: 1px 6px;
+  margin-left: 8px; vertical-align: 1px;
+}
+.q-form { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.q-input {
+  flex: 1 1 190px; min-width: 0; font-family: inherit; font-size: 13px;
+  padding: 11px 13px; border: 1px solid var(--line-2); border-radius: 0;
+  background: transparent; color: var(--ink);
+}
+.q-input::placeholder { color: var(--ink-4); }
+.q-input:focus { outline: none; border-color: var(--ink); }
+.q-input:disabled { opacity: .5; }
+.q-input--long { min-height: 64px; line-height: 1.65; resize: vertical; }
+.q-submit { flex: none; align-self: stretch; }
+.q-hint-btn { margin-top: 10px; font-size: 11.5px; }
+.q-hint { margin-top: 6px; font-size: 11.5px; color: var(--ink-3); }
+.q-fb .q-ans, .q-fb .q-memory, .q-fb .q-mine { margin-top: 7px; font-size: 12px; }
+.q-fb .q-ans { color: var(--ink-2, var(--ink-3)); }
+.q-fb .q-memory { color: var(--ink-3); }
+.q-fb .q-mine { color: var(--ink-4); }
+
+/* 만들기 화면 퀴즈 미리보기 */
+.qp__a { margin-top: 7px; font-size: 11.5px; color: var(--ink-3); }
+.qp__k {
+  font-family: var(--mono, monospace); font-size: 9.5px; letter-spacing: .12em;
+  color: var(--ink-4); border: 1px solid var(--line-2); padding: 1px 5px; margin-right: 8px;
+}

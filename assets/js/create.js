@@ -351,7 +351,11 @@ function updateQuiz() {
     body.innerHTML = qs.map((q, i) => `
       <div class="qp">
         <p class="qp__q">${i + 1}. ${esc(q.q)}</p>
-        <div class="qp__opts">${q.options.map((o, k) => `<span class="qp__opt${k === q.answer ? ' is-ans' : ''}">${esc(o)}</span>`).join('')}</div>
+        <p class="qp__a"><span class="qp__k">${q.kind === 'short' ? '단답형' : '서술형'}</span>${
+          q.kind === 'short'
+            ? `정답 · ${esc((q.accept && q.accept[0]) || '')}`
+            : '받는 사람이 한 줄로 적어요'
+        }</p>
       </div>`).join('') || '<p class="tiny">기억을 더 쓰면 퀴즈가 만들어져요.</p>';
   }
 }

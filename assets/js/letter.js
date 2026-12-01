@@ -380,92 +380,160 @@ export function buildGeneric(gift) {
   ].join('\n\n');
 }
 
-/* ---------------- quiz ---------------- */
+/* ---------------- quiz : 단답형 · 서술형 ----------------
+   날짜(년·월·일)나 정확한 숫자를 묻지 않는다.
+   기억에 적힌 장면·사물·느낌을 떠올려 한 단어(단답형)나
+   한 줄(서술형)로 적게 한다. 채점은 단답형만 한다. */
+
 function shortText(t, n = 26) {
   const s = String(t || '').replace(/\s+/g, ' ').trim();
   return s.length > n ? s.slice(0, n - 1) + '…' : s;
 }
-function shuffleStable(arr, rnd) {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rnd() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-function withAnswer(correct, others, rnd) {
-  const options = shuffleStable([correct, ...others], rnd);
-  return { options, answer: options.indexOf(correct) };
-}
-function dateNear(iso, days) {
-  const d = parseDate(iso);
-  if (!d) return '2024-12-25';
-  d.setDate(d.getDate() + days);
-  const p = n => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+
+/* 조사·어미를 떼어 낼 때 쓰는 목록 (긴 것부터) */
+const QUIZ_PARTICLES = ['에서', '에게', '한테', '으로', '부터', '까지', '이랑', '을', '를', '이', '가', '에', '로', '와', '과', '랑', '도', '만', '의', '은', '는'];
+const QUIZ_STOP = new Set(['그날', '이날', '그때', '우리', '내가', '네가', '너랑', '같이', '함께', '정말', '너무', '하루', '아침', '저녁', '새벽', '때', '것', '거', '수', '줄', '일', '날', '그리고', '근데', '진짜', '완전', '약간', '좀', '더', '또', '다', '안', '못', '잘', '너', '나', '이거', '그거']);
+
+/* 기억 문장에서 "빈칸"으로 낼 만한 낱말 하나를 고른다.
+   - 조사가 붙은 낱말만 후보로 본다 (빵을 → 빵, 정거장을 → 정거장).
+   - 한 글자 낱말은 을/를/이/가/에 같은 목적격·부사격 조사일 때만 (먹은·가는 같은 어미 제외).
+   - 숫자가 든 낱말은 쓰지 않는다 (정확한 수치를 묻지 않기 위해). */
+function blankTarget(text) {
+  const tokens = String(text).split(/\s+/);
+  let best = null;
+  tokens.forEach((raw, i) => {
+    const t = raw.replace(/[.,!?~…"'“”‘’()\[\]]+$/g, '');
+    for (const p of QUIZ_PARTICLES) {
+      if (t.length <= p.length || !t.endsWith(p)) continue;
+      const stem = t.slice(0, -p.length);
+      if (!stem) break;
+      if (/[0-9]/.test(stem)) break;
+      if (QUIZ_STOP.has(stem)) break;
+      if (stem.length === 1 && (p === '은' || p === '는')) break;  /* 먹은·가는 같은 어미 */
+      if (stem.length > 6) break;
+      if (/(했|었|았|겠|하|되|시)$/.test(stem)) break;
+      const score = stem.length * 2 + (['을', '를', '이', '가', '에', '에서', '에게', '한테'].includes(p) ? 1 : 0);
+      if (!best || score > best.score) best = { stem, particle: p, index: i, raw: t, score };
+      break;
+    }
+  });
+  if (!best) return null;
+  const out = tokens.slice();
+  out[best.index] = out[best.index].replace(best.raw, `___${best.particle}`);
+  return { stem: best.stem, particle: best.particle, blanked: out.join(' ') };
 }
 
 export function buildQuiz(gift, { max = 4 } = {}) {
   const eps = (gift.episodes || []).filter(e => e.text && e.text.trim());
   if (!eps.length) return [];
-  const rnd = seeded(hashStr('quiz' + JSON.stringify([gift.to, gift.from, eps.map(e => e.text)])));
   const qs = [];
 
-  if (eps.length >= 2) {
-    const correct = shortText(eps[0].text, 30);
-    const others = [shortText(eps[1].text, 30)];
-    if (eps[2]) others.push(shortText(eps[2].text, 30));
-    else others.push('하루 종일 집에서 아무것도 안 한 날');
-    const { options, answer } = withAnswer(correct, others, rnd);
+  /* 1. 단답형 — 기억 속 낱말 채우기 */
+  for (const ep of eps) {
+    const b = blankTarget(ep.text);
+    if (!b) continue;
     qs.push({
-      q: `${fmtDate(eps[0].date)}에 우리가 한 일은?`,
-      options, answer,
-      ok: '정답. 그날 기억하고 있네.',
-      no: '아니야, 그건 다른 날 얘기야.'
+      kind: 'short',
+      q: `「${b.blanked}」 — 빈칸에 들어갈 말은 뭐예요?`,
+      hint: `‘${b.stem[0]}’으로 시작하는 ${b.stem.length}글자예요.`,
+      accept: [b.stem],
+      memory: ep.text,
+      ok: '그날 장면이 그대로 떠오르나 봐요.',
+      no: '이 장면이었어요.'
     });
+    break;
   }
 
-  if (eps.length >= 2) {
-    const target = eps[1] || eps[0];
-    const correct = fmtDate(target.date);
-    const others = [fmtDate(dateNear(target.date, 3)), fmtDate(dateNear(target.date, -12))];
-    const { options, answer } = withAnswer(correct, others, rnd);
-    qs.push({
-      q: `"${shortText(target.text, 24)}" — 이건 언제였을까?`,
-      options, answer,
-      ok: '맞아. 그날이야.',
-      no: '음, 날짜는 다시 생각해봐.'
-    });
-  }
+  /* 2. 서술형 — 그날 장면 한 줄 */
+  qs.push({
+    kind: 'long',
+    q: `「${shortText(eps[0].text, 40)}」 — 그때 가장 기억에 남는 장면을 한 줄로 적어 주세요.`,
+    hint: '',
+    accept: [],
+    memory: eps[0].text,
+    ok: '적어 준 장면, 잘 읽었어요.',
+    no: ''
+  });
 
+  /* 3. 단답형 — 별명 */
   const nickTo = gift.nick && gift.nick.to;
   if (nickTo) {
-    const decoys = ['감자', '말랑이', '호두'].filter(d => d !== nickTo);
-    const { options, answer } = withAnswer(nickTo, decoys.slice(0, 2), rnd);
     qs.push({
-      q: `내가 ${gift.to || '너'}${josa(gift.to || '너', '을', '를')} 부르는 말은?`,
-      options, answer,
-      ok: '그렇지. 그렇게 부르잖아.',
-      no: '아니야. 그건 내가 부르는 말이 아니야.'
+      kind: 'short',
+      q: '내가 너를 부르는 말은 뭐예요?',
+      hint: `‘${nickTo[0]}’으로 시작하는 ${nickTo.length}글자예요.`,
+      accept: [nickTo],
+      memory: '',
+      ok: '그렇게 부르고 있었죠.',
+      no: '조금 달라요.'
     });
   }
 
-  if (eps.length >= 3) {
-    const fake = '12월 24일에 편의점에서 라면 끓여 먹은 날';
-    const { options, answer } = withAnswer(fake, eps.slice(0, 3).map(e => shortText(e.text, 26)), rnd);
+  /* 4. 서술형 — 그날 기분 */
+  const second = eps[1] || eps[0];
+  qs.push({
+    kind: 'long',
+    q: `「${shortText(second.text, 40)}」 — 그날 기분은 어땠어요? 한 줄로 적어 주세요.`,
+    hint: '',
+    accept: [],
+    memory: second.text,
+    ok: '그 마음도 같이 기억해 둘게요.',
+    no: ''
+  });
+
+  /* 5. 단답형 — 장소를 적어 둔 기억이 있으면 */
+  const withPlace = eps.find(e => e.place && String(e.place).trim());
+  if (withPlace) {
     qs.push({
-      q: '다음 중 우리 이야기가 아닌 것은?',
-      options, answer,
-      ok: '정확해. 그런 날은 없었어.',
-      no: '그건 우리 진짜 이야기야. 다시 봐.'
+      kind: 'short',
+      q: `「${shortText(withPlace.text, 34)}」 — 이날 있었던 곳은 어디예요?`,
+      hint: `‘${String(withPlace.place).trim()[0]}’으로 시작해요.`,
+      accept: [String(withPlace.place).trim()],
+      memory: withPlace.text,
+      ok: '그곳이었죠.',
+      no: '이날은 여기였어요.'
     });
   }
 
-  if (!qs.length) {
-    const { options, answer } = withAnswer(gift.from || '나', ['산타', '루돌프'], rnd);
-    qs.push({ q: '이 트리를 만든 사람은?', options, answer, ok: '맞아.', no: '다시 생각해봐.' });
+  /* 6. 단답형 — 만든 사람 */
+  if (gift.from) {
+    qs.push({
+      kind: 'short',
+      q: '이 트리를 만든 사람은 누구예요?',
+      hint: '',
+      accept: [gift.from],
+      memory: '',
+      ok: '맞아요.',
+      no: '다시 생각해 보세요.'
+    });
   }
+
   return qs.slice(0, max);
+}
+
+/* 단답형 채점 — 띄어쓰기·조사·‘~요’를 무시하고 견준다 */
+export function normalizeAnswer(s) {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/[^0-9a-z가-힣]/g, '')
+    .replace(/(입니다|이에요|예요|이요|요|이다|다)$/, '');
+}
+
+export function checkAnswer(item, input) {
+  const a = normalizeAnswer(input);
+  const accepts = (item && item.accept) || [];
+  if (!a) return 'empty';
+  for (const raw of accepts) {
+    const b = normalizeAnswer(raw);
+    if (!b) continue;
+    if (a === b) return 'right';
+    if (b.length >= 2 && a.includes(b)) return 'right';
+    if (a.length >= 2 && b.includes(a)) return 'right';
+    for (let i = 0; i + 2 <= b.length; i++) {
+      if (a.includes(b.slice(i, i + 2))) return 'close';
+    }
+  }
+  return 'wrong';
 }
 
 /* ---------------- demo gift ---------------- */
