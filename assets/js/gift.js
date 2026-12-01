@@ -235,14 +235,14 @@ function paintOrnaments() {
     name.className = 'orn-card__name';
     name.textContent = `${o.by || '친구'} · ${meta.name}`;
     const sub = document.createElement('p');
-    if (unlocked && o.note) {
-      sub.className = 'orn-card__note';
-      sub.textContent = o.note;
+    if (unlocked) {
+      if (o.note) { sub.className = 'orn-card__note'; sub.textContent = o.note; }
     } else {
       sub.className = 'orn-card__lock';
       sub.textContent = opened ? '열쇠를 넣으면 보여요' : '25일에';
     }
-    li.appendChild(icon); li.appendChild(name); li.appendChild(sub);
+    li.appendChild(icon); li.appendChild(name);
+    if (sub.textContent) li.appendChild(sub);
     list.appendChild(li);
   });
   $('#ornDesc').textContent = unlocked
