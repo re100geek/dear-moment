@@ -179,10 +179,10 @@ ul, ol { padding: 0; list-style: none; }
 .btn--red:hover { background: var(--red-2); border-color: var(--red-2); }
 .btn--paper {
   background: #fff;
-  border-color: var(--line-2);
+  border-color: #c9c9c2;
   color: var(--ink);
 }
-.btn--paper:hover { background: var(--bg-soft); border-color: var(--ink-3); }
+.btn--paper:hover { background: var(--bg-soft); border-color: var(--ink-2); }
 .btn--tomato { background: var(--pine); border-color: var(--pine); color: #fff; }
 .btn--tomato:hover { background: var(--pine-2); border-color: var(--pine-2); }
 .btn--gold { background: #fff; border-color: var(--line-2); color: var(--ink); }
