@@ -5,9 +5,10 @@ import { buildLetter, buildQuiz, buildGeneric, countCliche, deCliche, addressOf,
 import { RULES, polish } from './humanize.js';
 import { openPlans } from './plans.js';
 import { priceOf, won, PLANS, grantPairCoupon } from './promos.js';
-import { getKey, setKey, getModel, setModel, FREE_MODELS, generateLetter, DEFAULT_MODEL } from './openrouter.js';
+import { getKey, setKey, clearKey, getModel, setModel, FREE_MODELS, generateLetter, DEFAULT_MODEL } from './openrouter.js';
 import { track } from './analytics.js';
 import { seasonNow, seasonOpenAt } from './season.js';
+import { seal } from './lock.js';
 
 /* ---------------- state ---------------- */
 function blankEp() { return { date: '', text: '', photo: '', place: '' }; }
@@ -117,31 +118,91 @@ $('#fillDemo').addEventListener('click', () => {
 const epList = $('#epList');
 
 function epCard(ep, i) {
-  const hasPhoto = !!ep.photo;
-  return `
-    <div class="ep" data-i="${i}">
-      <div class="ep__top">
-        <span class="ep__no">기억 ${i + 1}${i === 0 ? '' : ' · 선택'}</span>
-        ${i > 0 ? `<button type="button" class="ep__del" data-del="${i}" aria-label="기억 ${i + 1} 삭제">삭제</button>` : ''}
-      </div>
-      <div class="ep__grid">
-        <div>
-          <input class="input input--date" type="date" data-f="date" value="${esc(ep.date)}" max="${OPEN_AT.getFullYear()}-12-25" aria-label="기억 ${i + 1} 날짜">
-          <span class="ep__date-hint" data-hint="${i}">${ep.date ? fmtDate(ep.date) + ' · ' + weekday(ep.date) : '날짜를 고르면 편지에 그대로 들어가요'}</span>
-          <textarea class="textarea" data-f="text" rows="2" maxlength="90" placeholder="그날 있었던 일을 한 줄로. 예) 체육관 뒤에서 급식 빵을 반씩 나눠 먹은 날" aria-label="기억 ${i + 1} 내용">${esc(ep.text)}</textarea>
-        </div>
-        <div class="ep__photo">
-          <button type="button" class="photo-slot" data-photo="${i}" aria-label="기억 ${i + 1} 사진 ${hasPhoto ? '바꾸기' : '추가'}">
-            ${hasPhoto
-      ? `<img src="${ep.photo}" alt=""><span class="photo-slot__x" data-rmphoto="${i}" role="button" aria-label="사진 삭제">✕</span>`
-      : `<span class="photo-slot__plus">+</span><span>사진</span>`}
-          </button>
-        </div>
-      </div>
-    </div>`;
+  const hasPhoto = !!ep.photo && /^data:image\/(jpeg|png);base64,/.test(ep.photo);
+  const card = document.createElement('div');
+  card.className = 'ep';
+  card.dataset.i = String(i);
+
+  const top = document.createElement('div');
+  top.className = 'ep__top';
+  const no = document.createElement('span');
+  no.className = 'ep__no';
+  no.textContent = `기억 ${i + 1}${i === 0 ? '' : ' · 선택'}`;
+  top.appendChild(no);
+  if (i > 0) {
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'ep__del';
+    del.dataset.del = String(i);
+    del.setAttribute('aria-label', `기억 ${i + 1} 삭제`);
+    del.textContent = '삭제';
+    top.appendChild(del);
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'ep__grid';
+  const left = document.createElement('div');
+
+  const date = document.createElement('input');
+  date.className = 'input input--date';
+  date.type = 'date';
+  date.dataset.f = 'date';
+  date.value = ep.date || '';
+  date.max = `${OPEN_AT.getFullYear()}-12-25`;
+  date.setAttribute('aria-label', `기억 ${i + 1} 날짜`);
+
+  const hint = document.createElement('span');
+  hint.className = 'ep__date-hint';
+  hint.dataset.hint = String(i);
+  hint.textContent = ep.date ? `${fmtDate(ep.date)} · ${weekday(ep.date)}` : '날짜를 고르면 편지에 그대로 들어가요';
+
+  const ta = document.createElement('textarea');
+  ta.className = 'textarea';
+  ta.rows = 2;
+  ta.maxLength = 90;
+  ta.dataset.f = 'text';
+  ta.placeholder = '그날 있었던 일을 한 줄로. 예) 체육관 뒤에서 급식 빵을 반씩 나눠 먹은 날';
+  ta.setAttribute('aria-label', `기억 ${i + 1} 내용`);
+  ta.value = ep.text || '';
+
+  left.appendChild(date); left.appendChild(hint); left.appendChild(ta);
+
+  const photoWrap = document.createElement('div');
+  photoWrap.className = 'ep__photo';
+  const slot = document.createElement('button');
+  slot.type = 'button';
+  slot.className = 'photo-slot';
+  slot.dataset.photo = String(i);
+  slot.setAttribute('aria-label', `기억 ${i + 1} 사진 ${hasPhoto ? '바꾸기' : '추가'}`);
+  if (hasPhoto) {
+    const img = document.createElement('img');
+    img.src = ep.photo;
+    img.alt = '';
+    const x = document.createElement('span');
+    x.className = 'photo-slot__x';
+    x.dataset.rmphoto = String(i);
+    x.setAttribute('role', 'button');
+    x.setAttribute('aria-label', '사진 삭제');
+    x.textContent = '✕';
+    slot.appendChild(img); slot.appendChild(x);
+  } else {
+    const plus = document.createElement('span');
+    plus.className = 'photo-slot__plus';
+    plus.textContent = '+';
+    const lb = document.createElement('span');
+    lb.textContent = '사진';
+    slot.appendChild(plus); slot.appendChild(lb);
+  }
+  photoWrap.appendChild(slot);
+
+  grid.appendChild(left); grid.appendChild(photoWrap);
+  card.appendChild(top); card.appendChild(grid);
+  return card;
 }
+
 function renderEps() {
-  epList.innerHTML = state.episodes.map(epCard).join('');
+  epList.innerHTML = '';
+  state.episodes.forEach((ep, i) => epList.appendChild(epCard(ep, i)));
   const addBtn = $('#addEp');
   const full = state.episodes.length >= maxEps();
   addBtn.disabled = full;
@@ -361,8 +422,9 @@ function openOrSheet(runNow = false) {
     title: 'OpenRouter로 다듬기',
     body: `
       <p class="tiny" style="margin-bottom:14px">키를 넣으면 무료 모델로 편지를 다시 씁니다. 키는 이 브라우저에만 저장되고 OpenRouter로만 전송돼요. 비워두면 아래 기본 편지를 그대로 씁니다.</p>
-      <label class="label" for="orKey">API 키</label>
-      <input class="input" id="orKey" type="password" placeholder="sk-or-v1-..." value="${esc(key)}" autocomplete="off">
+      <label class="label" for="orKey">API 키 <span class="hint">이 탭에만 보관 · 화면에 다시 표시하지 않아요</span></label>
+      <input class="input" id="orKey" type="password" placeholder="${key ? '저장된 키 사용 중 · 바꾸려면 새로 입력' : 'sk-or-v1-...'}" value="" autocomplete="off">
+      ${key ? '<button type="button" class="link-btn" id="orClear" style="margin-top:6px">저장된 키 지우기</button>' : ''}
       <label class="label" style="margin-top:14px" for="orModel">모델</label>
       <select class="select" id="orModel">
         ${FREE_MODELS.map(m => `<option value="${m.id}"${m.id === model ? ' selected' : ''}>${m.label}</option>`).join('')}
@@ -375,11 +437,20 @@ function openOrSheet(runNow = false) {
   const sel = s.el.querySelector('#orModel');
   const custom = s.el.querySelector('#orModelCustom');
   sel.addEventListener('change', () => { custom.hidden = sel.value !== '__custom'; });
+  const clearBtn = s.el.querySelector('#orClear');
+  if (clearBtn) clearBtn.addEventListener('click', () => {
+    clearKey();
+    s.el.querySelector('#orKey').placeholder = 'sk-or-v1-...';
+    clearBtn.remove();
+    toast('저장된 키를 지웠어요');
+  });
   s.el.querySelector('#orRun').addEventListener('click', async () => {
-    const k = s.el.querySelector('#orKey').value.trim();
+    const typed = s.el.querySelector('#orKey').value.trim();
+    const k = typed || getKey();
     const m = sel.value === '__custom' ? custom.value.trim() : sel.value;
     if (!k) { toast('API 키를 넣어주세요'); return; }
-    setKey(k); setModel(m || DEFAULT_MODEL);
+    if (typed) setKey(typed);
+    setModel(m || DEFAULT_MODEL);
     s.close();
     await runAI();
   });
@@ -425,6 +496,39 @@ async function runAI() {
 }
 $('#orBtn').addEventListener('click', () => { if (getKey()) runAI(); else openOrSheet(); });
 
+/* ---------------- 둘만 보는 잠금 ---------------- */
+const lockCfg = { type: 'pin' };
+
+$('#lockType').addEventListener('click', e => {
+  const b = e.target.closest('[data-lock]'); if (!b) return;
+  lockCfg.type = b.dataset.lock;
+  $$('#lockType .chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.lock === lockCfg.type)));
+  $('#lockPin').hidden = lockCfg.type !== 'pin';
+  $('#lockQ').hidden = lockCfg.type !== 'q';
+  if (lockCfg.type === 'q') setTimeout(() => $('#qText').focus({ preventScroll: true }), 120);
+});
+$('#pin1').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
+$('#pin2').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
+
+function lockSecret() {
+  return lockCfg.type === 'pin' ? $('#pin1').value : $('#qAnswer').value;
+}
+function validateLock() {
+  if (lockCfg.type === 'pin') {
+    const a = $('#pin1').value, b = $('#pin2').value;
+    if (!/^\d{4}$/.test(a)) { toast('열쇠는 숫자 4자리로 정해주세요'); $('#pin1').focus(); return false; }
+    if (a !== b) { toast('두 번 입력한 숫자가 달라요'); $('#pin2').focus(); return false; }
+    if (/^(\d)\1{3}$/.test(a) || a === '1234' || a === '0000') {
+      toast('쉽게 맞힐 수 있는 숫자예요. 다른 숫자로 바꿔보세요');
+      $('#pin1').focus(); return false;
+    }
+    return true;
+  }
+  if (!$('#qText').value.trim()) { toast('질문을 적어주세요'); $('#qText').focus(); return false; }
+  if (!$('#qAnswer').value.trim()) { toast('정답을 적어주세요'); $('#qAnswer').focus(); return false; }
+  return true;
+}
+
 /* ---------------- publish ---------------- */
 function uid() { return Math.random().toString(36).slice(2, 8); }
 function isoOf(d) {
@@ -456,11 +560,33 @@ function collect() {
 $('#makeLink').addEventListener('click', async () => {
   if (!state.to || !state.from) { toast('이름을 먼저 적어주세요'); go(1); return; }
   if (!filledEps().length) { toast('기억을 한 줄은 적어주세요'); go(2); return; }
+  if (!validateLock()) return;
   state.letter = ta.value;
   const gift = collect();
-  const code = await encodeGift(gift);
+
+  const btn = $('#makeLink');
+  const old = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '암호화하는 중…';
+  let code;
+  try {
+    code = await seal(gift, {
+      type: lockCfg.type,
+      pin: $('#pin1').value,
+      question: $('#qText').value.trim(),
+      answer: $('#qAnswer').value.trim()
+    });
+  } catch (e) {
+    btn.disabled = false; btn.textContent = old;
+    toast('암호화에 실패했어요. 다시 시도해 주세요.');
+    return;
+  }
+  btn.disabled = false; btn.textContent = old;
+
   const base = location.href.replace(/create\.html.*$/, '').replace(/index\.html.*$/, '');
   const url = base + 'gift.html#gift=' + code;
+  /* 보낸 사람 미리보기용 열쇠는 세션에만 둔다 (URL·localStorage 에 남기지 않음) */
+  try { sessionStorage.setItem('hangru.preview.' + gift.id, lockSecret()); } catch (e) {}
   track('create_complete');
   openShare(url, gift);
 });
@@ -482,10 +608,17 @@ function openShare(url, gift) {
         <button type="button" class="btn btn--paper" id="nativeShare">공유하기</button>
       </div>
       <button type="button" class="btn btn--ghost btn--block" id="previewOpen">받는 사람 화면 미리보기 (25일 열림)</button>
+      <div class="share-lock">
+        <div class="share-lock__l">
+          <b>둘만 보는 잠금</b>
+          <span>${lockCfg.type === 'pin' ? '숫자 4자리' : '질문 · ' + esc($('#qText').value.trim())}</span>
+        </div>
+        <button type="button" class="btn btn--sm btn--paper" id="copyKey">열쇠 복사</button>
+      </div>
       <p class="share-note">링크를 공유하면 <b>1,000원 할인권</b>이 적립돼요. 받은 사람이 <b>나도 선물 만들기</b>를 누르면 그쪽에도 1,000원이 적용됩니다.</p>
       ${kb >= 40 ? '<p class="tiny" style="margin-top:10px">사진이 많아 링크가 깁니다. 일부 메신저는 긴 링크를 자를 수 있어요.</p>' : ''}
     `,
-    foot: `<a class="btn btn--ink btn--block" href="gift.html#gift=${encodeURIComponent(url.split('#gift=')[1])}">내 트리 열어보기</a>`
+    foot: `<a class="btn btn--ink btn--block" id="openMine" href="gift.html?open=1225#gift=${encodeURIComponent(url.split('#gift=')[1])}">내 트리 미리 열어보기</a>`
   });
   const grant = () => {
     if (state.shared) return;
@@ -503,6 +636,13 @@ function openShare(url, gift) {
     const r = await shareLink(url, `${gift.to}에게 가는 트리`, '12월 25일에 열리는 선물이야.');
     if (r === 'copied') toast('링크를 복사했어요');
     grant();
+  });
+  const keyBtn = s.el.querySelector('#copyKey');
+  if (keyBtn) keyBtn.addEventListener('click', async () => {
+    const label = lockCfg.type === 'pin'
+      ? `디어모먼트 열쇠: ${$('#pin1').value}`
+      : `디어모먼트 열쇠 — 질문: ${$('#qText').value.trim()} / 정답: ${$('#qAnswer').value.trim()}`;
+    try { await copyText(label); toast('열쇠를 복사했어요'); } catch (e) { toast('복사하지 못했어요'); }
   });
   s.el.querySelector('#previewOpen').addEventListener('click', () => {
     s.close();

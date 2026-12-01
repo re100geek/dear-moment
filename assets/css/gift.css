@@ -304,3 +304,69 @@ body.is-free .tl__photo::after {
 
 .gfoot__in { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .gfoot__links { display: flex; align-items: center; gap: 14px; }
+
+/* ---------- locked / unlock ---------- */
+.locked { padding: 8px 0 30px; }
+.locked__in { max-width: 520px; }
+.lockcard {
+  text-align: center;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 30px 24px 24px;
+  box-shadow: var(--shadow-s);
+}
+.lockcard__ico {
+  width: 56px; height: 56px; border-radius: 50%;
+  display: grid; place-items: center; margin: 0 auto 12px;
+  background: rgba(157, 59, 59, .1); color: var(--berry-2);
+}
+.lockcard__eyebrow { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-3); }
+.lockcard__t { font-family: var(--serif); font-size: 23px; margin: 8px 0 8px; letter-spacing: -.02em; }
+.lockcard__d { font-size: 13.5px; color: var(--ink-2); line-height: 1.7; margin-bottom: 20px; }
+.lockcard__fine { font-size: 11.5px; color: var(--ink-3); margin-top: 14px; line-height: 1.6; }
+
+.reveal__lock { width: min(92vw, 380px); }
+.lockform { margin-top: 22px; }
+.lock-input {
+  display: block; width: 100%; min-height: 62px;
+  text-align: center;
+  background: rgba(255, 249, 235, .08);
+  border: 1px solid rgba(255, 244, 220, .28);
+  border-radius: 14px;
+  color: #fbf5e7;
+  font-family: var(--serif);
+  font-size: 30px;
+  letter-spacing: .5em;
+  padding: 12px 0 12px .5em;
+  -webkit-text-security: disc;
+  transition: border-color .2s, background .2s;
+}
+.lock-input--text { font-size: 18px; letter-spacing: 0; padding-left: 16px; -webkit-text-security: none; font-family: var(--sans); }
+.lock-input::placeholder { color: rgba(247, 239, 220, .35); letter-spacing: .3em; }
+.lock-input:focus { outline: none; border-color: #d9bd80; background: rgba(255, 249, 235, .14); }
+.lock-err { min-height: 22px; font-size: 13px; color: #ffb3a8; margin: 10px 0 4px; }
+.lockform .btn { margin-top: 6px; }
+.lock-back { color: rgba(247, 239, 220, .55); margin-top: 16px; }
+.lock-back:hover { color: #f7efdc; }
+.reveal__lock.is-shake .lockform { animation: shakeX .42s var(--ease); }
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-9px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(3px); }
+}
+.reveal__lock.is-busy .btn { pointer-events: none; opacity: .6; }
+
+.tamper {
+  margin-top: 14px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: rgba(157, 59, 59, .08);
+  border: 1px solid rgba(157, 59, 59, .28);
+  color: #6d2a2a;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.tamper b { font-weight: 800; }

@@ -6,6 +6,7 @@ import { promo } from './promos.js';
 import { season, seasonNow, pouchSVG, seasonOpenAt } from './season.js';
 import { track, openAdmin } from './analytics.js';
 import { openSupport } from './support.js';
+import { seal } from './lock.js';
 
 /* ---------- season ---------- */
 const S = season();
@@ -124,7 +125,12 @@ if (sb) sb.addEventListener('click', openSupport);
 /* ---------- demo links ---------- */
 (async function demo() {
   const g = demoGift();
-  const code = await encodeGift(g);
+  let code;
+  try {
+    code = await seal(g, { type: 'pin', pin: '1225' });   /* 예시 트리도 실제로 암호화한다 */
+  } catch (e) {
+    code = await encodeGift(g);
+  }
   const link = `gift.html#gift=${code}`;
   const a = $('#demoLink');
   if (a) a.href = link;

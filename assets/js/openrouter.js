@@ -14,10 +14,12 @@ export const DEFAULT_MODEL = FREE_MODELS[0].id;
 const KEY_NAME = 'orKey';
 const MODEL_NAME = 'orModel';
 
-export function getKey() { try { return localStorage.getItem(KEY_NAME) || ''; } catch (e) { return ''; } }
-export function setKey(k) { try { k ? localStorage.setItem(KEY_NAME, k.trim()) : localStorage.removeItem(KEY_NAME); } catch (e) {} }
+/* 키는 이 탭의 sessionStorage 에만 둔다. localStorage·공유 링크·메모리에 남기지 않는다. */
+export function getKey() { try { return sessionStorage.getItem(KEY_NAME) || ''; } catch (e) { return ''; } }
+export function setKey(k) { try { k ? sessionStorage.setItem(KEY_NAME, k.trim()) : sessionStorage.removeItem(KEY_NAME); } catch (e) {} }
+export function clearKey() { try { sessionStorage.removeItem(KEY_NAME); } catch (e) {} }
 export function getModel() { try { return localStorage.getItem(MODEL_NAME) || DEFAULT_MODEL; } catch (e) { return DEFAULT_MODEL; } }
-export function setModel(m) { try { localStorage.setItem(MODEL_NAME, m); } catch (e) {} }
+export function setModel(m) { try { localStorage.setItem(MODEL_NAME, String(m).slice(0, 80)); } catch (e) {} }
 
 export function buildPrompt(gift) {
   const eps = (gift.episodes || []).filter(e => e.text && e.text.trim());

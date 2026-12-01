@@ -23,7 +23,7 @@ export function hashStr(s) {
 export function pick(rnd, arr) { return arr[Math.floor(rnd() * arr.length) % arr.length]; }
 
 export function esc(s = '') {
-  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return String(s).replace(/[&<>"'`]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]));
 }
 
 /* Korean particle helper: josa('지우','이','가') */
