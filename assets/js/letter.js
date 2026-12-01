@@ -1,6 +1,6 @@
 /* 디어모먼트 — letter builder, cliché filter, quiz */
 
-import { seeded, hashStr, pick, fmtDate, josa, parseDate } from './core.js';
+import { seeded, hashStr, pick, fmtDate, fmtDateShort, josa, parseDate } from './core.js';
 import { polish, scan } from './humanize.js';
 
 /* ---------------- 한국어 AI 티 필터 (humanizer-ko 37패턴) ---------------- */
@@ -30,91 +30,332 @@ export function selfNick(gift) {
 const TONE_LABEL = { warm: '다정하게', playful: '장난스럽게', plain: '담백하게' };
 export const toneLabel = t => TONE_LABEL[t] || TONE_LABEL.warm;
 
-/* ---------------- local letter ---------------- */
-const OPENING = {
-  warm: [
-    (g) => `12월이 되면 괜히 ${nickOf(g)} 생각이 나서. 한참 고민하다가 이렇게 트리 하나를 만들었어.`,
-    (g) => `요즘 못 했던 말들이 자꾸 쌓여서, 트리에 하나씩 걸어두기로 했어.`,
-    (g) => `올해 우리 사이에 있었던 일을 세어 보다가, 이걸 한 번도 글로 남긴 적이 없다는 걸 알았어.`
+/* ================================================================
+   로컬 편지 엔진
+   - 사용자가 적은 날짜 · 장소 · 사건 · 별명 · 관계 · 말투만 재료로 쓴다.
+   - 없는 사건을 만들지 않는다. 감정은 '기억에 남았다' 수준까지만.
+   - 같은 편지가 반복되지 않도록 문단마다 문장 모양을 바꾼다.
+   ================================================================ */
+
+function cleanText(s) {
+  return String(s || '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/[.。!?]+$/, '');
+}
+
+function whenOf(iso, withYear = false) {
+  if (!iso) return '어느 날';
+  const d = parseDate(iso);
+  if (!d) return '어느 날';
+  return withYear ? fmtDate(iso) : fmtDateShort(iso);
+}
+
+/* 관계 → 호칭 · 말투(반말/존댓말) */
+const REL_INFO = {
+  mom: { honor: false, call: '엄마' },
+  dad: { honor: false, call: '아빠' },
+  friend: { honor: false, call: '' },
+  lover: { honor: false, call: '' },
+  teacher: { honor: true, call: '선생님' },
+  sibling: { honor: false, call: '' },
+  other: { honor: false, call: '' }
+};
+
+/* ---------------- 여는 문단 ---------------- */
+const OPEN_WARM = {
+  default: [
+    (g, n) => `12월이 되면 괜히 ${n}${josa(n, '이', '가')} 생각난다. 그래서 트리 하나를 만들면서 이 글도 같이 적어둔다.`,
+    (g, n) => `보내는 편지를 쓰려고 앉았는데, 막상 쓰려니 뭐부터 써야 할지 모르겠더라. 그래서 기억부터 하나씩 꺼내봤다.`,
+    (g, n) => `올해 있었던 일을 세어 보다가, 이걸 글로 남긴 적은 한 번도 없다는 걸 알았다. 늦었지만 지금 적어둔다.`
   ],
-  playful: [
-    (g) => `어이. 12월이라 그런지 네 생각이 나서 트리나 하나 만들어봤다.`,
-    (g) => `별거 아니고, 그냥 네가 생각나서. 진짜 별거 아님.`,
-    (g) => `갑자기 편지 쓰는 사람이 됐다. 나도 좀 당황스럽다.`
+  mom: [
+    (g, n) => `엄마한테 편지를 쓰는 게 좀 어색하긴 한데, 12월이라 한 번쯤은 해두고 싶었다.`,
+    (g, n) => `올해 엄마랑 있었던 일을 몇 개 적어두려고 한다. 별일 아닌 것들인데, 나는 그게 좋았다.`
   ],
-  plain: [
-    (g) => `12월이라 트리를 하나 만들었어. 길게는 안 쓸게.`,
-    (g) => `올해 있었던 일 몇 개를 적어두려고 해.`
+  dad: [
+    (g, n) => `아빠한테 이런 걸 보내는 게 처음이라 좀 쑥스럽다. 그래도 12월이니까 한 번 적어본다.`,
+    (g, n) => `평소엔 말을 잘 안 하는 편인데, 올해 아빠랑 있었던 일 몇 개는 적어두고 싶었다.`
+  ],
+  lover: [
+    (g, n) => `12월이라 그런지 ${n}${josa(n, '이', '가')} 자주 생각난다. 이번엔 말로만 하지 말고 글로 남겨두려고 한다.`,
+    (g, n) => `올해 우리 사이에 있었던 날들을 하나씩 적어봤다. 다 기억하고 있다는 걸 알려주고 싶었다.`
+  ],
+  sibling: [
+    (g, n) => `평소엔 티격태격만 하는데, 12월이라 그런지 올해 있었던 일이 자꾸 생각난다.`,
+    (g, n) => `${n}랑 있었던 일을 적어두면 나중에 웃을 수 있을 것 같아서 몇 개 적어본다.`
   ]
 };
 
-const REFLECT = {
-  warm: [
-    ['그날 네 표정이 아직도 생각나.', '별일 아니었는데, 나는 그 장면을 몇 번이나 다시 떠올렸어.', '그때 그거, 지금도 웃기다.'],
-    ['그날은 추웠는데 이상하게 안 추웠어.', '그때 우리 별거 아닌 걸로 한참 웃었지.', '그날 이후로 우리 대화가 조금 이상해졌지.'],
-    ['그날 네가 한 말, 아직도 생각나.', '지금 생각하면 웃기지만, 그땐 좀 진심이었잖아.', '그날 새벽 공기 냄새가 아직 기억나.']
+const OPEN_PLAYFUL = {
+  default: [
+    (g, n) => `어이, ${n}. 12월이라 그런지 네 생각이 나서 트리나 하나 만들어봤다. 별거 아님. 진짜임.`,
+    (g, n) => `갑자기 편지 쓰는 사람이 됐다. 나도 좀 당황스럽다. 읽어봐라.`,
+    (g, n) => `${n}, 이거 읽고 있으면 좀 웃기지. 나도 지금 좀 웃기다.`
   ],
-  playful: [
-    ['그날 우리 진짜 최악이었는데, 지금 생각하면 웃기다.', '그거 아직도 네 놀릴 거리로 남아 있음.', '그날 이후로 내 이미지 좀 떨어졌지.'],
-    ['그때 우리 둘 다 배고파서 예민했던 거 인정한다.', '그날 일로 아직도 내가 손해 본 게 있다.', '그날 밤 우리 대화 기록 보면 좀 웃김.'],
-    ['그날 새벽에 한 얘기, 지금 생각하면 좀 오글거린다.', '그때 네가 진지한 척한 거 기억남.', '그 얘기 또 하면 네가 또 부정할 거 알지.']
+  mom: [
+    (g, n) => `엄마, 나 편지 쓰는 사람 됐다. 12월이라 그런가. 별거 아닌데 한 번 읽어봐.`,
+    (g, n) => `엄마한테 이런 거 보내는 거 나도 처음이다. 이상하면 웃고 넘겨.`
   ],
-  plain: [
-    ['그날은 그냥 그런 날이었는데, 자꾸 기억이 난다.', '별일 아니었다. 근데 남아 있다.'],
-    ['그날 이후로 자주 생각난다.', '그때는 몰랐는데, 지금 보면 좋은 날이었다.'],
-    ['그날 얘기는 아직 아무한테도 안 했다.', '그날 일은 나만 기억하는 것 같아서 좀 억울하다.']
+  dad: [
+    (g, n) => `아빠, 나 편지 씀. 놀라지 마. 12월이라 그런 거임.`,
+    (g, n) => `아빠한테 보내는 편지라니 나도 어색하다. 그냥 웃으면서 읽어줘.`
+  ],
+  lover: [
+    (g, n) => `${n}, 이거 보면 좀 웃을 거다. 나도 웃으면서 썼으니까.`,
+    (g, n) => `12월이라 뭔가 해보고 싶었다. 그래서 이걸 만들었는데, 생각보다 진지해짐.`
+  ],
+  sibling: [
+    (g, n) => `${n}, 이거 놀리려고 쓴 거 아니다. 진짜다. 반은 진짜.`,
+    (g, n) => `우리 사이에 이런 거 어색한데, 12월이니까 한 번 봐준다.`
   ]
 };
 
-const CLOSING = {
+const OPEN_PLAIN = {
+  default: [
+    (g, n) => `12월이라 트리를 하나 만들었다. 올해 있었던 일 몇 개를 적어둔다.`,
+    (g, n) => `길게 쓰지 않으려고 한다. 기억 몇 개만 적는다.`,
+    (g, n) => `올해 있었던 일을 정리해둔다. 읽어보면 알 거다.`
+  ],
+  teacher: [
+    (g, n) => `선생님, 12월이라 문득 생각이 나서 글을 남깁니다. 길게 쓰지는 않겠습니다.`,
+    (g, n) => `선생님께 편지를 드리는 게 처음이라 조심스럽습니다. 올해 있었던 일 몇 가지만 적어봅니다.`
+  ]
+};
+
+const OPEN_TEACHER = [
+  (g, n) => `${REL_INFO.teacher.call}, 12월이라 문득 생각이 나서 글을 남깁니다. 올해 있었던 일 몇 가지를 적어봅니다.`,
+  (g, n) => `선생님, 지난 일들을 한 번 정리해두고 싶어서 이렇게 씁니다. 길지 않습니다.`
+];
+
+/* ---------------- 기억 문단 ---------------- */
+function sceneOf(ep) {
+  const body = cleanText(ep.text);
+  const place = cleanText(ep.place);
+  if (!body) return '';
+  return place ? `${place}에서 ${body}` : body;
+}
+
+const EP_FRAME_WARM = [
+  [
+    (w, s) => `${w}, ${s}. 그날 일이 자주 떠오른다.`,
+    (w, s) => `기억나는 날이 하나 있다. ${w}. ${s}. 그때는 그냥 지나간 하루였는데, 지금 보면 좋은 날이었다.`
+  ],
+  [
+    (w, s) => `또 하나는 ${w}. ${s}. 이렇게 적어놓고 보니, 우리 사이에도 그런 날이 꽤 있었다.`,
+    (w, s) => `${w}도 넣고 싶었다. ${s}. 한 줄로 남겨두면 나중에도 꺼내볼 수 있으니까.`
+  ],
+  [
+    (w, s) => `마지막으로 ${w}. ${s}. 이건 특히 잊지 않으려고 적는다.`,
+    (w, s) => `${w}, ${s}. 그날 있었던 일은 아직 내 기억에 남아 있다.`
+  ],
+  [
+    (w, s) => `${w}도 있었다. ${s}. 그날 생각이 나면 나도 모르게 웃는다.`,
+    (w, s) => `또 ${w}. ${s}. 이런 날이 하나씩 쌓여서 올해가 됐나 보다.`
+  ]
+];
+
+const EP_FRAME_PLAYFUL = [
+  [
+    (w, s) => `${w}. ${s}. 이거 기억하지? 기억 못 하면 좀 서운하다.`,
+    (w, s) => `${w}이었나. ${s}. 대충 이쯤이면 알아듣겠지.`
+  ],
+  [
+    (w, s) => `${w}도 있다. ${s}. 그날 우리 둘 다 별일 아니라고 했는데, 지금 보니 별일 맞다.`,
+    (w, s) => `${w}. ${s}. 이건 설명 안 해도 알 거다.`
+  ],
+  [
+    (w, s) => `그리고 ${w}. ${s}. 이건 네가 더 잘 기억할 것 같아서 설명은 생략한다.`,
+    (w, s) => `${w}도 넣는다. ${s}. 안 넣으면 섭섭할 것 같아서.`
+  ],
+  [
+    (w, s) => `${w}. ${s}. 이거 우리 둘만 아는 거다.`,
+    (w, s) => `${w}도 있었다. ${s}. 어쩌다 이렇게 많이 겪었나 싶다.`
+  ]
+];
+
+const EP_FRAME_PLAIN = [
+  [(w, s) => `${w}, ${s}.`, (w, s) => `${w}. ${s}.`],
+  [(w, s) => `또 ${w}, ${s}.`, (w, s) => `${w}도 있다. ${s}.`],
+  [(w, s) => `${w}, ${s}.`, (w, s) => `그리고 ${w}. ${s}.`],
+  [(w, s) => `${w}도 있었다. ${s}.`, (w, s) => `또 하나. ${w}, ${s}.`]
+];
+
+const EP_FRAME_TEACHER = [
+  [
+    (w, s) => `${w}, ${s}. 그날 일이 아직 기억에 남아 있습니다.`,
+    (w, s) => `${w}이었습니다. ${s}. 그때는 지나가는 하루였는데, 지금도 떠오릅니다.`
+  ],
+  [
+    (w, s) => `${w}도 있습니다. ${s}.`,
+    (w, s) => `또 하나는 ${w}입니다. ${s}.`
+  ],
+  [
+    (w, s) => `${w}, ${s}. 이 일은 특히 기억하고 있습니다.`,
+    (w, s) => `${w}도 있었습니다. ${s}.`
+  ],
+  [
+    (w, s) => `${w}, ${s}.`,
+    (w, s) => `${w}도 있습니다. ${s}.`
+  ]
+];
+
+/* ---------------- 잇는 문단 ---------------- */
+const BRIDGE = {
+  warm: [
+    '이렇게 모아 보니 올해 우리 사이에 있었던 일이 한두 개가 아니다. 다 기억하고 있다고 말하면 좀 부끄러우니까, 트리에 걸어두는 걸로 대신한다.',
+    '별일 아닌 것들인데, 막상 글로 쓰면 다르게 보인다. 그래서 이번엔 지우지 않고 남겨두기로 했다.',
+    '돌아보면 웃긴 일도 있고, 조금 미안한 일도 있다. 그런 것까지 다 담을 수는 없어서 몇 개만 골랐다.'
+  ],
+  playful: [
+    '정리하자면, 나는 그런 날들을 꽤 기억하고 있다. 이런 거 쓰는 것도 처음이라 좀 어색하긴 하다.',
+    '어쨌든 결론은 하나다. 올해도 재밌었다.',
+    '더 쓰면 길어지니까 여기서 접는다. 나머지는 25일에.'
+  ],
+  plain: [
+    '적어놓고 보니 올해도 몇 번은 웃었다.',
+    '이 정도면 정리가 된 것 같다.',
+    '더 없다. 이게 올해다.'
+  ],
+  teacher: [
+    '이런 일들이 쌓여서 올해가 되었습니다. 한 번쯤 정리해두고 싶었습니다.',
+    '적어놓고 보니 지난 일이 꽤 선명합니다.'
+  ]
+};
+
+/* ---------------- 마무리 ---------------- */
+const CLOSE = {
   warm: [
     '25일에 열어봐. 그날은 네가 좋아하는 거 하자.',
-    '올해도 네 옆에 있고 싶어. 그게 다야.',
+    '올해도 네 옆에 있고 싶다. 그게 다다.',
     '별거 아닌 트리지만, 받아줘.'
   ],
   playful: [
     '25일에 열어. 미리 열면 재미없음.',
     '퀴즈 다 맞히면 내가 커피 산다. 틀리면 네가 사는 거다.',
-    '이거 읽고 연락 안 하면 좀 서운하다. 진짜로.'
+    '답장은 안 해도 된다. 읽었으면 됐다. 진짜로.'
   ],
   plain: [
     '25일에 열어. 그리고 연락해.',
     '올해 고마웠어. 다음에 밥 먹자.',
     '메리 크리스마스.'
+  ],
+  mom: [
+    '25일에 열어봐. 늘 고맙고, 올해도 그렇다.',
+    '별거 아닌 거지만 받아줘. 그리고 올해도 고마웠어.'
+  ],
+  dad: [
+    '25일에 열어봐. 올해도 고마웠다.',
+    '말로는 잘 못 하는데, 고맙다는 건 알고 있었으면 좋겠다.'
+  ],
+  lover: [
+    '25일에 열어봐. 그날은 우리 둘만의 하루로 하자.',
+    '올해도, 내년에도 옆에 있고 싶다.'
+  ],
+  sibling: [
+    '25일에 열어. 그리고 밥 사줘.',
+    '별거 아니지만 받아둬. 올해도 수고했다.'
+  ],
+  teacher: [
+    '12월 25일에 열립니다. 따뜻한 연말 보내십시오.',
+    '부디 건강하게 연말 보내시고, 새해에도 좋은 일만 있으시길 바랍니다.'
   ]
 };
 
 const PS = {
-  warm: ['P.S. 퀴즈도 몇 개 넣어뒀어. 다 맞히면 내가 커피 사는 거다.', 'P.S. 트리에 장식 하나씩 다는 재미가 있어. 25일에 다 열려.'],
-  playful: ['P.S. 퀴즈 틀리면 벌칙 있음. 각오해.', 'P.S. 이 편지 아무한테도 보여주지 마. 부끄러우니까.'],
-  plain: ['P.S. 퀴즈 있음.', 'P.S. 25일에 알림 올게.']
+  warm: [
+    'P.S. 트리에 장식을 하나씩 달면 재미있다. 25일에 다 열린다.',
+    'P.S. 퀴즈도 몇 개 넣어뒀다. 다 맞히면 내가 커피 사는 거다.'
+  ],
+  playful: [
+    'P.S. 퀴즈 틀리면 벌칙 있음. 각오해.',
+    'P.S. 이 편지 아무한테도 보여주지 마. 부끄러우니까.'
+  ],
+  plain: ['P.S. 퀴즈 있음.', 'P.S. 25일에 알림 온다.'],
+  teacher: ['P.S. 추억 퀴즈도 몇 문항 넣어두었습니다.', 'P.S. 늘 건강하시길 바랍니다.'],
+  mom: ['P.S. 퀴즈도 넣어뒀어. 재밌게 봐.'],
+  dad: ['P.S. 퀴즈 몇 개 있다.'],
+  lover: ['P.S. 퀴즈 다 맞히면 상 준다.'],
+  sibling: ['P.S. 퀴즈 틀리면 벌칙 있음.']
 };
 
-function normTone(t) { return OPENING[t] ? t : 'warm'; }
+function normTone(t) { return ['warm', 'playful', 'plain'].includes(t) ? t : 'warm'; }
+
+function framePool(tone, rel, i) {
+  if (rel === 'teacher') return EP_FRAME_TEACHER[Math.min(i, 3)];
+  if (tone === 'playful') return EP_FRAME_PLAYFUL[Math.min(i, 3)];
+  if (tone === 'plain') return EP_FRAME_PLAIN[Math.min(i, 3)];
+  return EP_FRAME_WARM[Math.min(i, 3)];
+}
+
+function openPool(tone, rel) {
+  if (rel === 'teacher') return OPEN_TEACHER;
+  if (tone === 'playful') return OPEN_PLAYFUL[rel] || OPEN_PLAYFUL.default;
+  if (tone === 'plain') return OPEN_PLAIN[rel] || OPEN_PLAIN.default;
+  return OPEN_WARM[rel] || OPEN_WARM.default;
+}
+
+function closePool(tone, rel) {
+  if (rel === 'teacher') return CLOSE.teacher;
+  if (rel === 'mom') return tone === 'plain' ? CLOSE.plain : CLOSE.mom;
+  if (rel === 'dad') return tone === 'plain' ? CLOSE.plain : CLOSE.dad;
+  if (rel === 'lover') return tone === 'plain' ? CLOSE.plain : CLOSE.lover;
+  if (rel === 'sibling') return tone === 'plain' ? CLOSE.plain : CLOSE.sibling;
+  return CLOSE[tone] || CLOSE.warm;
+}
+
+function psPool(tone, rel) {
+  if (rel === 'teacher') return PS.teacher;
+  if (PS[rel]) return PS[rel];
+  return PS[tone] || PS.warm;
+}
 
 export function buildLetter(gift, { clean = true, nonce = 0 } = {}) {
-  const tone = normTone(gift.tone);
-  const rnd = seeded(hashStr(JSON.stringify([gift.to, gift.from, gift.episodes?.map(e => e.text), tone])) + nonce * 7919);
   const g = gift;
-  const parts = [pick(rnd, OPENING[tone])(g)];
+  const rel = REL_INFO[g.rel] ? g.rel : 'other';
+  const tone = normTone(g.tone);
+  const honor = REL_INFO[rel].honor;
+  const seedKey = JSON.stringify([
+    g.to, g.from, g.rel, g.tone, g.nick,
+    (g.episodes || []).map(e => [e.date, e.text, e.place])
+  ]);
+  const rnd = seeded(hashStr(seedKey) + nonce * 7919);
 
-  const eps = (g.episodes || []).filter(e => e.text && e.text.trim());
-  eps.forEach((ep, i) => {
-    const when = ep.date ? fmtDate(ep.date) : '어느 날';
-    const body = String(ep.text).trim().replace(/[.。]$/, '');
-    let line = `${when}, ${body}.`;
-    if (ep.place) line = `${when}, ${ep.place}에서 ${body}.`;
-    const pool = REFLECT[tone][Math.min(i, 2)] || REFLECT[tone][0];
-    let refl = pick(rnd, pool);
-    /* small variation so three paragraphs don't echo */
-    if (i === 0 && eps.length > 1 && rnd() > 0.55) refl = '';
-    parts.push(refl ? `${line} ${refl}` : line);
+  const n = nickOf(g);
+  const pool = openPool(tone, rel);
+  const paras = [pick(rnd, pool)(g, n)];
+
+  const eps = (g.episodes || []).filter(e => e.text && String(e.text).trim());
+  const nowYear = new Date().getFullYear();
+  const withYear = eps.some(e => {
+    const d = parseDate(e.date);
+    return d && d.getFullYear() !== nowYear;
+  });
+  eps.slice(0, 4).forEach((ep, i) => {
+    const w = whenOf(ep.date, withYear);
+    const s = sceneOf(ep);
+    if (!s) return;
+    const frames = framePool(tone, rel, i);
+    paras.push(pick(rnd, frames)(w, s));
   });
 
-  parts.push(pick(rnd, CLOSING[tone]));
-  parts.push(`— ${g.from || '나'}`);
-  parts.push(pick(rnd, PS[tone]));
-  let text = parts.join('\n\n');
+  if (eps.length <= 2) {
+    const checkIn = honor
+      ? ['요즘 어떻게 지내시는지 궁금합니다. 연락이 뜸했는데, 잊은 것은 아닙니다.']
+      : tone === 'playful'
+        ? ['요즘 어떻게 지내는지 궁금하다. 연락 좀 해라.', '요즘 뭐 하고 지내는지 궁금하긴 하다. 안 물어봤지만.']
+        : tone === 'plain'
+          ? ['요즘 어떻게 지내는지 궁금하다.']
+          : ['요즘 어떻게 지내는지 궁금하다. 연락이 뜸했는데, 그렇다고 잊은 건 아니다.'];
+    paras.push(pick(rnd, checkIn));
+  }
+  const br = honor ? BRIDGE.teacher : BRIDGE[tone] || BRIDGE.warm;
+  paras.push(pick(rnd, br));
+  paras.push(pick(rnd, closePool(tone, rel)));
+  paras.push(`— ${g.from || '나'}`);
+  paras.push(pick(rnd, psPool(tone, rel)));
+
+  let text = paras.join('\n\n');
 
   if (clean) {
     const { text: tidy } = deCliche(text);
@@ -134,7 +375,7 @@ export function buildGeneric(gift) {
       ? `우리가 함께한 ${dates.join(', ')} — 그 모든 순간이 제게는 정말 행복한 순간이었어요. 그날의 시간을 통해 서로를 더 잘 알게 되었고, 그때의 따뜻한 마음이 아직도 느껴집니다.`
       : '우리가 함께한 모든 순간이 제게는 정말 행복한 순간이었어요.',
     `${name}${josa(name, '은', '는')} 언제나 함께해줘서 진심으로 감사한 마음입니다. 이것은 단순한 선물이 아니라 우리 사이의 소중한 전환점이 되어집니다.`,
-    `다양한 추억과 핵심적인 순간들, 그리고 변치 않는 사랑이 앞으로도 이어지길 바랍니다. 앞으로의 행보가 기대됩니다.`,
+    '다양한 추억과 핵심적인 순간들, 그리고 변치 않는 사랑이 앞으로도 이어지길 바랍니다. 앞으로의 행보가 기대됩니다.',
     '— ' + (gift.from || '나')
   ].join('\n\n');
 }
@@ -169,7 +410,6 @@ export function buildQuiz(gift, { max = 4 } = {}) {
   if (!eps.length) return [];
   const rnd = seeded(hashStr('quiz' + JSON.stringify([gift.to, gift.from, eps.map(e => e.text)])));
   const qs = [];
-  const usedDates = new Set(eps.map(e => e.date));
 
   if (eps.length >= 2) {
     const correct = shortText(eps[0].text, 30);

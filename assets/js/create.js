@@ -1,11 +1,11 @@
 /* 디어모먼트 — create wizard */
 
 import { $, $$, esc, store, toast, fileToPhoto, encodeGift, shareLink, copyText, sheet, todayISO, OPEN_AT, fmtDate, weekday } from './core.js';
-import { buildLetter, buildQuiz, buildGeneric, countCliche, deCliche, addressOf, scanText } from './letter.js';
+import { buildLetter, buildQuiz, addressOf, scanText } from './letter.js';
 import { RULES, polish } from './humanize.js';
 import { openPlans } from './plans.js';
 import { priceOf, won, PLANS, grantPairCoupon, grantReplyCoupon } from './promos.js';
-import { getKey, setKey, clearKey, getModel, setModel, FREE_MODELS, generateLetter, DEFAULT_MODEL } from './openrouter.js';
+import { generateLetter } from './ai.js';
 import { track } from './analytics.js';
 import { seasonNow, seasonOpenAt } from './season.js';
 import { seal } from './lock.js';
@@ -297,7 +297,11 @@ function go(n) {
     li.classList.toggle('is-done', k < n);
   });
   $('#wizBar').style.width = (n === 1 ? 33 : n === 2 ? 66 : 100) + '%';
-  if (n === 3) { ensureLetter(); renderQuiz(); }
+  if (n === 3) {
+    if (state.letter) { ta.value = state.letter; autosize(); paintLetterMeta(); }
+    else if (genStatus) { genStatus.textContent = '받는 사람 · 관계 · 말투 · 기억 세 줄로 편지를 씁니다.'; }
+    renderQuiz();
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 $$('[data-next]').forEach(b => b.addEventListener('click', () => go(+b.dataset.next)));
@@ -314,30 +318,18 @@ function paintLetterMeta() {
   const sc = scanText(ta.value);
   const badge = $('#clicheBadge');
   if (sc.total) {
-    badge.textContent = `AI 티 ${sc.total}곳 · 눌러서 보기`;
+    badge.textContent = `문장 점검 · ${sc.total}곳`;
     badge.classList.add('is-warn');
   } else {
-    badge.textContent = 'AI 티 0곳 · 37패턴 통과';
+    badge.textContent = '문장 점검 · 통과';
     badge.classList.remove('is-warn');
   }
   $('#letterCount').textContent = `${ta.value.replace(/\s/g, '').length}자`;
   $('#letterTo').textContent = addressOf(state) + '에게';
 }
 
-function ensureLetter(force = false) {
-  if (!force && state.letterTouched && state.letter) {
-    /* the writer edited it — keep their words */
-  } else {
-    state.letter = state.clean ? buildLetter(state, { nonce: state.nonce }) : buildGeneric(state);
-    state.letterTouched = false;
-  }
-  ta.value = state.letter;
-  autosize(); paintLetterMeta();
-}
 $('#regen').addEventListener('click', () => {
-  state.nonce = (state.nonce || 0) + 1;
-  ensureLetter(true);
-  toast('다시 썼어요');
+  runGenerate({ regenerate: true });
 });
 ta.addEventListener('input', () => {
   state.letter = ta.value;
@@ -345,51 +337,7 @@ ta.addEventListener('input', () => {
   autosize(); paintLetterMeta(); save();
 });
 $('#restoreLetter').addEventListener('click', () => {
-  state.letterTouched = false;
-  ensureLetter(true);
-});
-
-$('#clicheBadge').addEventListener('click', () => {
-  const sc = scanText(ta.value);
-  const rows = RULES.map(r => {
-    const hit = sc.hits.find(h => h.id === r.id);
-    return `<li class="${hit ? 'is-hit' : ''}">
-      <span class="pat-no">${String(r.id).padStart(2, '0')}</span>
-      <span class="pat-name">${r.name}</span>
-      <span class="pat-hint">${r.hint}</span>
-      <b class="pat-count">${hit ? hit.count + '곳' : '—'}</b>
-    </li>`;
-  }).join('');
-  sheet({
-    title: '한국어 AI 티 필터',
-    body: `
-      <p class="tiny" style="margin-bottom:12px">IsaacEryn/humanizer-ko 의 37패턴 중 편지에 실제로 나타나는 ${RULES.length}가지를 검사합니다. 걸린 표현은 문장을 지우지 않고 담백한 말로 바꿉니다.</p>
-      <div class="pat-sum ${sc.total ? 'is-warn' : ''}">
-        <b>${sc.total}</b><span>곳 · ${sc.total ? '지금 편지에서 찾았어요' : '지금 편지는 통과했어요'}</span>
-      </div>
-      <ul class="pat-list">${rows}</ul>
-      <p class="tiny" style="margin-top:12px">사실은 건드리지 않습니다. 별명·날짜·사건 단어는 그대로 둡니다.</p>`,
-    foot: sc.total ? `<button type="button" class="btn btn--ink btn--block" id="patFix">한 번에 다듬기</button>` : ''
-  }).el.querySelectorAll && null;
-  const w = document.querySelector('.sheet-wrap:last-of-type');
-  const fix = w && w.querySelector('#patFix');
-  if (fix) fix.addEventListener('click', () => {
-    const r = polish(ta.value);
-    ta.value = r.text;
-    state.letter = r.text;
-    state.letterTouched = true;
-    autosize(); paintLetterMeta(); save();
-    toast(`AI 티 ${r.before}곳을 ${r.after}곳으로 줄였어요`);
-    w.querySelector('.sheet-x').click();
-  });
-});
-
-$('#cleanToggle').addEventListener('change', e => {
-  state.clean = e.target.checked;
-  state.letterTouched = false;
-  ensureLetter(true);
-  save();
-  toast(state.clean ? '뻔한 표현을 걷어냈어요' : '비교용으로 뻔한 표현을 넣어봤어요');
+  runGenerate({ regenerate: true });
 });
 
 /* quiz preview */
@@ -414,87 +362,127 @@ $('#quizToggle').addEventListener('click', e => {
   $('#quizBody').hidden = open;
 });
 
-/* ---------------- OpenRouter ---------------- */
-function openOrSheet(runNow = false) {
-  const key = getKey();
-  const model = getModel();
-  const s = sheet({
-    title: 'OpenRouter로 다듬기',
-    body: `
-      <p class="tiny" style="margin-bottom:14px">키를 넣으면 무료 모델로 편지를 다시 씁니다. 키는 이 브라우저에만 저장되고 OpenRouter로만 전송돼요. 비워두면 아래 기본 편지를 그대로 씁니다.</p>
-      <label class="label" for="orKey">API 키 <span class="hint">이 탭에만 보관 · 화면에 다시 표시하지 않아요</span></label>
-      <input class="input" id="orKey" type="password" placeholder="${key ? '저장된 키 사용 중 · 바꾸려면 새로 입력' : 'sk-or-v1-...'}" value="" autocomplete="off">
-      ${key ? '<button type="button" class="link-btn" id="orClear" style="margin-top:6px">저장된 키 지우기</button>' : ''}
-      <label class="label" style="margin-top:14px" for="orModel">모델</label>
-      <select class="select" id="orModel">
-        ${FREE_MODELS.map(m => `<option value="${m.id}"${m.id === model ? ' selected' : ''}>${m.label}</option>`).join('')}
-        <option value="__custom"${FREE_MODELS.some(m => m.id === model) ? '' : ' selected'}>직접 입력</option>
-      </select>
-      <input class="input" id="orModelCustom" type="text" placeholder="예) google/gemma-4-31b-it:free" style="margin-top:8px" value="${FREE_MODELS.some(m => m.id === model) ? '' : esc(model)}" hidden>
-      <p class="tiny" style="margin-top:12px">키가 없으면 <b>기본 편지</b>를 그대로 쓸 수 있어요. 기본 편지도 충분히 좋습니다.</p>`,
-    foot: `<button type="button" class="btn btn--ink btn--block" id="orRun">키 저장하고 다듬기</button>`
+/* ---------------- 편지 생성 — 버튼 한 번 ---------------- */
+const genBtn = $('#generateBtn');
+const genStatus = $('#genStatus');
+let generating = false;
+
+function typeIn(text) {
+  return new Promise((resolve) => {
+    const s = String(text || '');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || s.length < 60) { ta.value = s; autosize(); resolve(); return; }
+    const step = Math.max(2, Math.ceil(s.length / 70));
+    let i = 0;
+    const timer = setInterval(() => {
+      i = Math.min(s.length, i + step);
+      ta.value = s.slice(0, i);
+      autosize();
+      if (i >= s.length) { clearInterval(timer); resolve(); }
+    }, 16);
   });
-  const sel = s.el.querySelector('#orModel');
-  const custom = s.el.querySelector('#orModelCustom');
-  sel.addEventListener('change', () => { custom.hidden = sel.value !== '__custom'; });
-  const clearBtn = s.el.querySelector('#orClear');
-  if (clearBtn) clearBtn.addEventListener('click', () => {
-    clearKey();
-    s.el.querySelector('#orKey').placeholder = 'sk-or-v1-...';
-    clearBtn.remove();
-    toast('저장된 키를 지웠어요');
-  });
-  s.el.querySelector('#orRun').addEventListener('click', async () => {
-    const typed = s.el.querySelector('#orKey').value.trim();
-    const k = typed || getKey();
-    const m = sel.value === '__custom' ? custom.value.trim() : sel.value;
-    if (!k) { toast('API 키를 넣어주세요'); return; }
-    if (typed) setKey(typed);
-    setModel(m || DEFAULT_MODEL);
-    s.close();
-    await runAI();
-  });
-  if (runNow && key) { s.close(); runAI(); }
 }
 
-async function runAI() {
-  const key = getKey();
-  if (!key) { openOrSheet(); return; }
+async function runGenerate({ regenerate = false } = {}) {
+  if (generating) return;
   if (!state.to) { toast('받는 사람 이름을 먼저 적어주세요'); go(1); return; }
-  const btn = $('#orBtn');
-  const old = btn.textContent;
-  btn.textContent = '쓰는 중…'; btn.disabled = true;
+  if (!filledEps().length) { toast('기억을 한 줄은 적어주세요'); go(2); return; }
+
+  generating = true;
+  state.letterTouched = false;
+  if (regenerate) state.nonce = (state.nonce || 0) + 1;
+
+  const label = genBtn.textContent;
+  genBtn.disabled = true;
+  genBtn.textContent = regenerate ? '다시 쓰는 중…' : '편지를 쓰는 중…';
+  genStatus.classList.add('is-busy');
+  genStatus.textContent = '적어주신 기억을 읽고 있어요…';
   ta.value = '';
-  let acc = '';
-  const res = await generateLetter({
-    key, model: getModel(), gift: state,
-    onDelta(d) {
-      acc += d;
-      ta.value = acc;
-      autosize();
-      ta.scrollTop = ta.scrollHeight;
-    }
-  });
-  btn.textContent = old; btn.disabled = false;
-  if (!res.ok) {
-    toast(res.error || '생성하지 못했어요');
-    ta.value = state.letter || buildLetter(state);
-    autosize(); paintLetterMeta();
-    return;
+  autosize();
+
+  let res = { ok: false };
+  try {
+    res = await generateLetter({
+      gift: state,
+      onDelta(text) { if (text && text.length > 60) { ta.value = text; autosize(); } }
+    });
+  } catch (e) {
+    res = { ok: false };
   }
-  let text = res.text.trim();
-  /* drop duplicate salutation line, the paper header already shows it */
-  const first = text.split('\n')[0].trim();
-  if (/^.{1,14}에게$/.test(first)) text = text.split('\n').slice(1).join('\n').trim();
-  const before = countCliche(text);
-  const tidy = deCliche(text);
-  ta.value = tidy.text;
-  state.letter = tidy.text;
+
+  const text = res.ok && res.text
+    ? res.text
+    : buildLetter(state, { nonce: state.nonce, clean: state.clean });
+
+  ta.value = '';
+  await typeIn(text);
+  state.letter = ta.value;
   state.letterTouched = true;
   autosize(); paintLetterMeta(); save();
-  toast(before ? `AI 초안의 AI 티 ${before}곳을 걷어냈어요` : 'AI로 다듬었어요');
+
+  generating = false;
+  genBtn.disabled = false;
+  genBtn.textContent = label;
+  genStatus.classList.remove('is-busy');
+  genStatus.textContent = res.ok && res.source === 'server'
+    ? '적어주신 기억으로 썼어요.'
+    : '기억 세 줄로 썼어요.';
+  updateQuiz();
 }
-$('#orBtn').addEventListener('click', () => { if (getKey()) runAI(); else openOrSheet(); });
+
+if (genBtn) genBtn.addEventListener('click', () => runGenerate());
+
+/* 문장 점검 시트 */
+$('#clicheBadge').addEventListener('click', () => {
+  const sc = scanText(ta.value);
+  const rows = RULES.map(r => {
+    const hit = sc.hits.find(h => h.id === r.id);
+    return `<li class="${hit ? 'is-hit' : ''}">
+      <span class="pat-no">${String(r.id).padStart(2, '0')}</span>
+      <span class="pat-name">${r.name}</span>
+      <span class="pat-hint">${r.hint}</span>
+      <b class="pat-count">${hit ? hit.count + '곳' : '—'}</b>
+    </li>`;
+  }).join('');
+  sheet({
+    title: '뻔한 표현 점검',
+    body: `
+      <p class="tiny" style="margin-bottom:12px">편지에 자주 나오는 뻔한 표현을 찾아냅니다. 걸린 문장은 지우지 않고 담백한 말로 바꿉니다.</p>
+      <div class="pat-sum ${sc.total ? 'is-warn' : ''}">
+        <b>${sc.total}</b><span>곳 · ${sc.total ? '지금 편지에서 찾았어요' : '지금 편지는 깨끗해요'}</span>
+      </div>
+      <ul class="pat-list">${rows}</ul>
+      <p class="tiny" style="margin-top:12px">사실은 건드리지 않습니다. 별명·날짜·사건 단어는 그대로 둡니다.</p>`,
+    foot: sc.total ? `<button type="button" class="btn btn--ink btn--block" id="patFix">한 번에 다듬기</button>` : ''
+  });
+  const w = document.querySelector('.sheet-wrap:last-of-type');
+  const fix = w && w.querySelector('#patFix');
+  if (fix) fix.addEventListener('click', () => {
+    const r = polish(ta.value);
+    ta.value = r.text;
+    state.letter = r.text;
+    state.letterTouched = true;
+    autosize(); paintLetterMeta(); save();
+    toast(`표현 ${r.before}곳을 ${r.after}곳으로 줄였어요`);
+    w.querySelector('.sheet-x').click();
+  });
+});
+
+$('#cleanToggle').addEventListener('change', e => {
+  state.clean = e.target.checked;
+  const cur = ta.value.trim();
+  if (!cur) { save(); return; }
+  if (state.clean) {
+    const r = polish(cur);
+    ta.value = r.text;
+    state.letter = r.text;
+    autosize(); paintLetterMeta();
+    toast('뻔한 표현을 걷어냈어요');
+  } else {
+    toast('다듬기를 껐어요. 지금 문장 그대로 둘게요');
+  }
+  save();
+});
 
 /* ---------------- 둘만 보는 잠금 ---------------- */
 const lockCfg = { type: 'pin' };

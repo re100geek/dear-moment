@@ -177,12 +177,12 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
   let snow = '';
   for (let i = 0; i < N; i += 1) {
     const g = tierGeom(i);
-    const n = 4 + (i % 3);
+    const n = 2 + (i % 2);
     for (let k = 0; k < n; k++) {
       const t = (k / (n - 1)) * 2 - 1;
       const x = CX + t * g.halfW * 0.78 + (rnd() - 0.5) * 8;
       const y = g.yTop + g.h - 6 + (rnd() - 0.5) * 6;
-      snow += `<path d="M${r(x - 8 - rnd() * 5)},${r(y + 2)}q${r(4 + rnd() * 3)},${r(-6 - rnd() * 3)} ${r(9 + rnd() * 4)},${r(-1)}q${r(4 + rnd() * 4)},${r(-3)} ${r(7 + rnd() * 3)},${r(1)}q${r(2)},${r(4)} ${r(-16 - rnd() * 2)},${r(2)}Z" fill="#fbf4e2" opacity="${r(0.55 + rnd() * 0.3)}"/>`;
+      snow += `<path d="M${r(x - 8 - rnd() * 5)},${r(y + 2)}q${r(4 + rnd() * 3)},${r(-6 - rnd() * 3)} ${r(9 + rnd() * 4)},${r(-1)}q${r(4 + rnd() * 4)},${r(-3)} ${r(7 + rnd() * 3)},${r(1)}q${r(2)},${r(4)} ${r(-16 - rnd() * 2)},${r(2)}Z" fill="#ffffff" opacity="${r(0.7 + rnd() * 0.25)}"/>`;
     }
   }
 
@@ -204,17 +204,17 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
       pts.push([x, y]);
     }
     const line = pts.map((p) => r(p[0]) + ',' + r(p[1])).join(' ');
-    garland += `<polyline points="${line}" fill="none" stroke="#a9822f" stroke-width="5" opacity="0.28"/>
-      <polyline points="${line}" fill="none" stroke="#f0d190" stroke-width="3.4" stroke-dasharray="0.1 5.6" stroke-linecap="round" opacity="0.95"/>`;
+    garland += `<polyline points="${line}" fill="none" stroke="#0f2218" stroke-width="4.6" opacity="0.18"/>
+      <polyline points="${line}" fill="none" stroke="#e8d3a1" stroke-width="3" stroke-dasharray="0.1 5.8" stroke-linecap="round" opacity="0.95"/>`;
     /* 동그란 구슬 — 스왑 밑에 모이게 */
     pts.forEach((p, k) => {
       if (k % 3) return;
       const rr = 2.4 + (k % 4 === 0 ? 0.8 : 0);
-      garland += `<circle cx="${r(p[0])}" cy="${r(p[1] + 2)}" r="${rr}" fill="#e9c46a" stroke="#9c7a2c" stroke-width="0.7"/>`;
+      garland += `<circle cx="${r(p[0])}" cy="${r(p[1] + 2)}" r="${rr - 0.4}" fill="#dcc7a0" stroke="#a98f5f" stroke-width="0.5"/>`;
     });
     if (si === 1) {
       /* 리본 한 줄 */
-      garland += `<polyline points="${line}" fill="none" stroke="#a83f31" stroke-width="7" opacity="0.5" stroke-linecap="round"/>`;
+      garland += `<polyline points="${line}" fill="none" stroke="#b3271e" stroke-width="5.5" opacity="0.42" stroke-linecap="round"/>`;
     }
   });
 
@@ -243,11 +243,10 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
       </g>`;
   });
 
-  /* gifts + skirt */
+  /* 받침 — 크림색 러그 대신 얇은 그림자만 */
   const skirt = `<g class="skirt">
-    <ellipse cx="${CX}" cy="${BASE + 42}" rx="196" ry="34" fill="#9c3833" opacity="0.92"/>
-    <path d="M124,${BASE + 42}c0,14 88,26 196,26s196,-12 196,-26" fill="none" stroke="#7a2727" stroke-width="2" opacity="0.5"/>
-    ${Array.from({ length: 11 }, (_, i) => `<circle cx="${130 + i * 38}" cy="${BASE + 58 + (i % 2) * 4}" r="5" fill="#c85a45" opacity="0.85"/>`).join('')}
+    <ellipse cx="${CX}" cy="${BASE + 46}" rx="176" ry="20" fill="rgba(17,17,17,.07)"/>
+    <ellipse cx="${CX}" cy="${BASE + 46}" rx="120" ry="12" fill="rgba(17,17,17,.05)"/>
   </g>`;
 
   const gifts = `<g class="base-gifts">
@@ -258,8 +257,8 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
       <path d="M-7,-39c-13,-12 -25,-4 -20,3 5,6 15,1 20,-3ZM7,-39c13,-12 25,-4 20,3 -5,6 -15,1 -20,-3Z" fill="#e6bd63" stroke="#a9822f" stroke-width="1"/>
     </g>
     <g transform="translate(272,${BASE + 34}) scale(.82) rotate(2)">
-      <path d="M-34,-26h68v50h-68Z" fill="#f3e2c2" stroke="${INK}" stroke-width="1.6"/>
-      <path d="M-34,-26h68v8h-68Z" fill="#f8eed7" stroke="${INK}" stroke-width="1.4"/>
+      <path d="M-34,-26h68v50h-68Z" fill="#ffffff" stroke="${INK}" stroke-width="1.6"/>
+      <path d="M-34,-26h68v8h-68Z" fill="#f1f1ee" stroke="${INK}" stroke-width="1.4"/>
       <path d="M-6,-34h12v58h-12Z" fill="#b4483b" opacity="0.85"/>
     </g>
     <g transform="translate(440,${BASE + 26}) scale(.94) rotate(-2)">
@@ -279,7 +278,7 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
         <stop offset="1" stop-color="#0d2a1d" stop-opacity=".34"/>
       </linearGradient>
       <linearGradient id="gGold" x1="0" y1="0" x2=".3" y2="1">
-        <stop offset="0" stop-color="#f8e2a3"/><stop offset=".45" stop-color="#e0b658"/><stop offset="1" stop-color="#b8862f"/>
+        <stop offset="0" stop-color="#f0dca8"/><stop offset=".5" stop-color="#c9a45b"/><stop offset="1" stop-color="#9a7b3a"/>
       </linearGradient>
       <radialGradient id="gGlow" cx=".5" cy=".5" r=".5">
         <stop offset="0" stop-color="#ffd08a" stop-opacity=".95"/><stop offset="1" stop-color="#ffcf87" stop-opacity="0"/>
@@ -306,7 +305,7 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
       <path d="M312,${BASE - 40}c2,26 1,48 -2,62M330,${BASE - 42}c2,22 2,42 0,60" stroke="${INK}" stroke-width="1.1" opacity="0.3" fill="none"/>
     </g>
 
-    <g class="foliage" filter="url(#rough)">${tiers}</g>
+    <g class="foliage">${tiers}</g>
     <g class="snow-dust">${snow}</g>
     <g class="garland">${garland}</g>
     <g class="bulbs">${bulbs}</g>

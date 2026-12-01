@@ -4,8 +4,8 @@
 
 import { seeded, hashStr } from './core.js';
 
-export const INK = '#3b2a1e';
-export const INK_SOFT = '#6a523c';
+export const INK = '#1b211d';
+export const INK_SOFT = '#4a5450';
 
 const r = (v) => Math.round(v * 100) / 100;
 
@@ -849,7 +849,7 @@ export function stampSVG(text = 'DEC 25', sub = '2026') {
     <circle cx="60" cy="60" r="55" fill="none" stroke="#9c3833" stroke-width="2.4" opacity="0.8"/>
     <circle cx="60" cy="60" r="47" fill="none" stroke="#9c3833" stroke-width="1.2" opacity="0.55" stroke-dasharray="4 4"/>
     <path id="stpath" d="M60,60 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" fill="none"/>
-    <text font-family="'Nanum Pen Script', serif" font-size="15" fill="#9c3833" letter-spacing="2.4">
+    <text font-family="'Gowun Batang', serif" font-size="15" fill="#9c3833" letter-spacing="2.4">
       <textPath href="#stpath" startOffset="6%">${text}</textPath>
     </text>
     <text x="60" y="58" text-anchor="middle" font-family="'Gowun Batang', serif" font-size="17" fill="#9c3833">${sub}</text>

@@ -2,12 +2,12 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://openrouter.ai; base-uri 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; object-src 'none';">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>트리 만들기 — 디어모먼트 DearMoment</title>
 <meta name="description" content="받는 사람, 기억 세 줄, 그리고 편지. 3분이면 트리 한 그루가 완성됩니다.">
-<meta name="theme-color" content="#f8edd8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f8edd8'/%3E%3Cpath d='M16 5l6.4 10.4h-4.2L24 27H8l5.8-11.6H9.6z' fill='%232e4a38'/%3E%3Ccircle cx='16' cy='4.6' r='1.9' fill='%23c0492e'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffffff'/%3E%3Cpath d='M16 5l6.4 10.4h-4.2L24 27H8l5.8-11.6H9.6z' fill='%23123b2a'/%3E%3Ccircle cx='16' cy='4.6' r='1.9' fill='%23b3271e'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/tree.css">
 <link rel="stylesheet" href="assets/css/plans.css">
@@ -16,42 +16,40 @@
 </head>
 <body class="page-create">
 
-<header class="nav nav--slim">
-  <div class="wrap nav__in">
+<header class="wizhead">
+  <div class="wrap wizhead__top">
     <a class="brand" href="./" aria-label="디어모먼트 홈">
       <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
         <path d="M16 6.5 26 27H6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-        <path d="M16 11.5 22.5 24.5H9.5Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".6"/>
+        <path d="M16 11.5 22.5 24.5H9.5Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/>
         <path d="M16 6.5v-2" stroke="currentColor" stroke-width="1.5"/>
-        <circle cx="16" cy="3.4" r="2" fill="#c0492e"/>
+        <circle cx="16" cy="3.4" r="2" fill="#b3271e"/>
       </svg>
       <span class="brand__name">디어모먼트</span>
     </a>
-    <button type="button" class="price-chip" id="planChip" aria-label="요금제 변경">
+    <button type="button" class="plan-chip" id="planChip" aria-label="요금제 변경">
       <span id="planChipName">무료 체험</span>
       <b id="planChipPrice">0원</b>
-      <span class="chip-arrow" aria-hidden="true">변경</span>
+      <span class="plan-chip__go" aria-hidden="true">변경</span>
     </button>
   </div>
-</header>
 
-<div class="wizbar">
-  <div class="wrap wizbar__in">
+  <div class="wrap wizhead__steps">
     <ol class="wizsteps" aria-label="진행 단계">
       <li class="is-on" data-ws="1"><span>01</span>받는 사람</li>
       <li data-ws="2"><span>02</span>기억</li>
       <li data-ws="3"><span>03</span>편지</li>
     </ol>
-    <div class="wizbar__bar"><i id="wizBar" style="width:33%"></i></div>
+    <div class="wizbar__bar" aria-hidden="true"><i id="wizBar" style="width:33%"></i></div>
   </div>
-</div>
+</header>
 
 <main class="wiz">
   <div class="wrap wiz__wrap">
 
     <!-- STEP 1 -->
     <section class="panel" data-step="1" aria-labelledby="h1step">
-      <p class="eyebrow">3분의 첫 번째</p>
+      <p class="panel__eyebrow">01 · 받는 사람</p>
       <h1 class="wiz__h" id="h1step">누구에게<br>보내나요?</h1>
       <p class="wiz__sub">이름과 관계만 있으면 시작할 수 있어요. 나중에 언제든 고칠 수 있습니다.</p>
 
@@ -74,7 +72,7 @@
       </div>
 
       <div class="field">
-        <label class="label" for="from">보내는 사람 <span class="hint">편지 끝에 서명돼요</span></label>
+        <label class="label" for="from">보내는 사람 <span class="hint">편지 끝에 서명됩니다</span></label>
         <input class="input" id="from" type="text" placeholder="예) 민서" autocomplete="off" maxlength="20">
       </div>
 
@@ -111,12 +109,12 @@
 
     <!-- STEP 2 -->
     <section class="panel" data-step="2" hidden aria-labelledby="h2step">
-      <p class="eyebrow">3분의 두 번째</p>
+      <p class="panel__eyebrow">02 · 기억</p>
       <h2 class="wiz__h" id="h2step">기억 세 줄</h2>
       <p class="wiz__sub">둘만 아는 장면이면 충분해요. 날짜와 한 줄. 사진은 있으면 좋고, 없어도 됩니다.</p>
       <div class="mem-tip">
         <b>이렇게 써보세요</b>
-        <span>“체육관 뒤에서 급식 빵을 반씩 나눠 먹은 날” 처럼 그날의 장면을 그대로.</span>
+        <span>“체육관 뒤에서 급식 빵을 반씩 나눠 먹은 날”처럼 그날의 장면을 그대로.</span>
       </div>
 
       <div id="epList" class="ep-list"></div>
@@ -130,23 +128,23 @@
 
     <!-- STEP 3 -->
     <section class="panel" data-step="3" hidden aria-labelledby="h3step">
-      <p class="eyebrow">3분의 세 번째</p>
+      <p class="panel__eyebrow">03 · 편지</p>
       <h2 class="wiz__h" id="h3step">편지가<br>도착했습니다</h2>
-      <p class="wiz__sub">입력한 사실만으로 썼어요. 어색한 문장은 직접 고쳐도 됩니다.</p>
+      <p class="wiz__sub">적어주신 기억만 읽고 썼어요. 어색한 문장은 직접 고쳐도 됩니다.</p>
+
+      <div class="genbar">
+        <button type="button" class="btn btn--ink btn--block" id="generateBtn">기억으로 편지 쓰기</button>
+        <p class="genbar__note" id="genStatus">받는 사람 · 관계 · 말투 · 기억 세 줄로 편지를 씁니다.</p>
+      </div>
 
       <div class="letter-tools">
-        <div class="tool-row">
-          <button type="button" class="tool-badge" id="clicheBadge" aria-label="AI 티 검사 결과 보기">AI 티 0곳</button>
-          <label class="switch">
-            <input type="checkbox" id="cleanToggle" checked>
-            <span class="switch__track"><span class="switch__dot"></span></span>
-            <span class="switch__label">AI 티 빼기</span>
-          </label>
-        </div>
-        <div class="tool-row tool-row--2">
-          <button type="button" class="btn btn--sm btn--paper" id="regen">다시 쓰기</button>
-          <button type="button" class="btn btn--sm btn--paper" id="orBtn">OpenRouter로 다듬기</button>
-        </div>
+        <button type="button" class="tool-badge" id="clicheBadge" aria-label="문장 점검 결과 보기">문장 점검 · 통과</button>
+        <label class="switch">
+          <input type="checkbox" id="cleanToggle" checked>
+          <span class="switch__track"><span class="switch__dot"></span></span>
+          <span class="switch__label">자연스럽게 다듬기</span>
+        </label>
+        <button type="button" class="link-btn" id="regen">다시 쓰기</button>
       </div>
 
       <div class="letter-paper">
@@ -172,7 +170,7 @@
       <div class="lockbox" id="lockbox">
         <div class="lockbox__head">
           <span class="lockbox__ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7">
               <rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/><circle cx="12" cy="15.2" r="1.3" fill="currentColor" stroke="none"/>
             </svg>
           </span>
@@ -180,7 +178,7 @@
             <b>둘만 보는 잠금</b>
             <p>편지와 사진을 암호화합니다. 열쇠를 아는 사람만 열 수 있어요.</p>
           </div>
-          <span class="badge badge--berry">기본 켜짐</span>
+          <span class="badge badge--pine">기본 켜짐</span>
         </div>
 
         <div class="chip-row lockbox__types" id="lockType">
@@ -217,8 +215,8 @@
 
       <div class="publish">
         <h3 class="publish__t">이제 링크만 보내면 됩니다</h3>
-        <p class="tiny">받는 사람은 트리에 장식을 달 수 있고, 12월 25일 0시에 편지가 열립니다.</p>
-        <button type="button" class="btn btn--ink btn--block" id="makeLink">선물 링크 만들기</button>
+        <p class="publish__d">받는 사람은 트리에 장식을 달 수 있고, 12월 25일 0시에 편지가 열립니다.</p>
+        <button type="button" class="btn btn--block publish__btn" id="makeLink">선물 링크 만들기</button>
       </div>
 
       <div class="wiz__actions">

@@ -82,12 +82,15 @@
 
 1. 받는 사람 이름 · 관계 · 별명 · 말투
 2. 기억 3줄 (실제 날짜 + 장면) + 사진
-3. **AI 티 빼기**: 뻔한 표현(소중한/따뜻한 마음/행복한 순간/언제나 함께/진심으로…)을 금지어로 두고, 입력한 사실만으로 문단을 조립. 토글로 "뻔한 편지"와 비교 가능.
+3. **버튼 한 번으로 편지 완성**: 사용자는 받는 사람·관계·말투·기억 3줄만 적고 "기억으로 편지 쓰기"를 한 번 누른다. 내부적으로 `generateLetter()`가
+   ① `POST /api/letter`(Cloudflare Worker, 준비 중)를 먼저 호출하고
+   ② 서버가 없거나 실패하면 브라우저 안의 한국어 편지 엔진(관계 × 말투 × 에피소드 조합)으로 끊김 없이 대체한다.
+   어느 경로든 결과는 같은 `{ ok, text, source }` 형태이며, humanize.js의 14규칙이 뻔한 표현을 한 번 더 걷어낸다. **사용자에게 API 키를 요구하는 UI는 없다.**
 4. 추억 미니 퀴즈 자동 생성 (4문항: 사건·날짜·별명·가짜 기억 찾기)
 5. 링크 공유 (`#gift=` 해시에 압축 인코딩, 서버 없음)
 6. 친구 오너먼트 달기 → 갱신된 링크로 이어받기
 
-**OpenRouter 연동(선택)**: 사용자가 키를 넣으면 무료 모델로 편지를 스트리밍 생성. AI 출력도 같은 금지어 필터를 한 번 더 통과시키고, 지어낸 사실을 막기 위해 프롬프트에 "주어진 사실만" 규칙을 명시. 키는 브라우저에만 저장.
+**LLM 연동 방식(2차 개편)**: 모델 호출과 프롬프트는 서버(Worker)가 소유한다. 브라우저는 사실(관계·말투·별명·날짜·장소·기억)만 JSON으로 보내고 키를 다루지 않는다. 서버가 없을 때를 대비해 로컬 엔진을 같은 인터페이스로 유지하며, 로컬 결과도 금지어 필터를 통과한다. `assets/js/openrouter.js`(키 입력·모델 선택)는 제거했다.
 
 ### 3.4 추가 자동화 3종 (후속 지시)
 
@@ -137,7 +140,21 @@ K-팩터 = (share_click / create_complete) × (reply_create_click / recipient_op
 
 ---
 
-## 5. 디자인 원칙 — 손그림 수채 크리스마스
+## 5. 디자인 원칙 — 2차 리디자인: 순백 · 잉크 · 딥 포레스트
+
+> 1차의 "손그림 수채 크리스마스"는 사용자 실기 스크린샷 검토에서 "아직 AI 느낌이 심하다"는 판정을 받았다. 2차에서 아트 시스템을 교체했다. 상세 레퍼런스 분석은 `shots/refs/ANALYSIS.md`.
+
+**레퍼런스 수집 (Awwwards · Godly/Recent.design · Mobbin · Pinterest, 11점)**: Thinking Gifts(근백색 타일 + 거대 그로테스크), Miu Miu Holiday Diary(깨끗한 바탕 위 컷아웃), Weekend Max Mara Holiday(딥 네이비 + 금빛 조명), D&G GiftFinder(화이트 90%), Godly 그리드(크롬 극단 절제), Mobbin Slowly(편지 작성 밀도), Pinterest 선물 주문 플로우(하단 고정 바), 날짜 스트립(활성 = 검정 pill), 근백색 판 그림자 사양.
+
+**시스템**
+- 팔레트: `--bg #FFFFFF` / `--bg-soft #F6F6F4` / `--ink #111111` / `--line #E8E8E4`, 포인트는 딥 포레스트 `#123B2A` + 홀리데이 레드 `#B3271E` 두 개만. **크림색(`#f6e3be`·`#f8edd8`) 0건.**
+- 타이포: Pretendard 가변. 디스플레이 700 / -0.045em, 본문 15.5px, 라벨 11.5px 대문자 +0.16em. 세리프는 **편지 본문과 Latin 워드마크에만**. 손글씨(Nanum Pen) 폐기.
+- 형태: 반경 10/14/22/28/999의 5단, 그림자 1종(근백색 판 위 이중 그림자). **마스킹 테이프·점선 테두리·회전 카드·삐뚤 모서리 금지.**
+- 내비게이션: 위저드 상단은 **불투명 스티키 헤더**(브랜드 행 62px + 스텝 행 56px)로 분리해 스크롤 시 제목과 겹치지 않는다. 스텝은 세그먼트 pill(활성 = 잉크 채움, 완료 = 포레스트 소프트, 예정 = 회색 텍스트) + 2px 진행선.
+- 트리 아트: `feDisplacementMap` 흔들림 필터 제거로 윤곽을 선명하게, 크림색 눈덩이→흰색, 빨간 러그→얇은 그림자, 장식 밀도 축소.
+- 검증: OpenRouter 비전 모델 블라인드 비평 2회(`shots/critique.py`) + Chromium 390×844 / 1440×900 전 화면 캡처(`shots/`).
+
+## 5-1. (구) 1차 디자인 원칙 — 손그림 수채 크리스마스
 
 1. **손으로 그린다** — 트리·방·광장·봉투·장식을 전부 좌표를 손으로 잡은 SVG로 그린다(`assets/js/art.js`). 결정론적 난수로 가지 끝 흔들림을 주되 같은 URL은 항상 같은 그림. 외부 이미지·AI 생성 이미지는 쓰지 않는다.
 2. **수채와 펜선** — 종이(버터크림 `#f6e3be` · 리넨 `#ebd9bc`) 위에 토마토 레드·코랄·딥 그린·스카이 블루·레몬·파슬리 그린. 면은 번짐(수채 워시), 테두리는 삐뚤빼뚤한 펜선. 그라데이션 블롭·글래스 금지.
@@ -153,7 +170,7 @@ K-팩터 = (share_click / create_complete) × (reply_create_click / recipient_op
 - **서버 없음.** 사진·편지·이름은 링크 안에만 담긴다. 서비스는 아무것도 저장하지 않는다.
 - 퍼널은 **클릭 횟수만** 저장한다. 본문·이름·사진은 카운터에 들어가지 않는다.
 - 예시 데이터는 전부 가상 인물(`지우`, `민서`, `하늘` …). 학교명·실명 없음.
-- OpenRouter 키는 `localStorage`에만 저장되고 OpenRouter로만 전송된다.
+- 편지 생성 요청에는 이름·관계·기억 텍스트만 담긴다. API 키는 브라우저에 저장하지 않는다(키 입력 UI 자체가 없다).
 - 미성년자 대상 서비스이므로 실제 결제는 붙이지 않는다(MVP 데모 명시).
 
 ---
@@ -183,8 +200,8 @@ K-팩터 = (share_click / create_complete) × (reply_create_click / recipient_op
 - 사용자 입력(이름·별명·기억·편지·퀴즈·문의)은 **textContent/`createElement`로만** 렌더링. `innerHTML`은 우리가 생성한 SVG 마크업에만 사용
 - URL 해시 4MB 상한, `JSON.parse` 후 `Object.create(null)` 평탄화 + `__proto__`/`constructor`/`prototype` 제거
 - 사진은 `data:image/jpeg|png;base64`만 허용(500KB 상한) — SVG 데이터 URL 차단
-- OpenRouter 키는 **sessionStorage(탭 한정)** 에만, 화면에 다시 표시하지 않음, 삭제 버튼 제공. 공유 링크·localStorage·로그에 남기지 않음
-- CSP: `default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'`, 외부는 폰트(jsdelivr·Google Fonts)와 OpenRouter API만 허용
+- 브라우저는 LLM 키를 보관·입력하지 않는다. `connect-src`는 `'self'`만 허용하고, 외부 연동은 서버(Worker)가 담당한다
+- CSP: `default-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'`, 외부는 폰트(jsdelivr·Google Fonts)만 허용
 - 퍼널 카운터에는 **클릭 횟수만** 저장. 이름·본문·사진 없음
 
 ### 외부 AI 보안 비평 (2회)
@@ -195,7 +212,7 @@ OpenRouter 무료 모델(`nvidia/nemotron-3-ultra-550b-a55b:free`)에게 실제 
 | patchPublic이 IV를 재사용해 암호문 위조 가능 | 오탐(암호문 미재생성)이나 설계 모호 | 주석·화이트리스트로 명확화, 서명 대상에서 오너먼트 제외 |
 | 공개부가 인증되지 않아 변조 가능 | 유효 | 고정 필드 HMAC 서명 + 변조 경고 배너 |
 | `innerHTML`에 사용자 입력 | 유효(create.js 에피소드 카드) | DOM 생성으로 전면 교체, XSS 주입 테스트로 검증 |
-| OpenRouter 키가 평문 저장·화면 노출 | 부분 유효 | sessionStorage + 마스킹 + 삭제 버튼 |
+| OpenRouter 키가 평문 저장·화면 노출 | 부분 유효 | 2차 개편에서 키 입력 UI 자체를 제거(서버 위임) |
 | 4자리 PIN 오프라인 크래킹 | 유효(구조적) | 310k PBKDF2, 쿨다운, 취약 PIN 거부, 질문 모드 권장, 한계 명시 |
 | `decodeEnvelope`가 평탄화 전에 `parsed.p.ornaments` 접근 | 유효 | 평탄화 후에만 접근하도록 수정 |
 | `esc()`가 백틱 미이스케이프 | 유효 | 백틱 추가 |
@@ -253,7 +270,7 @@ assets/css/extras.css 관리자 · 문의 · 시즌 테마
 assets/js/core.js     유틸(인코딩·날짜·시트·이미지)
 assets/js/tree.js     SVG 트리 생성기 · 오너먼트 아트
 assets/js/letter.js   편지 빌더 · 금지어 필터 · 퀴즈
-assets/js/openrouter.js  선택적 LLM 연동
+assets/js/ai.js          편지 생성 추상화 (서버 → 로컬 폴백)
 assets/js/audio.js    뮤직박스 BGM
 assets/js/promos.js   가격 · 할인권 · 스탬프
 assets/js/plans.js    요금제/결제 시트

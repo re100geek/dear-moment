@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://openrouter.ai; base-uri 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; object-src 'none';">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>디어모먼트 DearMoment — 한 사람을 위한 크리스마스 트리</title>
 <meta name="description" content="디어모먼트(DearMoment) — 사진 두 장과 세 줄의 기억으로 만드는 초개인화 크리스마스 선물. 링크를 받은 사람은 트리에 장식을 달고, 12월 25일 편지가 열립니다.">
@@ -10,8 +10,8 @@
 <meta property="og:description" content="사진 두 장, 세 줄의 기억. 3분이면 한 사람만을 위한 트리가 완성됩니다. 12월 25일, 편지가 열립니다.">
 <meta property="og:type" content="website">
 <meta name="twitter:site" content="@dearmoment_kr">
-<meta name="theme-color" content="#f8edd8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f8edd8'/%3E%3Cpath d='M16 5l6.4 10.4h-4.2L24 27H8l5.8-11.6H9.6z' fill='%232e4a38'/%3E%3Ccircle cx='16' cy='4.6' r='1.9' fill='%23c0492e'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffffff'/%3E%3Cpath d='M16 5l6.4 10.4h-4.2L24 27H8l5.8-11.6H9.6z' fill='%23123b2a'/%3E%3Ccircle cx='16' cy='4.6' r='1.9' fill='%23b3271e'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/tree.css">
 <link rel="stylesheet" href="assets/css/plans.css">
@@ -25,20 +25,20 @@
     <a class="brand" href="./" aria-label="디어모먼트 홈">
       <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
         <path d="M16 6.5 26 27H6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-        <path d="M16 11.5 22.5 24.5H9.5Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".6"/>
+        <path d="M16 11.5 22.5 24.5H9.5Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/>
         <path d="M16 6.5v-2" stroke="currentColor" stroke-width="1.5"/>
-        <circle cx="16" cy="3.4" r="2" fill="#c0492e"/>
+        <circle cx="16" cy="3.4" r="2" fill="#b3271e"/>
       </svg>
       <span class="brand__name">디어모먼트</span>
     </a>
     <nav class="nav__links" aria-label="주요 메뉴">
       <a href="#how">만드는 법</a>
-      <a href="#grow">트리</a>
-      <a href="#price">요금제</a>
+      <a href="#grow">선물 트리</a>
+      <a href="#price">요금</a>
       <a href="#faq">질문</a>
     </nav>
     <div class="nav__cta">
-      <button type="button" class="btn btn--sm btn--tomato" data-open-plans="single" id="sNavCta">1,900원에 선물하기</button>
+      <button type="button" class="btn btn--sm btn--paper" data-open-plans="single" id="sNavCta">1,900원에 선물하기</button>
     </div>
   </div>
 </header>
@@ -47,62 +47,42 @@
 
 <!-- ============ HERO ============ -->
 <section class="hero">
-  <div class="hero__wash" aria-hidden="true"></div>
   <div class="wrap hero__in">
     <div class="hero__copy">
       <p class="eyebrow" id="sEyebrow">2026 크리스마스 · 3분이면 충분합니다</p>
       <h1 class="h1" id="sH1">한 사람을 위한,<br><em>한 그루</em>의 크리스마스.</h1>
       <p class="lead" id="sLead">사진 두 장, 세 줄의 기억. 그게 전부입니다. 링크를 받은 사람은 트리에 장식을 하나씩 달고, 12월 25일 0시에 편지가 열립니다.</p>
       <div class="hero__cta">
-        <a class="btn btn--ink" href="create.html?plan=free" id="sCta1">무료로 미리 만들어보기</a>
-        <button type="button" class="btn btn--gold" data-open-plans="single" id="sCta2">1,900원에 선물하기</button>
+        <a class="btn btn--ink" href="create.html?plan=free" id="sCta1">무료로 시작하기</a>
+        <button type="button" class="btn btn--paper" data-open-plans="single" id="sCta2">선물 트리 만들기</button>
       </div>
       <div class="hero__meta">
-        <span class="price-chip"><s>2,900원</s><span class="arrow">→</span><b>1,900원</b><em class="chip-tag">12월 특가</em></span>
-        <button type="button" class="price-chip" data-stamp>3+1 스탬프 <b class="stamp-mini">0/3</b></button>
+        <span class="price-line"><s>2,900원</s><b>1,900원</b><em>12월 특가</em></span>
+        <span class="meta-sep" aria-hidden="true"></span>
+        <button type="button" class="meta-stamp" data-stamp>3+1 스탬프 <b class="stamp-mini">0/3</b></button>
       </div>
-      <p class="hero__fine">
-        <svg class="hero__fine-arrow" viewBox="0 0 60 26" width="52" height="23" aria-hidden="true"><path d="M2 6c14 9 30 12 52 8" fill="none" stroke="#8a7358" stroke-width="1.4" stroke-linecap="round"/><path d="M46 8l8 6-9 4" fill="none" stroke="#8a7358" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span class="note-hand">카드는 필요 없어요. 링크 하나면 됩니다.</span>
-      </p>
+      <p class="hero__fine">카드도, 포장도 필요 없습니다. 링크 하나면 됩니다.</p>
     </div>
 
     <div class="hero__art">
-      <div class="hero__frame">
-        <div class="hero__scene" id="heroScene" aria-hidden="true"></div>
+      <div class="hero__plate">
+        <div class="hero__glow" aria-hidden="true"></div>
         <div class="snow" id="heroSnow" aria-hidden="true"></div>
         <div class="hero__tree" id="heroTree"></div>
-        <span class="hero__tape" aria-hidden="true"></span>
-      </div>
-
-      <div class="dday-tag">
-        <span class="dday-tag__label" id="ddayTagLabel">12월 25일 개봉까지</span>
-        <b id="heroDday">D-24</b>
-      </div>
-
-      <div class="seal-card">
-        <div class="seal-card__seal" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="44" height="44">
-            <circle cx="32" cy="32" r="23" fill="#9c3833" stroke="#6f1f1e" stroke-width="2"/>
-            <circle cx="32" cy="32" r="17" fill="none" stroke="#f0cfae" stroke-width="1" opacity=".55" stroke-dasharray="2 3"/>
-            <path d="M32 21l3.6 7.6 8.4 1-6.2 5.8 1.6 8.2L32 39.7 24.6 43.6l1.6-8.2L20 29.6l8.4-1Z" fill="#f3dcc0" opacity=".92"/>
-          </svg>
-        </div>
-        <div>
-          <p class="seal-card__t">봉인된 편지 <b id="heroDday2">D-24</b></p>
-          <p class="seal-card__s" id="sSealCardSub">25일 0시에 열립니다</p>
+        <div class="hero__tag">
+          <span class="hero__tag-k" id="ddayTagLabel">12월 25일 개봉까지</span>
+          <b id="heroDday">D-24</b>
         </div>
       </div>
-
-      <span class="hero__stamp" aria-hidden="true">
-        <svg viewBox="0 0 120 120">
-          <circle cx="60" cy="60" r="55" fill="none" stroke="#9c3833" stroke-width="2.2" opacity=".55"/>
-          <circle cx="60" cy="60" r="47" fill="none" stroke="#9c3833" stroke-width="1.1" opacity=".4" stroke-dasharray="4 4"/>
-          <text x="60" y="52" text-anchor="middle" font-family="'Gowun Batang',serif" font-size="15" fill="#9c3833">MERRY</text>
-          <text x="60" y="70" text-anchor="middle" font-family="'Gowun Batang',serif" font-size="15" fill="#9c3833">X-MAS</text>
-          <path d="M40,82c8,5 32,5 40,0" fill="none" stroke="#9c3833" stroke-width="1.4" opacity=".5"/>
-        </svg>
-      </span>
+      <div class="hero__seal">
+        <span class="hero__seal-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="5.5" width="16" height="13" rx="2"/><path d="M4.6 7l7.4 5.4L19.4 7"/></svg>
+        </span>
+        <span class="hero__seal-txt">
+          <b>봉인된 편지 <span id="heroDday2">D-24</span></b>
+          <span id="sSealCardSub">25일 0시에 열립니다</span>
+        </span>
+      </div>
     </div>
   </div>
 </section>
@@ -111,120 +91,124 @@
 <section class="section" id="how">
   <div class="wrap">
     <div class="sec-head rise">
-      <span class="label-no"><i>STEP 01–03</i> 만드는 법</span>
-      <h2 class="h2">3분. 그게 전부입니다.</h2>
-      <p class="lead">편지 잘 쓰는 법을 몰라도 됩니다. 기억 세 줄만 있으면 나머지는 트리가 합니다.</p>
+      <p class="label-no"><i>01</i> 만드는 법</p>
+      <h2 class="h2">세 가지만 적으면 끝납니다.</h2>
+      <p class="lead">편지 잘 쓰는 법을 몰라도 됩니다. 기억 세 줄을 적으면 나머지는 저희가 씁니다.</p>
     </div>
 
     <ol class="steps">
-      <li class="step rise--d1">
+      <li class="step rise rise--d1">
         <span class="step__no">01</span>
         <figure class="step__ico" aria-hidden="true">
-          <svg viewBox="0 0 72 72">
-            <circle cx="36" cy="26" r="12" fill="#f3d9bd" stroke="#3b2a1e" stroke-width="1.6"/>
-            <path d="M16 62c2-13 10-20 20-20s18 7 20 20" fill="#e9a58f" stroke="#3b2a1e" stroke-width="1.6"/>
-            <path d="M28 22c2-4 6-6 9-5" stroke="#3b2a1e" stroke-width="1.2" fill="none" opacity=".5"/>
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="16" cy="11.5" r="5"/>
+            <path d="M6.5 27c1.2-5.6 5-8.5 9.5-8.5s8.3 2.9 9.5 8.5"/>
           </svg>
         </figure>
         <h3 class="step__t">받는 사람</h3>
         <p class="step__d">이름과 관계, 둘만 아는 별명. 말투는 다정하게·장난스럽게·담백하게 중에서 고릅니다.</p>
       </li>
-      <li class="step rise--d2">
+      <li class="step rise rise--d2">
         <span class="step__no">02</span>
         <figure class="step__ico" aria-hidden="true">
-          <svg viewBox="0 0 72 72">
-            <rect x="12" y="16" width="48" height="42" rx="4" fill="#fdf7e9" stroke="#3b2a1e" stroke-width="1.6"/>
-            <path d="M20 28h32M20 37h26M20 46h18" stroke="#8a7358" stroke-width="1.8" stroke-linecap="round"/>
-            <circle cx="54" cy="20" r="6" fill="#e6bd63" opacity=".9"/>
-            <path d="M52 40l3 3 6-7" stroke="#c0492e" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="7" width="22" height="19" rx="2.5"/>
+            <path d="M10 13h12M10 17.5h9M10 22h5"/>
+            <path d="M5 7l3.5-2.5L12 7"/>
           </svg>
         </figure>
         <h3 class="step__t">기억 세 줄</h3>
         <p class="step__d">실제 날짜와 그날 있었던 일. 사진은 있으면 좋고, 없어도 됩니다.</p>
       </li>
-      <li class="step rise--d3">
+      <li class="step rise rise--d3">
         <span class="step__no">03</span>
         <figure class="step__ico" aria-hidden="true">
-          <svg viewBox="0 0 72 72">
-            <path d="M14 26l22 12 22-12v26a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z" fill="#f6e3be" stroke="#3b2a1e" stroke-width="1.6"/>
-            <path d="M14 26l22 12 22-12" fill="none" stroke="#3b2a1e" stroke-width="1.4"/>
-            <circle cx="36" cy="40" r="7" fill="#9c3833" stroke="#6f1f1e" stroke-width="1.2"/>
-            <path d="M36 35.5l1.7 3.4 3.7.5-2.7 2.6.7 3.6L36 44l-3.4 1.6.7-3.6-2.7-2.6 3.7-.5z" fill="#f3dcc0"/>
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4.5" y="8" width="23" height="16" rx="2.5"/>
+            <path d="M4.8 9.5 16 18l11.2-8.5"/>
+            <path d="M16 3v3"/>
           </svg>
         </figure>
         <h3 class="step__t">편지와 링크</h3>
-        <p class="step__d">뻔한 표현을 걷어낸 편지와 추억 퀴즈가 만들어집니다. 링크를 복사해 보내면 끝.</p>
+        <p class="step__d">기억을 읽고 쓴 편지와 추억 퀴즈가 만들어집니다. 링크를 복사해 보내면 끝.</p>
       </li>
     </ol>
-    <p class="steps__note note-hand rise">세 가지를 채우면, 나머지는 겨울이 알아서 합니다.</p>
   </div>
 </section>
 
 <!-- ============ GROW ============ -->
-<section class="section grow-sec" id="grow">
-  <div class="grow-sec__scene" id="growScene" aria-hidden="true"></div>
+<section class="grow-sec" id="grow">
   <div class="wrap grow">
-    <div class="grow__art rise">
+    <div class="grow__copy rise">
+      <p class="label-no"><i>02</i> 받을수록 자랍니다</p>
+      <h2 class="h2" id="sGrowH2">장식 하나에<br>기억 하나.</h2>
+      <p class="lead">받는 사람이 오너먼트를 달 때마다 전구가 켜지고 장식이 하나씩 늘어납니다. 25일에는 누가 무엇을 걸었는지 전부 보입니다.</p>
+      <ul class="grow__list">
+        <li>방울·종·양말·리본·눈송이·캔디, 여섯 가지 장식</li>
+        <li>장식을 달면 트리에 자리를 잡고 반짝입니다</li>
+        <li>25일 전까지는 <b>누가 어떤 장식</b>을 달았는지만 보입니다</li>
+      </ul>
+    </div>
+    <div class="grow__art rise rise--d2">
       <div class="grow__stage">
-        <div class="grow__mound" id="growMound" aria-hidden="true"></div>
         <div class="snow" id="growSnow" aria-hidden="true"></div>
         <div id="growTree" class="grow__tree"></div>
-        <span class="grow__orn-count" id="growCountLabel"><b id="growCount">0</b> 개의 장식</span>
+        <span class="grow__count" id="growCountLabel"><b id="growCount">0</b> 개의 장식</span>
       </div>
       <div class="range-row">
-        <label for="growRange"><span class="note-hand">장식을 달아보세요</span></label>
+        <label for="growRange">장식을 달아보세요</label>
         <input type="range" id="growRange" min="0" max="12" value="0" step="1" aria-label="장식 개수">
       </div>
-    </div>
-    <div class="grow__copy rise--d2">
-      <span class="label-no"><i>02</i> 받을수록 자랍니다</span>
-      <h2 class="h2" id="sGrowH2">장식 하나에<br>기억 하나.</h2>
-      <p class="lead">친구가 오너먼트를 달 때마다 전구가 켜지고, 방울과 양말, 눈송이가 하나씩 늘어납니다. 트리는 선물을 받을수록 화려해지고, 25일에는 누가 무엇을 걸었는지 전부 보입니다.</p>
-      <ul class="grow__list">
-        <li><b>방울·종·양말·리본·눈송이·캔디</b> 여섯 가지 장식</li>
-        <li>장식을 달면 <b>반짝</b> 하고 트리에 자리를 잡아요</li>
-        <li>25일 전까지는 <b>누가 어떤 장식을 달았는지</b>만 보입니다</li>
-      </ul>
-      <p class="grow__hint note-hand">← 손잡이를 밀어 보세요</p>
     </div>
   </div>
 </section>
 
 <!-- ============ SEAL ============ -->
-<section class="section seal-sec" id="seal">
+<section class="section" id="seal">
   <div class="wrap seal">
     <div class="seal__copy rise">
       <p class="label-no"><i>03</i> <span id="sSealEyebrow">12월 25일까지</span></p>
       <h2 class="h2" id="sSealH2">편지는<br>봉인되어 있습니다.</h2>
       <p class="lead" id="sSealLead">본문과 사진은 25일 0시에 열립니다. 그전까지는 누가 어떤 장식을 달았는지만 보여요. 기다림도 선물의 일부니까요.</p>
-      <p class="tiny seal__note">미리 확인하고 싶다면 링크 뒤에 <code>?open=1225</code>를 붙이거나, 트리 아래 <b>미리 25일 열어보기</b>를 눌러보세요.</p>
-      <div class="seal__actions">
-        <a class="btn btn--sm btn--paper" id="demoOpenLink" href="gift.html">미리 25일 열어보기 <span aria-hidden="true">→</span></a>
-      </div>
       <div class="seal__count">
-        <span class="note-hand">개봉까지</span>
         <b id="sealDday">24</b>
-        <span class="note-hand">일</span>
+        <span>일 남았습니다</span>
+      </div>
+      <p class="tiny seal__note">미리 확인하려면 링크 뒤에 <code>?open=1225</code>를 붙이거나 아래 버튼을 눌러보세요.</p>
+      <div class="seal__actions">
+        <a class="btn btn--paper btn--sm" id="demoOpenLink" href="gift.html">예시 트리 열어보기 <span aria-hidden="true">→</span></a>
       </div>
     </div>
-    <div class="seal__art rise--d2">
-      <div class="seal__scene" id="sealScene" aria-hidden="true"></div>
-      <p class="seal__cap note-hand">12 · 25 · 00:00 — 뜯어보세요</p>
+
+    <div class="seal__art rise rise--d2">
+      <div class="env">
+        <span class="env__stamp" aria-hidden="true">12 · 25</span>
+        <span class="env__flap" aria-hidden="true"></span>
+        <div class="env__front">
+          <span class="env__seal" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/>
+            </svg>
+          </span>
+          <p class="env__to">지우에게</p>
+          <p class="env__cap">25일 0시에 열립니다</p>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- ============ PRICE ============ -->
-<section class="section price-sec" id="price">
+<section class="section section--soft" id="price">
   <div class="wrap">
     <div class="sec-head center rise">
-      <span class="label-no"><i>PRICE</i> 요금제</span>
-      <h2 class="h2">선물 하나에, 커피 한 잔 값.</h2>
-      <p class="lead">12월에는 모든 유료 요금제가 <b>1,000원</b> 할인됩니다. 조건 없이 자동 적용.</p>
+      <p class="label-no"><i>04</i> 요금</p>
+      <h2 class="h2">선물 하나에, 커피 한 잔.</h2>
+      <p class="lead">12월에는 모든 유료 요금제가 <b>1,000원</b> 할인됩니다. 코드 없이 자동 적용.</p>
     </div>
 
     <div class="price-grid">
-      <article class="pcard rise--d1">
+      <article class="pcard rise rise--d1">
         <div class="pcard__head">
           <h3 class="pcard__name">무료 체험</h3>
           <p class="pcard__tag">먼저 만들어보기</p>
@@ -235,43 +219,41 @@
         <ul class="pcard__list">
           <li>기본 트리와 전구</li>
           <li>사진 2장까지</li>
-          <li>워터마크가 남아요</li>
+          <li>워터마크가 남습니다</li>
           <li class="off">추억 퀴즈 · BGM</li>
         </ul>
         <a class="btn btn--paper btn--block" href="create.html?plan=free">무료로 시작</a>
       </article>
 
-      <article class="pcard is-featured rise--d2">
-        <span class="pcard__ribbon" aria-hidden="true">가장 많이 골라요</span>
+      <article class="pcard is-featured rise rise--d2">
+        <span class="pcard__flag">가장 많이 골라요</span>
         <div class="pcard__head">
           <h3 class="pcard__name">단건 프리미엄</h3>
           <p class="pcard__tag">한 사람에게 제대로</p>
         </div>
         <div class="pcard__price">
-          <span class="plan-price"><s>2,900원</s><span class="arrow">→</span><b>1,900원</b></span>
+          <span class="plan-price"><s>2,900원</s><b>1,900원</b></span>
           <span class="pcard__cut">12월 특가</span>
         </div>
-        <p class="pcard__exact">2,900원 → 1,900원 (12월 특가)</p>
         <ul class="pcard__list">
           <li>사진·기억 무제한</li>
           <li>추억 미니 퀴즈</li>
           <li>뮤직박스 BGM</li>
-          <li>AI 티 뺀 초개인화 편지</li>
+          <li>기억으로 쓴 개인 편지</li>
           <li id="sOpenLabel">12월 25일 개봉</li>
         </ul>
-        <button type="button" class="btn btn--tomato btn--block" data-open-plans="single">선물 만들기</button>
+        <button type="button" class="btn btn--block" data-open-plans="single">선물 만들기</button>
       </article>
 
-      <article class="pcard rise--d3">
+      <article class="pcard rise rise--d3">
         <div class="pcard__head">
-          <h3 class="pcard__name">시즌·단체 트리</h3>
+          <h3 class="pcard__name">시즌 · 단체 트리</h3>
           <p class="pcard__tag">우리 반, 우리 팀</p>
         </div>
         <div class="pcard__price">
-          <span class="plan-price"><s>5,900원</s><span class="arrow">→</span><b>4,900원</b></span>
+          <span class="plan-price"><s>5,900원</s><b>4,900원</b></span>
           <span class="pcard__cut">12월 특가</span>
         </div>
-        <p class="pcard__exact">5,900원 → 4,900원 (12월 특가)</p>
         <ul class="pcard__list">
           <li>단건 프리미엄 전부</li>
           <li>친구 오너먼트 무제한</li>
@@ -279,7 +261,6 @@
           <li>함께 만드는 한 그루</li>
         </ul>
         <button type="button" class="btn btn--paper btn--block" data-open-plans="group">단체 트리 만들기</button>
-        <p class="pcard__fine">정가 6,900원 → 시즌 인하 5,900원</p>
       </article>
     </div>
 
@@ -289,25 +270,18 @@
         <p class="pcard__tag">단건 프리미엄 + 토스·카카오톡 기프티콘 링크</p>
       </div>
       <div class="pcard__price">
-        <span class="plan-price"><s>2,900원</s><span class="arrow">→</span><b>1,900원</b><em class="plus">+α</em></span>
-        <span class="pcard__cut">12월 특가</span>
+        <span class="plan-price"><s>2,900원</s><b>1,900원</b><em class="plus">+α</em></span>
       </div>
       <button type="button" class="btn btn--sm btn--paper" data-open-plans="giftcard">금액 고르기</button>
     </div>
 
     <div class="promo-grid">
-      <article class="promo-card rise--d1">
-        <div class="promo-card__ico" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 9V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5V9M4 9h16M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9M9.5 9a2.5 2.5 0 1 1 0-5c2.2 0 2.5 3 2.5 5 0-2 .3-5 2.5-5a2.5 2.5 0 1 1 0 5"/></svg>
-        </div>
+      <article class="promo-card rise rise--d1">
         <h3 class="promo-card__t">쌍방 1,000원 할인권</h3>
-        <p class="promo-card__d">선물 링크를 공유하면 <b>보낸 사람</b>에게 1,000원 할인권이 적립되고, 받은 사람이 <b>나도 선물 만들기</b>를 누르면 <b>받은 사람</b>에게도 1,000원이 적용됩니다.</p>
+        <p class="promo-card__d">선물 링크를 공유하면 보낸 사람에게 1,000원 할인권이 쌓이고, 받은 사람이 <b>나도 선물 만들기</b>를 누르면 그쪽에도 1,000원이 적용됩니다.</p>
         <p class="promo-card__note">두 장을 함께 쓰면 최저 900원</p>
       </article>
-      <article class="promo-card rise--d2">
-        <div class="promo-card__ico" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="5"/><path d="M13.5 15.5 15 14l6 6-1.5 1.5zM7 8l2 2 3-4"/></svg>
-        </div>
+      <article class="promo-card rise rise--d2">
         <h3 class="promo-card__t">3+1 스탬프</h3>
         <p class="promo-card__d">유료 선물을 만들 때마다 스탬프가 하나. <b>3개를 채우면 다음 선물 1회가 0원</b>입니다.</p>
         <div class="promo-stamp" id="homeStamp"></div>
@@ -319,10 +293,10 @@
 </section>
 
 <!-- ============ FAQ ============ -->
-<section class="section faq-sec" id="faq">
+<section class="section" id="faq">
   <div class="wrap wrap--narrow">
     <div class="sec-head rise">
-      <span class="label-no"><i>Q&amp;A</i> 자주 묻는 질문</span>
+      <p class="label-no"><i>05</i> 자주 묻는 질문</p>
       <h2 class="h2">알아두시면 좋은 것들</h2>
     </div>
     <div class="faq">
@@ -331,8 +305,8 @@
         <p>서버가 없습니다. 사진과 편지는 압축되어 <b>선물 링크 안에</b> 담기고, 링크를 가진 사람만 열 수 있어요. 그래서 사진이 많으면 링크가 길어집니다. 링크를 아는 사람은 볼 수 있다는 점만 기억해 주세요.</p>
       </details>
       <details class="faq__item">
-        <summary>AI가 쓴 편지인가요?</summary>
-        <p>기본은 <b>입력한 사실만으로 조합</b>합니다. 뻔한 미사여구(소중한 추억, 따뜻한 마음 같은)를 걸러내고 짧은 문장으로 씁니다. 원하면 설정에서 OpenRouter 키를 넣어 더 다듬을 수 있고, 그때도 뻔한 표현은 한 번 더 걷어냅니다.</p>
+        <summary>편지는 누가 쓰나요?</summary>
+        <p>적어주신 날짜·장소·기억·별명만 읽고 씁니다. 없는 일은 만들지 않고, 어색한 문장은 직접 고칠 수 있습니다. 다시 쓰기 버튼을 누르면 다른 문장으로 한 번 더 씁니다.</p>
       </details>
       <details class="faq__item">
         <summary>받은 사람도 장식을 달 수 있나요?</summary>
@@ -352,16 +326,14 @@
 
 <!-- ============ CLOSING ============ -->
 <section class="closing">
-  <div class="closing__scene" id="closingScene" aria-hidden="true"></div>
   <div class="snow" id="closingSnow" aria-hidden="true"></div>
   <div class="wrap center closing__in">
-    <p class="closing__script" aria-hidden="true">Merry Christmas</p>
-    <p class="eyebrow eyebrow--plain" id="sClosingEyebrow">올해는 조금 다르게</p>
+    <p class="closing__script">Merry Christmas</p>
     <h2 class="h1 closing__h">이름이 적힌 트리 한 그루.</h2>
-    <p class="lead closing__p">3분이면 만들 수 있습니다.</p>
+    <p class="closing__p">3분이면 만들 수 있습니다.</p>
     <div class="closing__cta">
-      <a class="btn btn--gold" href="create.html?plan=free" id="sCta1b">무료로 미리 만들어보기</a>
-      <button type="button" class="btn btn--ink" data-open-plans="single" id="sCta2b">1,900원에 선물하기</button>
+      <a class="btn" href="create.html?plan=free" id="sCta1b">무료로 시작하기</a>
+      <button type="button" class="btn closing__cta-2" data-open-plans="single" id="sCta2b">1,900원에 선물하기</button>
     </div>
   </div>
 </section>
@@ -372,14 +344,11 @@
   <div class="wrap foot__in">
     <div class="foot__brand">
       <span class="brand__name">디어모먼트</span>
-      <p class="tiny">DearMoment · 한 사람을 위한, 한 그루의 크리스마스.</p>
-      <div class="foot__palette" aria-hidden="true">
-        <i style="background:#f6e3be"></i><i style="background:#e5836b"></i><i style="background:#2e4a38"></i><i style="background:#a8c5d4"></i><i style="background:#efc44e"></i><i style="background:#6e8c5c"></i><i style="background:#c0492e"></i>
-      </div>
+      <p class="tiny">한 사람을 위한, 한 그루의 크리스마스.</p>
     </div>
     <div class="foot__links">
       <a href="create.html?plan=free">트리 만들기</a>
-      <a href="gift.html" id="demoLink">예시 트리 (PIN 1225)</a>
+      <a href="gift.html" id="demoLink">예시 트리 (열쇠 1225)</a>
       <a href="#faq">자주 묻는 질문</a>
       <button type="button" class="foot__link" id="supportBtn">문의 · 도움말</button>
       <a class="foot__admin" href="?admin=1" title="운영 대시보드">운영</a>

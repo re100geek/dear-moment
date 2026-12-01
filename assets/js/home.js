@@ -1,6 +1,5 @@
 import { $, $$, countdown, REDUCED, encodeGift, store, query, toast } from './core.js';
 import { treeSVG } from './tree.js';
-import { roomSceneSVG, plazaSceneSVG, plazaBandSVG, snowMoundSVG, nightSkylineSVG, envelopeSceneSVG } from './art.js';
 import { demoGift } from './letter.js';
 import { openPlans, openStampInfo, stampHTML } from './plans.js';
 import { promo } from './promos.js';
@@ -37,18 +36,6 @@ document.title = isGrad
   ? '디어모먼트 — 2027 졸업·새해 복주머니 편지'
   : '디어모먼트 — 한 사람을 위한 크리스마스 트리';
 
-/* ---------- illustrated scenes ---------- */
-function mountScene(sel, svg) {
-  const n = $(sel);
-  if (n) n.innerHTML = svg;
-}
-mountScene('#heroScene', roomSceneSVG({ p: 'hx' }));
-mountScene('#growScene', plazaSceneSVG({ p: 'gz' }));
-mountScene('#growMound', snowMoundSVG({ p: 'gm' }));
-mountScene('#sealScene', envelopeSceneSVG({ p: 'ev' }));
-mountScene('#closingScene', nightSkylineSVG({ p: 'cz' }));
-snow($('#closingSnow'), 28);
-
 /* ---------- paper reveals ---------- */
 const reveals = $$('.rise');
 if (REDUCED || !('IntersectionObserver' in window)) {
@@ -68,9 +55,8 @@ if (REDUCED || !('IntersectionObserver' in window)) {
 (function parallax() {
   if (REDUCED) return;
   const art = $('.hero__art');
-  const scene = $('#heroScene');
   const tree = $('#heroTree');
-  if (!art || !scene || !tree || !window.matchMedia('(pointer: fine)').matches) return;
+  if (!art || !tree || !window.matchMedia('(pointer: fine)').matches) return;
   let raf2 = 0;
   art.addEventListener('mousemove', (e) => {
     const r = art.getBoundingClientRect();
@@ -78,12 +64,10 @@ if (REDUCED || !('IntersectionObserver' in window)) {
     const dy = (e.clientY - r.top) / r.height - 0.5;
     cancelAnimationFrame(raf2);
     raf2 = requestAnimationFrame(() => {
-      scene.style.transform = `translate(${(-dx * 7).toFixed(2)}px, ${(-dy * 5).toFixed(2)}px) scale(1.02)`;
-      tree.style.transform = `translateX(-50%) translate(${(dx * 5).toFixed(2)}px, ${(dy * 4).toFixed(2)}px)`;
+      tree.style.transform = `translateX(-50%) translate(${(dx * 6).toFixed(2)}px, ${(dy * 5).toFixed(2)}px)`;
     });
   });
   art.addEventListener('mouseleave', () => {
-    scene.style.transform = '';
     tree.style.transform = '';
   });
 })();
@@ -114,6 +98,7 @@ function mountHero() {
 }
 mountHero();
 snow($('#heroSnow'), 24);
+snow($('#closingSnow'), 26);
 
 /* ---------- countdown ---------- */
 const OPEN = seasonOpenAt(S.id);
@@ -142,6 +127,7 @@ let raf = 0;
 function renderGrow() {
   const n = +range.value;
   $('#growCount').textContent = n;
+  range.style.setProperty('--p', (n / (+range.max || 12)) * 100 + '%');
   const list = growTypes.slice(0, n).map(t => ({ type: t, by: '친구' }));
   growHost.innerHTML = treeSVG({ ornaments: list, seed: 'grow', animate: false });
 }
