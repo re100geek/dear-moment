@@ -34,8 +34,8 @@ setText('#sSealLead', S.sealLead);
 setHTML('#sGrowH2', S.growH2);
 setText('#sOpenLabel', S.openLabel);
 document.title = isGrad
-  ? '디어모먼트 — 2027 졸업·새해 복주머니 편지'
-  : '디어모먼트 — 한 사람에게 보내는 크리스마스 트리';
+  ? '디어모먼트 (DearMoment) — 새해·졸업 디지털 선물 복주머니 · 편지'
+  : '디어모먼트 (DearMoment) — 크리스마스 디지털 선물 트리 · 편지';
 
 /* ---------- paper reveals ---------- */
 const reveals = $$('.rise');
