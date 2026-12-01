@@ -34,7 +34,17 @@
   transform: translateY(-50%); background: var(--line-2);
 }
 .poster__stage { margin-top: 20px; padding: 0 16px; }
-.poster__stage .gstage { border: none; background: transparent; box-shadow: none; }
+.poster__stage .gstage {
+  max-width: 780px; margin: 0 auto; padding: 0; border: none; background: transparent; box-shadow: none;
+}
+.poster__stage .gstage__top {
+  display: flex; justify-content: space-between; align-items: center;
+  max-width: 620px; margin: 0 auto; padding: 6px 0 0;
+}
+.poster__stage .gstage__tree .tree-svg {
+  display: block; width: auto; max-height: 56vh; margin: 0 auto;
+}
+.poster__stage .stage__cap { padding-bottom: 2px; }
 
 /* ---------------- 2. 봉인 카드 (컷아웃 스티커) ---------------- */
 .sealwrap { display: flex; justify-content: center; }
