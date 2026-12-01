@@ -5,9 +5,9 @@
 사진 두 장과 세 줄의 기억으로 만드는 초개인화 디지털 선물.
 링크를 받은 사람은 트리에 장식을 달고, **12월 25일 0시**에 편지가 열립니다.
 
-- 라이브: **https://re100geek.github.io/dear-moment/**
+- 라이브: **https://dearmoment-web.dearmoment.workers.dev/** (예전 배포본: re100geek.github.io/dear-moment)
 - 핸들: `@dearmoment_kr`
-- 스택: HTML / CSS / Vanilla JS (빌드 없음) · GitHub Pages · Cloudflare Workers + D1
+- 스택: HTML / CSS / Vanilla JS (빌드 없음) · Cloudflare Workers Static Assets · Cloudflare Workers + D1
 - 디자인: **오일파스텔 + 스위스 그리드** (접힌 종이 #F7F6F2 · 크레용 레터링 · 파스텔 전나무 · 검정 산세리프 정보 위계)
 
 ---
