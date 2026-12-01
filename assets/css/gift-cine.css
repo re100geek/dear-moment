@@ -121,7 +121,7 @@
 .cine {
   position: fixed; inset: 0; z-index: 320;
   display: grid; place-items: center;
-  background: rgba(247, 246, 242, .96);
+  background: var(--bg);
 }
 .cine[hidden] { display: none; }
 .cine__intro { text-align: center; padding: 0 26px; max-width: 460px; }
@@ -136,10 +136,15 @@
   background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink);
 }
 .cine__seal-ring {
-  display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%;
-  color: var(--ink); background: #FFFEFB;
-  box-shadow: 0 0 0 1px var(--line), 0 18px 34px -22px rgba(17, 17, 17, .55);
+  position: relative; display: grid; place-items: center; width: 116px; height: 116px;
+  border-radius: 50%; color: #FFF6EC;
+  background: radial-gradient(circle at 36% 30%, #E4573E, #B32C17 62%, #8E2110);
+  box-shadow: 0 0 0 7px var(--bg), 0 0 0 8px var(--line), 0 20px 34px -20px rgba(142, 33, 16, .7);
   transition: transform .35s var(--ease), box-shadow .35s var(--ease);
+}
+.cine__seal-ring::after {
+  content: ''; position: absolute; inset: 16px; border-radius: 50%;
+  border: 1px solid rgba(255, 236, 214, .35);
 }
 .cine__seal:hover .cine__seal-ring { transform: translateY(-3px) rotate(-3deg); }
 .cine__seal-label { font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; color: var(--ink-3); }
