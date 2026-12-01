@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="assets/css/gift.css">
 <link rel="stylesheet" href="assets/css/extras.css">
 <link rel="stylesheet" href="assets/css/oil.css">
+<link rel="stylesheet" href="assets/css/gift-cine.css">
 </head>
 <body class="page-gift">
 
@@ -41,84 +42,106 @@
 
   <div id="page" hidden>
 
-    <section class="gstage-wrap">
-      <div class="stage gstage" id="stage">
-        <div class="gstage__top">
-          <span class="stage__pill" id="ddayPill">D-24</span>
-          <span class="stage__pill" id="whoPill">지우의 트리</span>
+    <!-- ============ 수령 화면 (포스터) ============ -->
+    <section class="poster" id="poster">
+      <div class="wrap poster__in">
+        <div class="poster__head">
+          <p class="poster__kicker" id="fromLine">FROM 민서</p>
+          <span class="poster__stamp" aria-hidden="true">12 · 25</span>
         </div>
-        <div class="snow" id="gSnow" aria-hidden="true"></div>
-        <div id="treeHost" class="gstage__tree"></div>
-        <p class="stage__cap" id="treeCap">장식 1개</p>
+        <h1 class="poster__name" id="giftTitle">지우에게 가는 트리</h1>
+        <p class="poster__lead" id="introLead">민서가 3분을 들여 만든 트리예요.</p>
+        <p class="poster__meta" id="introMeta"></p>
       </div>
-    </section>
 
-    <section class="gintro">
-      <div class="wrap gintro__in">
-        <p class="eyebrow" id="fromLine">FROM 민서</p>
-        <h1 class="g-h1" id="giftTitle">지우에게 가는 트리</h1>
-        <p class="gintro__lead" id="introLead">민서가 3분을 들여 만든 트리예요.</p>
-        <p class="gintro__meta" id="introMeta"></p>
-      </div>
-    </section>
-
-    <!-- sealed -->
-    <section class="sealed" id="sealed">
-      <div class="wrap">
-        <div class="sealed__card">
-          <div class="sealed__seal" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-              <rect x="4.5" y="10" width="15" height="10.5" rx="2.4"/><path d="M8 10V7.4a4 4 0 0 1 8 0V10"/>
-            </svg>
+      <div class="poster__stage">
+        <div class="stage gstage" id="stage">
+          <div class="gstage__top">
+            <span class="stage__pill" id="ddayPill">D-24</span>
+            <span class="stage__pill" id="whoPill">지우의 트리</span>
           </div>
-          <p class="sealed__label">봉인됨</p>
-          <h2 class="sealed__t">12월 25일 0시에 열려요</h2>
-          <p class="sealed__d">편지와 사진은 아직 봉인되어 있어요. 그전까지는 누가 어떤 장식을 달았는지만 볼 수 있어요.</p>
+          <div class="snow" id="gSnow" aria-hidden="true"></div>
+          <div id="treeHost" class="gstage__tree"></div>
+          <p class="stage__cap" id="treeCap">장식 1개</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 봉인 카드 ============ -->
+    <section class="sealed" id="sealed">
+      <div class="wrap sealwrap">
+        <div class="sealcard">
+          <span class="sealcard__sticker" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="52" height="52" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="16" y="30" width="32" height="22" rx="3"/><path d="M24 30v-6a8 8 0 0 1 16 0v6"/><circle cx="32" cy="41" r="3" fill="currentColor" stroke="none"/>
+            </svg>
+          </span>
+          <p class="sealcard__label">아직 봉인돼 있어요</p>
+          <h2 class="sealcard__t">12월 25일 0시에 열려요</h2>
+          <p class="sealcard__d">편지와 사진은 아직 봉인돼 있어요. 그전까지는 누가 어떤 장식을 달았는지만 볼 수 있어요.</p>
+
           <div class="countdown" id="countdown" aria-live="polite">
             <div><b id="cdD">24</b><span>일</span></div>
             <div><b id="cdH">00</b><span>시간</span></div>
             <div><b id="cdM">00</b><span>분</span></div>
             <div><b id="cdS">00</b><span>초</span></div>
           </div>
+
           <button type="button" class="link-btn sealed__preview" id="previewBtn">미리 25일 열어보기 (테스트)</button>
         </div>
       </div>
     </section>
 
-    <!-- locked (needs key) -->
+    <!-- ============ 잠금 (인라인) ============ -->
     <section class="locked" id="lockedPanel" hidden>
-      <div class="wrap locked__in">
+      <div class="wrap sealwrap">
         <div class="lockcard">
-          <span class="lockcard__ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
-              <rect x="4.5" y="10" width="15" height="10.5" rx="2.4"/><path d="M8 10V7.4a4 4 0 0 1 8 0"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/>
-            </svg>
-          </span>
-          <p class="lockcard__eyebrow">둘만 보는 잠금</p>
-          <h2 class="lockcard__t">편지가 잠겨 있어요</h2>
+          <div class="lockcard__head">
+            <span class="lockcard__ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                <rect x="4.5" y="10" width="15" height="10.5" rx="2.4"/><path d="M8 10V7.4a4 4 0 0 1 8 0V10"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <div>
+              <p class="lockcard__eyebrow">둘만 보는 잠금</p>
+              <h2 class="lockcard__t" id="lockTitle">편지가 잠겨 있어요</h2>
+            </div>
+          </div>
           <p class="lockcard__d" id="lockCardHint">보낸 사람이 정한 열쇠를 넣으면 열려요.</p>
-          <button type="button" class="btn btn--ink" id="unlockBtn">열쇠 넣기</button>
-          <p class="lockcard__fine">이 링크만으로는 편지 본문을 읽을 수 없어요. 암호화되어 있어요.</p>
+
+          <form class="lockform lockform--inline" id="lockForm" novalidate>
+            <div class="lockform__field">
+              <input class="lock-input" id="lockPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="one-time-code" aria-label="4자리 숫자">
+              <input class="lock-input lock-input--text" id="lockAnsInput" type="text" maxlength="30" placeholder="정답" autocomplete="off" aria-label="정답" hidden>
+            </div>
+            <button class="btn btn--ink lockform__btn" type="submit" id="lockSubmit">열기</button>
+          </form>
+          <p class="lock-err" id="lockErr" role="status"></p>
+          <p class="lockcard__fine">5번 틀리면 30초 동안 잠겨요. 이 링크만으로는 편지 본문을 읽을 수 없어요.</p>
         </div>
       </div>
     </section>
 
-    <!-- opened -->
+    <!-- ============ 개봉 ============ -->
     <section class="opened" id="opened" hidden>
       <div class="wrap">
         <p class="tamper" id="tamperBar" hidden>
           <b>주의</b> 이 링크의 일부 정보가 수정된 것 같아요. 보낸 사람에게 확인해 주세요.
         </p>
       </div>
+
       <div class="wrap opened__wrap">
 
         <article class="vletter" id="letterCard">
-          <div class="vletter__head">
-            <span id="letterTo">지우에게</span>
+          <header class="vletter__head">
+            <span class="vletter__to" id="letterTo">지우에게</span>
             <span class="vletter__stamp">12 · 25</span>
-          </div>
+          </header>
           <div class="vletter__body" id="letterBody"></div>
-          <div class="vletter__watermark" aria-hidden="true">DearMoment 미리보기</div>
+          <footer class="vletter__foot">
+            <span class="vletter__mark">DearMoment</span>
+            <button type="button" class="link-btn vletter__replay" id="replayBtn">개봉 장면 다시 보기</button>
+          </footer>
         </article>
 
         <section class="tl-sec">
@@ -142,7 +165,7 @@
       </div>
     </section>
 
-    <!-- ornaments -->
+    <!-- ============ 장식 ============ -->
     <section class="orn-sec" id="ornaments">
       <div class="wrap">
         <div class="sec-mini">
@@ -186,33 +209,34 @@
   </div>
 </main>
 
-<!-- reveal overlay -->
-<div class="reveal" id="reveal" hidden>
-  <div class="reveal__inner" id="revealIntro">
-    <p class="reveal__eyebrow">12월 25일 · 오늘</p>
-    <h2 class="reveal__t">선물이 도착했어요</h2>
-    <p class="reveal__d">봉인을 뜯으면 편지가 열려요.</p>
-    <button type="button" class="seal-btn" id="openGift" aria-label="선물 열기">
-      <span class="seal-btn__mark" aria-hidden="true">
+<!-- ============ 개봉 컷씬 (1.2~1.8초) ============ -->
+<div class="cine" id="cine" hidden>
+  <div class="cine__intro" id="cineIntro">
+    <p class="cine__kicker">12월 25일 · 오늘</p>
+    <h2 class="cine__t">선물이 도착했어요</h2>
+    <p class="cine__d">봉인을 뜯으면 편지가 열려요.</p>
+    <button type="button" class="cine__seal" id="openGift" aria-label="선물 열기">
+      <span class="cine__seal-ring" aria-hidden="true">
         <svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <rect x="5" y="11" width="22" height="16" rx="2.5"/><path d="M5 12.4 16 20l11-7.6"/><path d="M16 5.5v3"/>
         </svg>
       </span>
-      <span>눌러서 열기</span>
+      <span class="cine__seal-label">눌러서 열기</span>
     </button>
   </div>
 
-  <div class="reveal__inner reveal__lock" id="revealLock" hidden>
-    <p class="reveal__eyebrow" id="lockEyebrow">둘만 보는 잠금</p>
-    <h2 class="reveal__t" id="lockTitle">열쇠가 필요해요</h2>
-    <p class="reveal__d" id="lockHint">보낸 사람이 정한 4자리 숫자를 넣어주세요.</p>
-    <form class="lockform" id="lockForm" novalidate>
-      <input class="lock-input" id="lockPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="one-time-code" aria-label="4자리 숫자">
-      <input class="lock-input lock-input--text" id="lockAnsInput" type="text" maxlength="30" placeholder="정답" autocomplete="off" aria-label="정답" hidden>
-      <p class="lock-err" id="lockErr" role="status"></p>
-      <button class="btn btn--block reveal__submit" type="submit" id="lockSubmit">열기</button>
-    </form>
-    <button class="link-btn lock-back" id="lockBack" type="button">← 돌아가기</button>
+  <div class="cine__stage" id="cineStage" aria-hidden="true">
+    <div class="env">
+      <div class="env__letter">
+        <p class="env__letter-to">지우에게</p>
+        <span class="env__rule"></span>
+        <span class="env__rule"></span>
+        <span class="env__rule env__rule--short"></span>
+      </div>
+      <div class="env__body"></div>
+      <div class="env__flap"></div>
+      <div class="env__seal"><span class="env__seal-ribbon"></span><span class="env__seal-wax"></span></div>
+    </div>
   </div>
 </div>
 

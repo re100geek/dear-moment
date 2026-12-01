@@ -123,8 +123,7 @@ function finishBoot() {
 
   if (opened) {
     showOpened({ animate: false });
-    if (!revealSeen && !REDUCED) openReveal();
-    else $('#reveal').hidden = true;
+    if (!revealSeen && !REDUCED) showCine();
   } else {
     $('#sealed').hidden = false;
     startCountdown();
@@ -353,12 +352,7 @@ function showOpened({ animate = true } = {}) {
     $('#sealed').hidden = true;
     $('#opened').hidden = true;
     $('#lockedPanel').hidden = false;
-    const hint = $('#lockCardHint');
-    if (hint) {
-      hint.textContent = lock && lock.type === 'q' && lock.question
-        ? `보낸 사람이 정한 질문 — “${lock.question}”`
-        : '보낸 사람이 정한 4자리 숫자를 넣으면 열려요.';
-    }
+    showLockForm();
     paintTree();
     paintOrnaments();
     return;
@@ -629,57 +623,92 @@ function submitAnswer(q, field, submit, fb) {
   next.focus({ preventScroll: true });
 }
 
-/* ---------------- reveal + lock ---------------- */
-function openReveal() {
-  const r = $('#reveal');
-  r.hidden = false;
-  r.classList.remove('is-out');
-  $('#revealIntro').hidden = false;
-  $('#revealLock').hidden = true;
-  const btn = $('#openGift');
-  const go = () => {
-    if (unlocked) { finishReveal(); return; }
-    showLockForm();
-  };
-  btn.addEventListener('click', go);
-  r.addEventListener('click', (e) => { if (e.target === r) { if (unlocked) finishReveal(); } });
-  $('#lockBack').addEventListener('click', () => { $('#revealLock').hidden = true; $('#revealIntro').hidden = false; });
-  $('#lockForm').addEventListener('submit', (e) => { e.preventDefault(); attemptUnlock(); });
+/* ---------------- 개봉 컷씬 + 잠금 ----------------
+   봉인 스티커가 풀리고 → 봉투 플랩이 열리고 → 편지지가 올라오는 1.6초.
+   prefers-reduced-motion 이면 애니메이션 없이 바로 연다. */
+const CINE = { pop: 260, break: 70, open: 430, up: 850, fade: 1340, end: 1620 };
+let cineBound = false;
+
+function showCine() {
+  const c = $('#cine');
+  if (!c) { revealSeen = true; return; }
+  c.hidden = false;
+  c.classList.remove('is-play', 'is-break', 'is-open', 'is-up', 'is-done', 'is-pop');
+  const intro = $('#cineIntro');
+  if (intro) intro.hidden = false;
+  if (!cineBound) {
+    cineBound = true;
+    $('#openGift').addEventListener('click', startOpen);
+    c.addEventListener('click', (e) => { if (e.target === c) startOpen(); });
+  }
 }
 
-function finishReveal() {
-  const r = $('#reveal');
-  const btn = $('#openGift');
-  btn.classList.add('is-pop');
-  burstCenter();
+function hideCine() {
+  const c = $('#cine');
+  if (!c) return;
+  c.classList.remove('is-break', 'is-open', 'is-up', 'is-done', 'is-pop');
+  c.classList.add('is-play');
+  c.hidden = true;
+}
+
+function startOpen() {
+  if (!unlocked) { hideCine(); showLockForm(); scrollToLock(); return; }
+  playCutscene(() => { showOpened({ animate: true }); scrollToLetter(); });
+}
+
+function playCutscene(then) {
+  const c = $('#cine');
+  revealSeen = true;
+  setSession('hangru.revealed.' + (gift.id || shortId || 'x'), '1');
+  if (!c || REDUCED) { if (c) { c.hidden = true; c.classList.remove('is-play'); } then && then(); return; }
+
+  c.hidden = false;
+  c.classList.add('is-pop');
   setTimeout(() => {
-    r.classList.add('is-out');
-    setSession('hangru.revealed.' + (gift.id || shortId || 'x'), '1');
-    setTimeout(() => { r.hidden = true; }, 650);
-    showOpened({ animate: true });
+    c.classList.add('is-play');
+    setTimeout(() => c.classList.add('is-break'), CINE.break);
+    setTimeout(() => c.classList.add('is-open'), CINE.open);
+    setTimeout(() => c.classList.add('is-up'), CINE.up);
+    setTimeout(() => c.classList.add('is-done'), CINE.fade);
     setTimeout(() => {
-      const y = $('#letterCard').getBoundingClientRect().top + window.scrollY - 70;
-      window.scrollTo({ top: y, behavior: REDUCED ? 'auto' : 'smooth' });
-    }, 500);
-  }, 620);
+      c.classList.remove('is-play', 'is-break', 'is-open', 'is-up', 'is-done', 'is-pop');
+      c.hidden = true;
+      then && then();
+      burstCenter();
+    }, CINE.end);
+  }, CINE.pop);
+}
+
+function scrollToLetter() {
+  const el = $('#letterCard');
+  if (!el) return;
+  const y = el.getBoundingClientRect().top + window.scrollY - 70;
+  window.scrollTo({ top: y, behavior: REDUCED ? 'auto' : 'smooth' });
+}
+function scrollToLock() {
+  const el = $('#lockedPanel');
+  if (!el) return;
+  const y = el.getBoundingClientRect().top + window.scrollY - 80;
+  window.scrollTo({ top: y, behavior: REDUCED ? 'auto' : 'smooth' });
 }
 
 function showLockForm() {
-  const r = $('#reveal');
-  r.hidden = false;
-  $('#revealIntro').hidden = true;
-  $('#revealLock').hidden = false;
   const isPin = lock ? lock.type === 'pin' : true;
-  $('#lockTitle').textContent = isPin ? '열쇠가 필요해요' : '둘만 아는 질문';
-  $('#lockHint').textContent = isPin
-    ? '보낸 사람이 정한 4자리 숫자를 넣어주세요.'
-    : (lock && lock.question) ? `“${lock.question}”` : '보낸 사람이 정한 정답을 넣어주세요.';
+  const panel = $('#lockedPanel');
+  if (panel) panel.hidden = false;
+  $('#lockTitle').textContent = isPin ? '편지가 잠겨 있어요' : '둘만 아는 질문';
+  const hint = $('#lockCardHint');
+  if (hint) {
+    hint.textContent = isPin
+      ? '보낸 사람이 정한 4자리 숫자를 넣으면 열려요.'
+      : (lock && lock.question) ? `“${lock.question}”` : '보낸 사람이 정한 정답을 넣어 주세요.';
+  }
   $('#lockPinInput').hidden = !isPin;
   $('#lockAnsInput').hidden = isPin;
   $('#lockPinInput').value = '';
   $('#lockAnsInput').value = '';
   if (!cooldownUntil) $('#lockErr').textContent = '';
-  setTimeout(() => { (isPin ? $('#lockPinInput') : $('#lockAnsInput')).focus({ preventScroll: true }); }, 250);
+  setTimeout(() => { (isPin ? $('#lockPinInput') : $('#lockAnsInput')).focus({ preventScroll: true }); }, 260);
   updateCooldown();
 }
 
@@ -737,12 +766,12 @@ async function attemptUnlock() {
 
 /* 서버 검증 (짧은 링크) */
 async function attemptUnlockServer(raw, isPin) {
-  const box = $('#revealLock');
+  const box = $('#lockedPanel .lockcard') || $('#lockedPanel');
   const btn = $('#lockSubmit');
-  box.classList.add('is-busy');
+  if (box) box.classList.add('is-busy');
   btn.textContent = '확인 중…';
   const r = await unlockGift(shortId, raw);
-  box.classList.remove('is-busy');
+  if (box) box.classList.remove('is-busy');
   btn.textContent = '열기';
   clearFields();
 
@@ -753,7 +782,7 @@ async function attemptUnlockServer(raw, isPin) {
       cooldownUntil = 0;
       setFailState({ n: 0, until: 0 });
       $('#lockedPanel').hidden = true;
-      finishReveal();
+      playCutscene(() => { showOpened({ animate: true }); scrollToLetter(); });
       toast('열렸어요');
       track('unlock_ok', { giftId: shortId });
       return;
@@ -772,17 +801,17 @@ async function attemptUnlockServer(raw, isPin) {
   } else {
     $('#lockErr').textContent = '서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
   }
-  shake(box);
+  if (box) shake(box);
 }
 
 /* 브라우저 안에서만 검증 (기존 #gift= 링크) */
 async function attemptUnlockLocal(raw, isPin) {
-  const box = $('#revealLock');
+  const box = $('#lockedPanel .lockcard') || $('#lockedPanel');
   const btn = $('#lockSubmit');
-  box.classList.add('is-busy');
+  if (box) box.classList.add('is-busy');
   btn.textContent = '확인 중…';
   const g = await unseal(env, raw);
-  box.classList.remove('is-busy');
+  if (box) box.classList.remove('is-busy');
   btn.textContent = '열기';
 
   if (g) {
@@ -791,7 +820,7 @@ async function attemptUnlockLocal(raw, isPin) {
     setFailState({ n: 0, until: 0 });
     if (g.__tampered) { const tb = $('#tamperBar'); if (tb) tb.hidden = false; }
     $('#lockedPanel').hidden = true;
-    finishReveal();
+    playCutscene(() => { showOpened({ animate: true }); scrollToLetter(); });
     toast('열렸어요');
     return;
   }
@@ -804,7 +833,7 @@ async function attemptUnlockLocal(raw, isPin) {
   $('#lockErr').textContent = st.until
     ? '5번 틀렸어요. 30초 뒤에 다시 시도할 수 있어요.'
     : `열쇠가 맞지 않아요. ${LOCK_MAX_TRIES - st.n}번 더 틀리면 잠시 잠겨요.`;
-  shake(box);
+  if (box) shake(box);
   updateCooldown();
 }
 
@@ -821,7 +850,9 @@ function shake(box) {
 function burstCenter() {
   if (REDUCED) return;
   const host = document.createElement('div');
-  host.className = 'reveal__burst';
+  host.className = 'burst';
+  host.style.left = '50%';
+  host.style.top = '42%';
   for (let i = 0; i < 26; i++) {
     const s = document.createElement('i');
     const a = (Math.PI * 2 * i) / 26 + Math.random() * 0.3;
@@ -863,7 +894,10 @@ function bind() {
     }
   });
   $('#addOrn').addEventListener('click', openOrnSheet);
-  $('#unlockBtn').addEventListener('click', showLockForm);
+  const replay = $('#replayBtn');
+  if (replay) replay.addEventListener('click', () => playCutscene(() => { showOpened({ animate: true }); scrollToLetter(); }));
+  const lockEl = $('#lockForm');
+  if (lockEl) lockEl.addEventListener('submit', (e) => { e.preventDefault(); attemptUnlock(); });
   $('#replyBtn').addEventListener('click', () => {
     track('reply_create_click', { giftId: shortId || gift.id });
     grantReplyCoupon();
