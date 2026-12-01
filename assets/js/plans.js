@@ -174,6 +174,7 @@ export function openPlans({ selected = 'single', onConfirm, reason = '' } = {}) 
 
       q('[data-pay]').addEventListener('click', () => {
         const paid = state.plan !== 'free';
+        if (paid) track('paid_intent_click');
         const total = calcTotal({ plan: state.plan, extra: state.extra, usePair: state.usePair, useReply: state.useReply, useTicket: state.useFree });
         if (!paid) { close(); onConfirm && onConfirm({ plan: 'free', total: 0, paid: false }); return; }
 

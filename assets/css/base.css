@@ -152,7 +152,7 @@ body::after {
 .btn .ico { width: 18px; height: 18px; flex: none; }
 .link-u { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-2); }
 
-.brand { display: inline-flex; align-items: center; gap: 9px; flex: none; white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: 9px; flex: none; white-space: nowrap; min-height: 44px; }
 .brand__mark { width: 25px; height: 25px; color: var(--pine); flex: none; }
 .brand__name { font-family: var(--serif); font-size: 19px; letter-spacing: -.02em; font-weight: 700; }
 

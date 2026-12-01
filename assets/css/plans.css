@@ -168,7 +168,7 @@
 /* compact price chip used in headers */
 .price-chip {
   display: inline-flex; align-items: center; gap: 7px;
-  height: 34px; padding: 0 12px;
+  min-height: 40px; padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--line-2);
   font-size: 12.5px; font-weight: 600;

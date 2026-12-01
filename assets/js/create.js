@@ -4,7 +4,7 @@ import { $, $$, esc, store, toast, fileToPhoto, encodeGift, shareLink, copyText,
 import { buildLetter, buildQuiz, buildGeneric, countCliche, deCliche, addressOf, scanText } from './letter.js';
 import { RULES, polish } from './humanize.js';
 import { openPlans } from './plans.js';
-import { priceOf, won, PLANS, grantPairCoupon } from './promos.js';
+import { priceOf, won, PLANS, grantPairCoupon, grantReplyCoupon } from './promos.js';
 import { getKey, setKey, clearKey, getModel, setModel, FREE_MODELS, generateLetter, DEFAULT_MODEL } from './openrouter.js';
 import { track } from './analytics.js';
 import { seasonNow, seasonOpenAt } from './season.js';
