@@ -256,13 +256,15 @@ body.page-gift::after {
 .hero__info { position: relative; padding-top: 8px; }
 @media (min-width: 1081px) {
   .hero__info { border-left: 1px solid var(--line); padding: 6px 0 6px 30px; }
+  .hero__info .info__d { font-size: 13.5px; }
+  .hero__info .info__k { font-size: 14px; }
 }
 .hero__info .info__k {
   font-size: 13px;
   font-weight: 700;
   letter-spacing: -.03em;
 }
-.hero__info .info__d { margin-top: 6px; font-size: 12.5px; line-height: 1.65; color: var(--ink-3); }
+.hero__info .info__d { margin-top: 6px; font-size: 13px; line-height: 1.68; color: var(--ink-2); }
 .hero__info .info__p {
   display: flex;
   align-items: baseline;
@@ -651,13 +653,18 @@ body.page-create::after { opacity: .4; }
   border: 1px solid var(--line-2);
   border-radius: 0;
   padding: 22px 24px 14px;
-  background-image: repeating-linear-gradient(180deg, transparent 0, transparent 33px, rgba(17, 17, 17, .05) 33px, rgba(17, 17, 17, .05) 34px);
-  background-position: 0 22px;
 }
 .letter-paper__head { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
 .letter-paper__head span:first-child { font-family: var(--crayon); font-size: 20px; letter-spacing: 0; }
 .letter-paper__mark { font-family: var(--mono); font-size: 9px; letter-spacing: .16em; color: var(--ink-4); }
-.letter-edit { font-family: var(--serif); font-size: 16px; line-height: 34px; color: #1A1A17; }
+.letter-edit {
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 34px;
+  color: #1A1A17;
+  background-image: repeating-linear-gradient(180deg, transparent 0, transparent 33px, rgba(17, 17, 17, .07) 33px, rgba(17, 17, 17, .07) 34px);
+  background-position: 0 0;
+}
 .letter-paper__foot { border-top: 1px solid var(--line); }
 .letter-paper__foot .tiny { font-family: var(--mono); font-size: 9px; letter-spacing: .1em; }
 
@@ -764,7 +771,7 @@ body.page-gift::after { opacity: .4; }
 .vletter__body { font-family: var(--serif); font-size: 15.5px; line-height: 31px; color: #1A1A17; }
 .vletter__body .is-sign { font-family: var(--crayon); font-size: 15px; color: var(--ink); }
 .vletter__body .is-ps { font-family: var(--sans); font-size: 12px; color: var(--ink-3); }
-.vletter__watermark { font-family: var(--mono); font-size: 8.5px; letter-spacing: .14em; color: var(--ink-4); }
+.vletter__watermark { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--ink-3); }
 
 .tl-sec, .quiz-sec, .orn-sec { margin-top: 48px; }
 .sec-mini { border-top: 1.4px solid var(--ink); padding-top: 14px; }
@@ -843,6 +850,9 @@ body.page-gift::after { opacity: .4; }
 /* 시즌(졸업) 모드 — 같은 종이 위에서 잉크만 바뀐다 */
 .season-graduation .stage { background: transparent; }
 .season-graduation .closing { background: transparent; }
+
+.letter-tools { gap: 14px; }
+.letter-tools .link-btn { padding-left: 14px; border-left: 1px solid var(--line-2); text-decoration: none; border-bottom: 0; }
 
 .share-url--short { border-radius: 0 !important; }
 .share-sheet__lead { text-align: left; }
