@@ -529,7 +529,7 @@ input[type='range']::-webkit-slider-runnable-track { height: 2px; border-radius:
 .sheet-body { padding: 8px 22px 22px; }
 .sheet-foot { border-top: 1px solid var(--line); background: var(--bg); }
 .sheet-backdrop { background: rgba(17, 17, 17, .42); }
-.toast { border-radius: 0; background: var(--ink); font-size: 12.5px; padding: 12px 18px; letter-spacing: -.01em; }
+.toast { border-radius: 0; background: var(--ink); font-size: 12.5px; padding: 12px 18px; letter-spacing: -.01em; pointer-events: none; }
 
 /* ---------------- 무대 (공통) ---------------- */
 .stage {
@@ -751,7 +751,7 @@ body.page-gift::after { opacity: .4; }
 .countdown span { font-family: var(--mono); font-size: 8.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-4); }
 .sealed__preview { font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
 
-.lockcard { background: transparent; border: 1.4px solid var(--ink); border-radius: 0; padding: 30px 24px 24px; text-align: left; }
+.lockcard { background: transparent; border: 1.4px solid var(--ink); border-radius: 0; padding: 30px 24px 24px; text-align: left; box-shadow: none; }
 .lockcard__head { align-items: flex-start; }
 .lockcard__ico { border-radius: 50%; background: transparent; border: 1.2px solid var(--ink); color: var(--ink); width: 46px; height: 46px; margin: 2px 0 0; }
 .lockcard__eyebrow { font-family: var(--mono); font-size: 9px; letter-spacing: .16em; color: var(--ink-4); }

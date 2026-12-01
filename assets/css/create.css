@@ -163,7 +163,7 @@ body.page-create { background: var(--bg-softer); }
   white-space: nowrap;
 }
 .datefield__value.is-empty { color: #A9A79C; }
-.datefield__ico { flex: none; color: var(--ink-4); }
+.datefield__ico { flex: none; color: var(--ink-4); margin-top: 1px; }
 .ep__grid .textarea { margin-top: 10px; }
 .ep__photo { display: grid; gap: 8px; align-content: start; justify-items: stretch; }
 .photo-slot {
