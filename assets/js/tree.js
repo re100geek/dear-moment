@@ -78,29 +78,30 @@ export function slotCount() { return buildSlots().length; }
 
 /* ---------- one bough tier ---------- */
 function tierPath(g, rnd) {
-  const { yTop, h, halfW } = g;
-  const apexY = yTop - 14 - rnd() * 4;
-  const hemY = yTop + h;
-  const lobes = 5 + (Math.round(rnd() * 2));
+  const { yTop, h } = g;
+  const halfL = g.halfW * (0.9 + rnd() * 0.18);
+  const halfR = g.halfW * (0.9 + rnd() * 0.18);
+  const cx = CENTER + (rnd() - 0.5) * 10;
+  const apexY = yTop - 14 - rnd() * 6;
+  const hemY = yTop + h + (rnd() - 0.5) * 6;
+  const lobes = 5 + (Math.round(rnd() * 3));
   const pts = [];
-  pts.push([CENTER + (rnd() - 0.5) * 6, apexY]);
-  /* left flank */
-  pts.push([CENTER - halfW * 0.3, yTop + h * 0.24]);
-  pts.push([CENTER - halfW * 0.66, yTop + h * 0.52]);
-  pts.push([CENTER - halfW * 0.9, yTop + h * 0.78]);
-  pts.push([CENTER - halfW, hemY - 8]);
-  /* scalloped hem right→? we go left to right */
+  pts.push([cx + (rnd() - 0.5) * 9, apexY]);
+  pts.push([cx - halfL * 0.3, yTop + h * (0.22 + rnd() * 0.05)]);
+  pts.push([cx - halfL * 0.66, yTop + h * (0.5 + rnd() * 0.06)]);
+  pts.push([cx - halfL * 0.9, yTop + h * 0.78]);
+  pts.push([cx - halfL, hemY - 6 - rnd() * 8]);
   for (let k = 1; k <= lobes; k++) {
     const t = k / lobes;
-    const x = CENTER - halfW + t * halfW * 2;
-    const dip = hemY + (k % 2 ? 20 : 11) + rnd() * 5;
-    pts.push([x - halfW / lobes * 0.45, dip]);
-    pts.push([x, hemY - 6 + (rnd() - 0.5) * 6]);
+    const x = cx - halfL + t * (halfL + halfR);
+    const dip = hemY + (k % 2 ? 18 + rnd() * 8 : 9 + rnd() * 5);
+    pts.push([x - (halfL + halfR) / lobes * 0.45, dip]);
+    pts.push([x, hemY - 5 + (rnd() - 0.5) * 7]);
   }
-  pts.push([CENTER + halfW, hemY - 8]);
-  pts.push([CENTER + halfW * 0.9, yTop + h * 0.78]);
-  pts.push([CENTER + halfW * 0.66, yTop + h * 0.52]);
-  pts.push([CENTER + halfW * 0.3, yTop + h * 0.24]);
+  pts.push([cx + halfR, hemY - 6 - rnd() * 8]);
+  pts.push([cx + halfR * 0.9, yTop + h * 0.78]);
+  pts.push([cx + halfR * 0.66, yTop + h * (0.5 + rnd() * 0.06)]);
+  pts.push([cx + halfR * 0.3, yTop + h * (0.22 + rnd() * 0.05)]);
   return pts;
 }
 
@@ -158,7 +159,8 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
       ribs += `<path d="M${r(x1)},${r(y1)}Q${r((x1 + x2) / 2 + t * 8)},${r((y1 + y2) / 2)} ${r(x2)},${r(y2)}" fill="none" stroke="#1b3729" stroke-width="1" opacity="0.16"/>`;
     }
     tiers += `<g class="tier-g tier-g--${tone}">
-      <path d="${d}" fill="${shade[tone]}" opacity="0.5" transform="translate(4,8)"/>
+      <path d="${d}" fill="${shade[tone]}" stroke="${shade[tone]}" stroke-width="4.5" opacity="0.34" filter="url(#bleed)"/>
+      <path d="${d}" fill="${shade[tone]}" opacity="0.45" transform="translate(4,8)"/>
       <path class="tier" d="${d}" fill="${fills[tone]}"/>
       <path d="${d}" fill="${light[tone]}" opacity="0.24" filter="url(#soft)" transform="translate(-3,-7) scale(0.99)"/>
       <path d="${d}" fill="url(#gWash)" opacity="${(0.42 + (N - i) * 0.02).toFixed(2)}"/>
@@ -290,8 +292,9 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
       </linearGradient>
       <filter id="rough" x="-8%" y="-8%" width="116%" height="116%">
         <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/>
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="3.6" xChannelSelector="R" yChannelSelector="G"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="6.4" xChannelSelector="R" yChannelSelector="G"/>
       </filter>
+      <filter id="bleed" x="-14%" y="-14%" width="128%" height="128%"><feGaussianBlur stdDeviation="2.6"/></filter>
       <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
     </defs>
 

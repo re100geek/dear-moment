@@ -167,7 +167,7 @@ body::after {
   font-feature-settings: 'palt' 1;
 }
 .h3 { font-family: var(--serif); font-size: 21px; line-height: 1.5; letter-spacing: -.03em; }
-.lead { font-size: 17px; line-height: 1.88; color: var(--ink-2); letter-spacing: -.005em; }
+.lead { font-size: 17.5px; line-height: 1.86; color: var(--ink-2); letter-spacing: -.005em; }
 .muted { color: var(--ink-3); }
 .tiny { font-size: 13px; line-height: 1.62; color: var(--ink-3); }
 .latin { font-family: var(--latin); font-style: italic; letter-spacing: .01em; }

@@ -36,7 +36,7 @@
 .hero__in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); gap: 46px; align-items: center; }
 .hero__copy .eyebrow { margin-bottom: 18px; }
 .hero__copy .h1 { margin: 0; }
-.hero__copy .lead { margin-top: 22px; max-width: 44ch; }
+.hero__copy .lead { margin-top: 22px; max-width: 38ch; }
 .hero__cta { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
 .hero__cta .btn:nth-child(1) { --tilt: -.7deg; }
 .hero__cta .btn:nth-child(2) { --tilt: .6deg; }
@@ -103,7 +103,7 @@
 
 .dday-tag {
   position: absolute;
-  top: -14px; left: -18px;
+  top: -18px; left: -10px;
   display: flex;
   flex-direction: column;
   gap: 0;

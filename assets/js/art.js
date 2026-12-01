@@ -720,15 +720,15 @@ export function envelopeSceneSVG({ p = 'ev' } = {}) {
       </g>
       <!-- 봉투 -->
       <path d="M96,192 L280,162 L464,192 L464,368 L96,368Z" fill="#f4e2bf" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
-      <path d="M96,192 L280,318 L464,192" fill="#f8ead0" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M96,368 L236,258M464,368 L324,258" fill="none" stroke="${INK}" stroke-width="1.3" opacity="0.4"/>
+      <path d="M96,192 C150,232 210,268 280,318 C350,268 410,232 464,192" fill="#f8ead0" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M96,368 C150,334 218,320 280,320M464,368 C410,334 342,320 280,320" fill="none" stroke="${INK}" stroke-width="1.3" opacity="0.4"/>
       <path d="M96,192 L280,162 L464,192" fill="none" stroke="${INK}" stroke-width="1.4" opacity="0.5"/>
       <path d="M110,356c50,-8 90,6 130,-4" fill="none" stroke="#a9825c" stroke-width="1.4" opacity="0.35"/>
       <!-- 밀랍 인장 -->
       <g transform="translate(280,320)">
-        <circle r="32" fill="#7a2727" opacity="0.25" filter="url(#${p}-blur2)"/>
-        <circle r="28" fill="#9c3230" stroke="#6f1f1e" stroke-width="2.2"/>
-        <circle r="20" fill="none" stroke="#f0cfae" stroke-width="1.3" opacity="0.5" stroke-dasharray="3 3"/>
+        <circle r="33" fill="#7a2727" opacity="0.22" filter="url(#${p}-blur2)"/>
+        <path d="${blob(0, 0, 28, 27, rnd, { lobes: 9, amp: 0.09 })}" fill="#9c3230" stroke="#6f1f1e" stroke-width="2.2"/>
+        <path d="${blob(1, 1, 21, 20, rnd, { lobes: 8, amp: 0.12 })}" fill="none" stroke="#f0cfae" stroke-width="1.2" opacity="0.45" stroke-dasharray="3 3"/>
         <path d="M0,-13l4.2,8.6 9.4,1.3-6.8,6.5 1.7,9.3L0,8.2 -8.5,12.7l1.7,-9.3 -6.8,-6.5 9.4,-1.3Z" fill="#f3dcc0" opacity="0.9" stroke="#6f1f1e" stroke-width="0.8"/>
         <path d="M-26,-6c-7,-9 -4,-18 5,-17" fill="none" stroke="#6f1f1e" stroke-width="1.4" opacity="0.45"/>
       </g>
