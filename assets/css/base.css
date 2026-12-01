@@ -1,49 +1,55 @@
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Gowun+Batang:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Archivo+Black&family=Jua&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
 /* ================================================================
-   디어모먼트 — 2차 디자인 시스템
-   순백 · 근백색 판 · 잉크 타이포 · 딥 포레스트 / 홀리데이 레드
-   장식 규칙: 반경 3종, 그림자 1종, 한 화면에 채움 버튼 1개
+   디어모먼트 — 3차 디자인 시스템 (오일파스텔 · 스위스 그리드)
+   종이 #F7F6F2 · 크레용 레터링 · 파스텔 전나무 · 검정 산세리프 정보 위계
+   장식 규칙: 반경 없음(스위스), 그림자 없음(종이), 헤어라인 1px, 채움 버튼 1개
    ================================================================ */
 
 :root {
-  /* 판 */
-  --bg: #ffffff;
-  --bg-soft: #f6f6f4;
-  --bg-softer: #fafaf8;
-  --bg-night: #0f1f18;
+  /* 판 — 접힌 크림 종이 */
+  --bg: #F7F6F2;
+  --bg-soft: #F1EFE7;
+  --bg-softer: #FBFAF5;
+  --bg-night: #111111;
 
   /* 잉크 */
   --ink: #111111;
-  --ink-2: #333330;
-  --ink-3: #6e6e68;
-  --ink-4: #a2a29b;
-  --line: #e8e8e4;
-  --line-2: #d8d8d2;
+  --ink-2: #2A2A26;
+  --ink-3: #5D5D56;
+  --ink-4: #8C8C83;
+  --line: #DEDCD2;
+  --line-2: #C8C5B9;
 
-  /* 포인트 */
-  --pine: #123b2a;
-  --pine-2: #0b2a1d;
-  --pine-soft: #e9efe9;
-  --red: #b3271e;
-  --red-2: #8d1c15;
-  --red-soft: #fbeae7;
-  --gold: #b08a3e;
-  --gold-soft: #f3ecdd;
+  /* 파스텔 크레용 */
+  --pine: #2F7A4E;
+  --pine-2: #1E5738;
+  --pine-soft: #E3EDE1;
+  --red: #DE3B22;
+  --red-2: #B32C17;
+  --red-soft: #F9E3DC;
+  --gold: #E8B03C;
+  --gold-soft: #F7EDD8;
+  --orange: #E8763A;
+  --blue: #3F6BA8;
+  --brown: #6B3F2A;
 
-  --shadow-1: 0 1px 2px rgba(17, 17, 17, .04), 0 10px 26px -18px rgba(17, 17, 17, .18);
-  --shadow-2: 0 2px 4px rgba(17, 17, 17, .05), 0 26px 52px -30px rgba(17, 17, 17, .26);
+  --shadow-1: none;
+  --shadow-2: 0 22px 44px -34px rgba(17, 17, 17, .38);
 
   --serif: 'Gowun Batang', 'Nanum Myeongjo', serif;
-  --latin: 'Cormorant Garamond', Georgia, serif;
+  --latin: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --crayon: 'Jua', 'Pretendard Variable', sans-serif;
+  --display: 'Archivo Black', 'Pretendard Variable', sans-serif;
   --sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif;
 
-  --r-s: 10px;
-  --r-m: 14px;
-  --r-l: 22px;
-  --r-xl: 28px;
-  --r-pill: 999px;
+  --r-s: 2px;
+  --r-m: 3px;
+  --r-l: 4px;
+  --r-xl: 6px;
+  --r-pill: 3px;
 
   --ease: cubic-bezier(.22, .8, .28, 1);
   --ease-soft: cubic-bezier(.4, .06, .2, 1);

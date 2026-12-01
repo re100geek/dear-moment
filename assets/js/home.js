@@ -17,7 +17,7 @@ function setText(sel, text) { const n = $(sel); if (n) n.textContent = text; }
 function setHTML(sel, html) { const n = $(sel); if (n) n.innerHTML = html; }
 
 setText('#sEyebrow', S.eyebrow);
-setHTML('#sH1', S.h1);
+setHTML('#sTagline', S.h1);
 setText('#sLead', S.lead);
 setText('#sCta1', S.cta1);
 setText('#sCta2', S.cta2);

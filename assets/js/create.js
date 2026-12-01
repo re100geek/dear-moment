@@ -8,7 +8,8 @@ import { priceOf, won, PLANS, grantPairCoupon, grantReplyCoupon } from './promos
 import { generateLetter } from './ai.js';
 import { track } from './analytics.js';
 import { seasonNow, seasonOpenAt } from './season.js';
-import { seal } from './lock.js';
+import { seal, publicPart } from './lock.js';
+import { apiAlive, createGift } from './api.js';
 
 /* ---------------- state ---------------- */
 function blankEp() { return { date: '', text: '', photo: '', place: '' }; }
@@ -573,26 +574,57 @@ $('#makeLink').addEventListener('click', async () => {
   }
   btn.disabled = false; btn.textContent = old;
 
+  /* ① 서버에 암호문을 맡기고 8자리 짧은 링크를 받는다. 실패하면 ② 기존 #gift= 링크로 폴백 */
+  let published = null;
+  try {
+    if (await apiAlive()) {
+      btn.disabled = true;
+      btn.textContent = '서버에 올리는 중…';
+      published = await createGift({
+        publicData: publicPart(gift),
+        encryptedPayload: code,
+        auth: {
+          type: lockCfg.type === 'q' ? 'question' : 'pin',
+          key: lockSecret(),
+          hint: lockCfg.type === 'q' ? $('#qText').value.trim() : 'PIN 4자리'
+        },
+        openAt: gift.openAt
+      });
+    }
+  } catch (e) {
+    published = null;
+  }
+  btn.disabled = false; btn.textContent = old;
+
   const base = location.href.replace(/create\.html.*$/, '').replace(/index\.html.*$/, '');
-  const url = base + 'gift.html#gift=' + code;
+  const shortId = published && published.id ? String(published.id) : '';
+  const url = shortId ? base + 'gift.html?id=' + shortId : base + 'gift.html#gift=' + code;
+
   /* 보낸 사람 미리보기용 열쇠는 세션에만 둔다 (URL·localStorage 에 남기지 않음) */
-  try { sessionStorage.setItem('hangru.preview.' + gift.id, lockSecret()); } catch (e) {}
-  track('create_complete');
-  openShare(url, gift);
+  try {
+    sessionStorage.setItem('hangru.preview.' + gift.id, lockSecret());
+    if (shortId) {
+      sessionStorage.setItem('hangru.previewkey.' + shortId, lockSecret());
+      if (published.manageToken) store.set('manage.' + shortId, published.manageToken);
+    }
+  } catch (e) {}
+  track('create_complete', { giftId: shortId || gift.id });
+  openShare(url, gift, { shortId });
 });
 
-function openShare(url, gift) {
+function openShare(url, gift, meta = {}) {
+  const short = !!meta.shortId;
   const kb = Math.round(url.length / 1024);
   const weight = kb < 8 ? '가벼움' : kb < 40 ? '보통' : '무거움';
   const s = sheet({
-    title: '선물 링크',
+    title: short ? '선물 링크 · 짧은 주소' : '선물 링크',
     body: `
       <div class="share-sheet__lead">
         <p class="share-sheet__t">${esc(gift.to)}에게 가는 트리가 완성됐어요</p>
-        <p class="tiny">링크를 복사해서 카톡·문자로 보내면 됩니다.</p>
+        <p class="tiny">링크를 복사해서 카톡·문자로 보내면 됩니다.${short ? ' 8자리 주소라 어디서나 잘리지 않아요.' : ''}</p>
       </div>
       <div class="share-url" id="shareUrl">${esc(url)}</div>
-      <div class="share-meta"><span>링크 무게 · ${weight} (${kb}KB)</span><span>사진 ${photoCount()}장</span></div>
+      <div class="share-meta"><span>${short ? '짧은 링크 · 서버 저장됨' : `링크 무게 · ${weight} (${kb}KB)`}</span><span>사진 ${photoCount()}장</span></div>
       <div class="share-actions">
         <button type="button" class="btn btn--ink" id="copyLink">링크 복사</button>
         <button type="button" class="btn btn--paper" id="nativeShare">공유하기</button>
@@ -606,9 +638,9 @@ function openShare(url, gift) {
         <button type="button" class="btn btn--sm btn--paper" id="copyKey">열쇠 복사</button>
       </div>
       <p class="share-note">링크를 공유하면 <b>1,000원 할인권</b>이 적립돼요. 받은 사람이 <b>나도 선물 만들기</b>를 누르면 그쪽에도 1,000원이 적용됩니다.</p>
-      ${kb >= 40 ? '<p class="tiny" style="margin-top:10px">사진이 많아 링크가 깁니다. 일부 메신저는 긴 링크를 자를 수 있어요.</p>' : ''}
+      ${!short ? '<p class="tiny" style="margin-top:10px">서버에 연결하지 못해 사진·편지가 링크 안에 담겼습니다. 일부 메신저는 긴 링크를 자를 수 있어요.</p>' : ''}
     `,
-    foot: `<a class="btn btn--ink btn--block" id="openMine" href="gift.html?open=1225#gift=${encodeURIComponent(url.split('#gift=')[1])}">내 트리 미리 열어보기</a>`
+    foot: `<a class="btn btn--ink btn--block" id="openMine" href="${short ? `gift.html?open=1225&id=${encodeURIComponent(meta.shortId)}` : `gift.html?open=1225#gift=${encodeURIComponent(url.split('#gift=')[1])}`}">내 트리 미리 열어보기</a>`
   });
   const grant = () => {
     if (state.shared) return;
@@ -636,7 +668,9 @@ function openShare(url, gift) {
   });
   s.el.querySelector('#previewOpen').addEventListener('click', () => {
     s.close();
-    location.href = 'gift.html?open=1225#gift=' + url.split('#gift=')[1];
+    location.href = meta.shortId
+      ? 'gift.html?open=1225&id=' + encodeURIComponent(meta.shortId)
+      : 'gift.html?open=1225#gift=' + url.split('#gift=')[1];
   });
 }
 

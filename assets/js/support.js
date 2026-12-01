@@ -1,6 +1,7 @@
 /* 디어모먼트 — 1-click support / error / refund intake (static, no server) */
 
 import { sheet, toast, copyText, esc, store } from './core.js';
+import { sendSupport } from './api.js';
 
 const TYPES = [
   {
@@ -33,12 +34,13 @@ function ticketId() {
   return `HG-${d}-${rnd}`;
 }
 
-export function openSupport() {
+export function openSupport(opts = {}) {
+  const giftId = opts.giftId || '';
   let type = TYPES[0].id;
   const s = sheet({
     title: '문의 · 도움말',
     body: `
-      <p class="tiny" style="margin-bottom:14px">30초면 접수됩니다. 서버로 보내지 않고, 이 브라우저에 접수 ID만 남겨요.</p>
+      <p class="tiny" style="margin-bottom:14px">30초면 접수됩니다. 접수 ID를 바로 알려드려요. (편지 본문은 보내지 않습니다)</p>
       <div class="field">
         <span class="label">유형</span>
         <div class="chip-row" id="spTypes">
@@ -61,10 +63,15 @@ export function openSupport() {
         const t = TYPES.find(x => x.id === type);
         wrap.querySelector('#spHint').textContent = t.hint;
       });
-      wrap.querySelector('#spSend').addEventListener('click', () => {
+      wrap.querySelector('#spSend').addEventListener('click', async () => {
         const t = TYPES.find(x => x.id === type);
         const msg = wrap.querySelector('#spMsg').value.trim();
-        const id = ticketId();
+        const btn = wrap.querySelector('#spSend');
+        btn.disabled = true;
+        btn.textContent = '접수 중…';
+        const body = msg || `[${t.name}] ${t.hint}`;
+        const sent = await sendSupport({ kind: t.id, message: body, giftId });
+        const id = sent.ok ? sent.ticket : ticketId();
         const at = new Date().toISOString();
         const block = [
           `[디어모먼트 DearMoment 문의]`,
@@ -77,15 +84,15 @@ export function openSupport() {
         ].join('\n');
 
         const list = store.get('tickets', []) || [];
-        list.unshift({ id, type: t.id, name: t.name, msg, at });
+        list.unshift({ id, type: t.id, name: t.name, msg, at, server: sent.ok });
         store.set('tickets', list.slice(0, 20));
 
         wrap.querySelector('.sheet-body').innerHTML = `
           <div class="sp-done">
-            <p class="sp-done__eyebrow">접수 완료</p>
-            <p class="sp-done__id">${id}</p>
+            <p class="sp-done__eyebrow">접수 완료${sent.ok ? '' : ' · 로컬 기록'}</p>
+            <p class="sp-done__id">${esc(id)}</p>
             <p class="sp-done__type">${t.name}</p>
-            <p class="sp-done__guide">${t.guide}</p>
+            <p class="sp-done__guide">${t.guide}${sent.ok ? '' : '<br><br>서버에 연결하지 못해 이 브라우저에만 기록했어요. 아래 내용을 복사해 두면 나중에 그대로 이어서 확인할 수 있습니다.'}</p>
             <div class="sp-copy">
               <p class="sp-copy__t">문의 내용</p>
               <pre class="sp-copy__box">${esc(block)}</pre>

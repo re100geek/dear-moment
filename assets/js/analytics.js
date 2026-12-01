@@ -2,6 +2,7 @@
 
 import { store, sheet, toast, copyText, esc } from './core.js';
 import { promo, STAMP_GOAL } from './promos.js';
+import { sendEvent, getStats } from './api.js';
 
 const KEY = 'funnel';
 
@@ -41,6 +42,8 @@ export function track(name, meta) {
   f.first = f.first || now.toISOString();
   f.last = now.toISOString();
   store.set(KEY, f);
+  /* 같은 이벤트를 서버(7일 통계)에도 남긴다. 실패해도 화면은 그대로. */
+  sendEvent(name, { giftId: meta && meta.giftId ? String(meta.giftId).slice(0, 16) : null });
 }
 
 export function trackStamp() {
@@ -87,8 +90,7 @@ export function resetFunnel() {
 }
 
 /* ---------------- dashboard ---------------- */
-export function openAdmin() {
-  const m = metrics();
+export function openAdmin() {  const m = metrics();
   const max = Math.max(1, ...EVENTS.map(e => m.counts[e.id]));
   const rows = EVENTS.map((e, i) => {
     const v = m.counts[e.id];
@@ -125,6 +127,10 @@ export function openAdmin() {
       <div class="admin-stat"><span>스탬프</span><b>${m.stampsEarned}</b></div>
     </div>
     ${kHTML}
+    <div class="admin-server" id="admServer">
+      <p class="admin-server__t">서버 · 최근 7일</p>
+      <p class="tiny" id="admServerBody">불러오는 중…</p>
+    </div>
     <div class="funnel">${rows}</div>
     <div class="stamp-mini-card">
       <div class="stamp-mini-card__l">
@@ -162,6 +168,7 @@ export function openAdmin() {
     foot: `<button type="button" class="btn btn--ink btn--block" data-close>닫기</button>`,
     onMount(wrap) {
       wrap.classList.add('is-centered');
+      loadServerStats(wrap);
       wrap.querySelector('#admExport').addEventListener('click', () => { exportJSON(); toast('JSON을 내보냈어요'); });
       wrap.querySelector('#admCopy').addEventListener('click', async () => {
         await copyText(JSON.stringify({ funnel: funnel(), derived: metrics() }, null, 2));
@@ -182,4 +189,27 @@ export function openAdmin() {
     }
   });
   return s;
+}
+
+/* 서버(D1) 통계 — 최근 7일 이벤트와 누적 수치 */
+async function loadServerStats(wrap) {
+  const host = wrap.querySelector('#admServerBody');
+  if (!host) return;
+  const s = await getStats();
+  if (!s) {
+    host.innerHTML = '서버에 연결하지 못했어요. (오프라인이거나 API 응답 없음)';
+    return;
+  }
+  const t = s.totals || {};
+  const events = (s.events || []).slice(0, 8);
+  host.innerHTML = `
+    <div class="admin-server__row"><span>선물 생성</span><b>${t.gifts || 0}</b></div>
+    <div class="admin-server__row"><span>열람</span><b>${t.views || 0}</b></div>
+    <div class="admin-server__row"><span>열쇠 해제</span><b>${t.unlocks || 0}</b></div>
+    <div class="admin-server__row"><span>장식</span><b>${t.ornaments || 0}</b></div>
+    <div class="admin-server__row"><span>문의</span><b>${t.support || 0}</b></div>
+    <div class="admin-server__row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px">
+      <span>7일 이벤트</span>
+      <b>${events.length ? events.map(e => `${esc(e.name)} ${e.n}`).join(' · ') : '없음'}</b>
+    </div>`;
 }

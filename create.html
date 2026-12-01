@@ -2,30 +2,26 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://dear-moment-api.dearmoment.workers.dev; base-uri 'none'; object-src 'none';">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>트리 만들기 — 디어모먼트 DearMoment</title>
 <meta name="description" content="받는 사람, 기억 세 줄, 그리고 편지. 3분이면 트리 한 그루가 완성됩니다.">
-<meta name="theme-color" content="#ffffff">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffffff'/%3E%3Cpath d='M16 5l6.4 10.4h-4.2L24 27H8l5.8-11.6H9.6z' fill='%23123b2a'/%3E%3Ccircle cx='16' cy='4.6' r='1.9' fill='%23b3271e'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#F7F6F2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F6F2'/%3E%3Cpath d='M16 5l6.4 10.4h-4.2L24 27H8l5.8-11.6H9.6z' fill='%232F7A4E'/%3E%3Ccircle cx='16' cy='4.6' r='1.9' fill='%23DE3B22'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/tree.css">
 <link rel="stylesheet" href="assets/css/plans.css">
 <link rel="stylesheet" href="assets/css/create.css">
 <link rel="stylesheet" href="assets/css/extras.css">
+<link rel="stylesheet" href="assets/css/oil.css">
 </head>
 <body class="page-create">
 
 <header class="wizhead">
   <div class="wrap wizhead__top">
     <a class="brand" href="./" aria-label="디어모먼트 홈">
-      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M16 6.5 26 27H6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-        <path d="M16 11.5 22.5 24.5H9.5Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/>
-        <path d="M16 6.5v-2" stroke="currentColor" stroke-width="1.5"/>
-        <circle cx="16" cy="3.4" r="2" fill="#b3271e"/>
-      </svg>
       <span class="brand__name">디어모먼트</span>
+      <span class="brand__latin">DearMoment</span>
     </a>
     <button type="button" class="plan-chip" id="planChip" aria-label="요금제 변경">
       <span id="planChipName">무료 체험</span>

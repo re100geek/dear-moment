@@ -1,4 +1,8 @@
-/* 디어모먼트 — gift page (encrypted envelope + unlock) */
+/* 디어모먼트 — gift page
+   두 가지 입구를 모두 받는다.
+   ① ?id=<8자리>  — 서버(Cloudflare + D1)에서 공개부를 받고, 열쇠 검증도 서버가 한다.
+   ② #gift=E...   — 서버 없이 링크 안에서만 복호화하는 기존 방식(하위호환·폴백).
+   어느 쪽이든 편지 본문 복호화는 브라우저에서만 일어난다. */
 
 import {
   $, $$, esc, hashGift, decodeGift, countdown, OPEN_AT, parseDate,
@@ -13,20 +17,28 @@ import { musicBox } from './audio.js';
 import { track } from './analytics.js';
 import { openSupport } from './support.js';
 import { isEnvelope, decodeEnvelope, unseal, patchPublic, publicPart, lockInfo, normalizeSecret } from './lock.js';
+import { getGift, unlockGift, addOrnament, getOrnaments } from './api.js';
 
 const LOCK_MAX_TRIES = 5;
 const LOCK_COOLDOWN_MS = 30000;
 
 let gift = null;         /* 공개부 + (해제 후) 비밀부 */
-let env = null;          /* 암호 봉투 */
-let lock = null;         /* {type, question} */
+let env = null;          /* 암호 봉투 (해제 후에만 존재) */
+let lock = null;         /* {type, question, isPin} */
 let opened = false;      /* 날짜상 개봉 여부 */
 let unlocked = false;    /* 열쇠 해제 여부 */
 let revealSeen = false;
+let shortId = '';        /* ?id= 짧은 링크 */
+let cooldownUntil = 0;   /* 서버 429 대기 */
+let pollTimer = null;
 
 /* ---------------- boot ---------------- */
 (async function boot() {
+  shortId = String(query('id') || '').trim();
   const code = hashGift();
+
+  if (shortId) { await bootShort(); return; }
+
   if (!code) { fail('no-code'); return; }
   try {
     if (isEnvelope(code)) {
@@ -48,28 +60,76 @@ let revealSeen = false;
   revealSeen = safeSession('hangru.revealed.' + (gift.id || 'x')) === '1';
   opened = isOpen();
 
-  document.title = `${gift.to}에게 가는 트리 — 디어모먼트`;
-  if (gift.plan === 'free') document.body.classList.add('is-free');
-
   paintIntro();
   paintTree();
   paintOrnaments();
+  finishBoot();
+  bind();
+  track('visit');
+  track('recipient_open', { giftId: shortId || gift.id });
+})();
+
+/* 서버 짧은 링크 */
+async function bootShort() {
+  let data = null;
+  try {
+    data = await getGift(shortId);
+  } catch (e) {
+    $('#loading').hidden = true;
+    $('#error').hidden = false;
+    const h = $('#error .h2');
+    if (h && e.status === 404) h.textContent = '선물을 찾을 수 없어요';
+    return;
+  }
+  const orns = Array.isArray(data.ornaments) ? data.ornaments : [];
+  gift = sanitizePublic({ ...(data.publicData || {}), ornaments: orns });
+  lock = {
+    type: data.lockType === 'question' ? 'q' : 'pin',
+    question: data.lockHint || '',
+    isPin: data.lockType !== 'question',
+    iterations: 0
+  };
+  opened = isOpen();
+
+  /* 보낸 사람이 자기 트리를 미리 열어볼 때 — 세션에 둔 열쇠로 조용히 해제 */
+  const pk = safeSession('hangru.previewkey.' + shortId);
+  if (pk) {
+    const r = await unlockGift(shortId, pk);
+    if (r.ok && r.data && r.data.encryptedPayload) {
+      const ok = await absorb(r.data, pk);
+      if (ok) unlocked = true;
+    } else if (r.status === 429 && r.retryAfter) {
+      cooldownUntil = Date.now() + r.retryAfter * 1000;
+    }
+  }
+
+  revealSeen = safeSession('hangru.revealed.' + (gift.id || shortId)) === '1';
+  paintIntro();
+  paintTree();
+  paintOrnaments();
+  finishBoot();
+  bind();
+  startPolling();
+  track('visit');
+  track('recipient_open', { giftId: shortId });
+}
+
+/* 공개부만으로 화면을 그린 뒤 공통 마무리 */
+function finishBoot() {
+  document.title = `${gift.to}에게 가는 트리 — 디어모먼트`;
+  if (gift.plan === 'free') document.body.classList.add('is-free');
   $('#loading').hidden = true;
   $('#page').hidden = false;
 
   if (opened) {
     showOpened({ animate: false });
-    if (!revealSeen && !REDUCED && !unlocked) openReveal();
-    else if (!revealSeen && !REDUCED && unlocked) openReveal();
+    if (!revealSeen && !REDUCED) openReveal();
     else $('#reveal').hidden = true;
   } else {
     $('#sealed').hidden = false;
     startCountdown();
   }
-  bind();
-  track('visit');
-  track('recipient_open');
-})();
+}
 
 function fail() {
   $('#loading').hidden = true;
@@ -99,15 +159,18 @@ function clean(v, depth = 0) {
   return null;
 }
 
-function sanitizePublic(p) {
-  const c = clean(p) || {};
-  const ornaments = Array.isArray(c.ornaments) ? c.ornaments.slice(0, 60).map(o => ({
+function mapOrnaments(list) {
+  return (Array.isArray(list) ? list : []).slice(0, 60).map(o => ({
     type: ORNAMENT_TYPES.includes(o && o.type) ? o.type : 'bauble',
     by: String((o && o.by) || '친구').slice(0, 24),
     note: String((o && o.note) || '').slice(0, 200),
     photo: isPhoto(o && o.photo),
     at: String((o && o.at) || '')
-  })) : [];
+  }));
+}
+
+function sanitizePublic(p) {
+  const c = clean(p) || {};
   return {
     id: String(c.id || '').slice(0, 24),
     title: String(c.title || '').slice(0, 80),
@@ -120,7 +183,7 @@ function sanitizePublic(p) {
     created: String(c.created || '').slice(0, 12),
     ep: Number(c.ep) || 0,
     ph: Number(c.ph) || 0,
-    ornaments
+    ornaments: mapOrnaments(c.ornaments)
   };
 }
 
@@ -143,18 +206,11 @@ function sanitizeGift(g) {
     place: String((e && e.place) || '').slice(0, 60),
     photo: isPhoto(e && e.photo)
   })) : [];
-  const orns = Array.isArray(c.ornaments) ? c.ornaments.slice(0, 60) : [];
   return {
     ...base,
     letter: String(c.letter || '').slice(0, 6000),
     episodes,
-    ornaments: orns.map(o => ({
-      type: ORNAMENT_TYPES.includes(o && o.type) ? o.type : 'bauble',
-      by: String((o && o.by) || '친구').slice(0, 24),
-      note: String((o && o.note) || '').slice(0, 200),
-      photo: isPhoto(o && o.photo),
-      at: String((o && o.at) || '')
-    }))
+    ornaments: mapOrnaments(c.ornaments)
   };
 }
 
@@ -166,6 +222,21 @@ function isOpen() {
   if (query('open') === '1225') return true;
   const d = parseDate(gift.openAt) || OPEN_AT;
   return Date.now() >= d.getTime();
+}
+
+/* 서버가 준 암호문 봉투를 열어 gift 로 흡수한다 */
+async function absorb(data, key) {
+  try {
+    const e = await decodeEnvelope(String(data.encryptedPayload));
+    if (!e || !e.p || !e.k || !e.ct || !e.iv) return false;
+    const g = await unseal(e, key);
+    if (!g) return false;
+    env = e;
+    const orns = Array.isArray(data.ornaments) && data.ornaments.length ? mapOrnaments(data.ornaments) : mapOrnaments(g.ornaments);
+    gift = sanitizeGift({ ...g, ornaments: orns });
+    if (g.__tampered) { const tb = $('#tamperBar'); if (tb) tb.hidden = false; }
+    return true;
+  } catch (err) { return false; }
 }
 
 /* ---------------- paint ---------------- */
@@ -182,7 +253,7 @@ function paintIntro() {
   $('#introMeta').innerHTML = '';
   const meta = [relLabel(gift.rel), `기억 ${count}개`, photos ? `사진 ${photos}장` : '', `장식 ${(gift.ornaments || []).length}개`]
     .filter(Boolean);
-  meta.forEach((t, i) => {
+  meta.forEach((t) => {
     const s = document.createElement('span');
     s.textContent = t;
     $('#introMeta').appendChild(s);
@@ -273,6 +344,12 @@ function showOpened({ animate = true } = {}) {
     $('#sealed').hidden = true;
     $('#opened').hidden = true;
     $('#lockedPanel').hidden = false;
+    const hint = $('#lockCardHint');
+    if (hint) {
+      hint.textContent = lock && lock.type === 'q' && lock.question
+        ? `보낸 사람이 정한 질문 — “${lock.question}”`
+        : '보낸 사람이 정한 4자리 숫자를 넣으면 열립니다.';
+    }
     paintTree();
     paintOrnaments();
     return;
@@ -284,7 +361,7 @@ function showOpened({ animate = true } = {}) {
   paintOrnaments();
 
   const letter = gift.letter && gift.letter.trim() ? gift.letter : buildLetter(gift);
-  const paras = letter.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
+  const paras = letter.split(/\n+/).map(p => p.trim()).filter(Boolean);
   const body = $('#letterBody');
   body.classList.toggle('anim', animate && !REDUCED);
   body.innerHTML = '';
@@ -470,8 +547,7 @@ function openReveal() {
   };
   btn.addEventListener('click', go);
   r.addEventListener('click', (e) => { if (e.target === r) { if (unlocked) finishReveal(); } });
-  const lb = $('#lockBack');
-  lb.addEventListener('click', () => { $('#revealLock').hidden = true; $('#revealIntro').hidden = false; });
+  $('#lockBack').addEventListener('click', () => { $('#revealLock').hidden = true; $('#revealIntro').hidden = false; });
   $('#lockForm').addEventListener('submit', (e) => { e.preventDefault(); attemptUnlock(); });
 }
 
@@ -482,7 +558,7 @@ function finishReveal() {
   burstCenter();
   setTimeout(() => {
     r.classList.add('is-out');
-    setSession('hangru.revealed.' + (gift.id || 'x'), '1');
+    setSession('hangru.revealed.' + (gift.id || shortId || 'x'), '1');
     setTimeout(() => { r.hidden = true; }, 650);
     showOpened({ animate: true });
     setTimeout(() => {
@@ -506,12 +582,12 @@ function showLockForm() {
   $('#lockAnsInput').hidden = isPin;
   $('#lockPinInput').value = '';
   $('#lockAnsInput').value = '';
-  $('#lockErr').textContent = '';
+  if (!cooldownUntil) $('#lockErr').textContent = '';
   setTimeout(() => { (isPin ? $('#lockPinInput') : $('#lockAnsInput')).focus({ preventScroll: true }); }, 250);
   updateCooldown();
 }
 
-/* 오답 잠금 (5회 → 30초) */
+/* 오답 잠금 — 짧은 링크는 서버가 판정하고, 로컬 카운터는 보조 표시로만 쓴다 */
 function failState() {
   try {
     const raw = localStorage.getItem('hangru.lockfail.' + (gift.id || 'x'));
@@ -524,20 +600,22 @@ function setFailState(v) { try { localStorage.setItem('hangru.lockfail.' + (gift
 let cdTick = null;
 function updateCooldown() {
   const st = failState();
+  const until = Math.max(st.until, cooldownUntil);
   const btn = $('#lockSubmit');
   const err = $('#lockErr');
-  const remain = Math.ceil((st.until - Date.now()) / 1000);
+  const remain = Math.ceil((until - Date.now()) / 1000);
   clearInterval(cdTick);
   if (remain > 0) {
     btn.disabled = true;
     err.textContent = `너무 많이 틀렸어요. ${remain}초 뒤에 다시 시도할 수 있어요.`;
     cdTick = setInterval(() => {
-      const left = Math.ceil((st.until - Date.now()) / 1000);
+      const left = Math.ceil((until - Date.now()) / 1000);
       if (left <= 0) {
         clearInterval(cdTick);
         btn.disabled = false;
-        err.textContent = '';
+        cooldownUntil = 0;
         setFailState({ n: 0, until: 0 });
+        err.textContent = '';
       } else err.textContent = `너무 많이 틀렸어요. ${left}초 뒤에 다시 시도할 수 있어요.`;
     }, 500);
   } else {
@@ -546,7 +624,6 @@ function updateCooldown() {
 }
 
 async function attemptUnlock() {
-  if (!env) return;
   const isPin = lock ? lock.type === 'pin' : true;
   const raw = isPin ? $('#lockPinInput').value : $('#lockAnsInput').value;
   if (!normalizeSecret(raw)) {
@@ -557,6 +634,53 @@ async function attemptUnlock() {
     $('#lockErr').textContent = '숫자 4자리를 넣어주세요.';
     return;
   }
+  if (shortId) return attemptUnlockServer(raw, isPin);
+  if (!env) return;
+  return attemptUnlockLocal(raw, isPin);
+}
+
+/* 서버 검증 (짧은 링크) */
+async function attemptUnlockServer(raw, isPin) {
+  const box = $('#revealLock');
+  const btn = $('#lockSubmit');
+  box.classList.add('is-busy');
+  btn.textContent = '확인 중…';
+  const r = await unlockGift(shortId, raw);
+  box.classList.remove('is-busy');
+  btn.textContent = '열기';
+  clearFields();
+
+  if (r.ok && r.data && r.data.encryptedPayload) {
+    const ok = await absorb(r.data, raw);
+    if (ok) {
+      unlocked = true;
+      cooldownUntil = 0;
+      setFailState({ n: 0, until: 0 });
+      $('#lockedPanel').hidden = true;
+      finishReveal();
+      toast('열렸어요');
+      track('unlock_ok', { giftId: shortId });
+      return;
+    }
+  }
+
+  if (r.status === 401) {
+    $('#lockErr').textContent = `열쇠가 맞지 않습니다. ${typeof r.attemptsLeft === 'number' ? r.attemptsLeft : 0}번 남았습니다.`;
+  } else if (r.status === 429) {
+    const wait = r.retryAfter || 30;
+    cooldownUntil = Date.now() + wait * 1000;
+    $('#lockErr').textContent = `너무 많이 틀렸습니다. ${wait}초 뒤에 다시 시도해 주세요.`;
+    updateCooldown();
+  } else if (r.status === 404) {
+    $('#lockErr').textContent = '이 선물을 찾을 수 없습니다.';
+  } else {
+    $('#lockErr').textContent = '서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+  }
+  shake(box);
+}
+
+/* 브라우저 안에서만 검증 (기존 #gift= 링크) */
+async function attemptUnlockLocal(raw, isPin) {
   const box = $('#revealLock');
   const btn = $('#lockSubmit');
   box.classList.add('is-busy');
@@ -580,15 +704,22 @@ async function attemptUnlock() {
   st.n += 1;
   if (st.n >= LOCK_MAX_TRIES) { st.until = Date.now() + LOCK_COOLDOWN_MS; st.n = 0; }
   setFailState(st);
-  box.classList.remove('is-shake');
-  void box.offsetWidth;
-  box.classList.add('is-shake');
+  clearFields();
   $('#lockErr').textContent = st.until
     ? '5번 틀렸어요. 30초 뒤에 다시 시도할 수 있어요.'
     : `열쇠가 맞지 않아요. ${LOCK_MAX_TRIES - st.n}번 더 틀리면 잠시 잠깁니다.`;
+  shake(box);
+  updateCooldown();
+}
+
+function clearFields() {
   $('#lockPinInput').value = '';
   $('#lockAnsInput').value = '';
-  updateCooldown();
+}
+function shake(box) {
+  box.classList.remove('is-shake');
+  void box.offsetWidth;
+  box.classList.add('is-shake');
 }
 
 function burstCenter() {
@@ -628,13 +759,17 @@ function burstCenter() {
 function bind() {
   $('#shareBtn').addEventListener('click', shareGift);
   $('#previewBtn').addEventListener('click', () => {
-    delSession('hangru.revealed.' + (gift.id || 'x'));
-    location.href = location.pathname + '?open=1225' + location.hash;
+    delSession('hangru.revealed.' + (gift.id || shortId || 'x'));
+    if (shortId) {
+      location.href = location.pathname + '?open=1225&id=' + encodeURIComponent(shortId);
+    } else {
+      location.href = location.pathname + '?open=1225' + location.hash;
+    }
   });
   $('#addOrn').addEventListener('click', openOrnSheet);
   $('#unlockBtn').addEventListener('click', showLockForm);
   $('#replyBtn').addEventListener('click', () => {
-    track('reply_create_click');
+    track('reply_create_click', { giftId: shortId || gift.id });
     grantReplyCoupon();
     location.href = 'create.html?coupon=reply';
   });
@@ -650,11 +785,13 @@ function bind() {
     toast(on ? '뮤직박스를 켰어요' : '음악을 껐어요');
   });
   const sb = $('#supportBtn');
-  if (sb) sb.addEventListener('click', openSupport);
+  if (sb) sb.addEventListener('click', () => openSupport({ giftId: shortId || gift.id }));
 }
 
+/* 짧은 링크는 늘 같은 주소 — 링크를 다시 만들 필요가 없다 */
 async function currentUrl() {
   const base = location.href.split('#')[0].split('?')[0];
+  if (shortId) return base + '?id=' + encodeURIComponent(shortId);
   if (env) {
     const code = await patchPublic(env, { ornaments: publicPart({ ornaments: gift.ornaments }).ornaments });
     return base + '#gift=' + code;
@@ -710,7 +847,7 @@ function openOrnSheet() {
         <span class="label">사진 <span class="hint">선택</span></span>
         <button type="button" class="photo-slot" id="ornPhoto" aria-label="사진 추가" style="width:100%;aspect-ratio:auto;height:96px;flex-direction:row;gap:10px">+ 사진</button>
       </div>
-      <p class="tiny">친구가 단 장식은 이 링크에 담깁니다. 달고 나서 <b>새 링크</b>를 단체방에 다시 공유하면 트리가 계속 자라요.</p>
+      <p class="tiny">${shortId ? '장식은 서버에 바로 쌓입니다. 같은 링크를 연 사람 모두가 같은 트리를 봐요.' : '이 장식은 새 링크에 담깁니다. 달고 나서 <b>새 링크</b>를 다시 공유하면 트리가 계속 자라요.'}</p>
     `,
     foot: `<button type="button" class="btn btn--ink btn--block" id="ornSave">트리에 달기</button>`
   });
@@ -735,7 +872,7 @@ function openOrnSheet() {
         slot.innerHTML = '';
         const img = document.createElement('img');
         img.src = photo; img.alt = '';
-        img.style.cssText = 'position:static;width:84px;height:84px;object-fit:cover;border-radius:8px';
+        img.style.cssText = 'position:static;width:84px;height:84px;object-fit:cover;border-radius:0';
         slot.appendChild(img);
         slot.appendChild(document.createTextNode(' 담김'));
       } catch (e) { toast('사진을 읽지 못했어요'); }
@@ -746,6 +883,29 @@ function openOrnSheet() {
   s.el.querySelector('#ornSave').addEventListener('click', async () => {
     const by = s.el.querySelector('#ornBy').value.trim() || gift.to || '친구';
     const note = s.el.querySelector('#ornNote').value.trim();
+    const saveBtn = s.el.querySelector('#ornSave');
+
+    if (shortId) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = '다는 중…';
+      try {
+        const d = await addOrnament(shortId, { type, by, note, at: todayISO(), photo });
+        gift.ornaments = mapOrnaments(d.ornaments);
+        s.close();
+        paintTree(gift.ornaments.length - 1);
+        paintOrnaments();
+        $('#ornaments').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'center' });
+        toast(`${ORNAMENT_META[type].name}을 달았어요 · 함께 ${d.count}개`);
+        track('ornament_add', { giftId: shortId });
+        return;
+      } catch (err) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '트리에 달기';
+        toast(err.status === 409 ? '이 트리에는 더 이상 장식을 달 수 없어요' : '장식을 달지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+        return;
+      }
+    }
+
     gift.ornaments = gift.ornaments || [];
     gift.ornaments.push({ type, by, note, photo, at: todayISO() });
     s.close();
@@ -765,7 +925,7 @@ function showOrnDone(url, type) {
     body: `
       <p class="tiny" style="margin-bottom:12px">트리에 <b>${ORNAMENT_META[type].name}</b>이 하나 늘었어요. 이 링크에 담겼습니다.</p>
       <div class="share-url--short" id="ornUrlShort"></div>
-      <p class="share-note" style="margin-top:14px">서버가 없는 MVP라서, 친구가 단 장식은 <b>새 링크</b>로 만들어져요. 이 링크를 단체방에 다시 공유하면 모두의 트리가 됩니다. 편지 본문은 암호화되어 그대로 잠겨 있습니다.</p>`,
+      <p class="share-note" style="margin-top:14px">서버에 연결하지 못해 장식이 <b>새 링크</b>로 만들어졌어요. 이 링크를 다시 공유하면 모두의 트리가 됩니다. 편지 본문은 암호화되어 그대로 잠겨 있습니다.</p>`,
     foot: `<button type="button" class="btn btn--ink btn--block" id="ornCopy">새 링크 복사</button>`
   });
   const box = s.el.querySelector('#ornUrlShort');
@@ -779,4 +939,26 @@ function showOrnDone(url, type) {
     await copyText(url);
     toast('새 링크를 복사했어요');
   });
+}
+
+/* ---------------- 실시간 장식 동기화 (짧은 링크) ----------------
+   폴링은 45초에 한 번, 화면이 보일 때만. */
+function startPolling() {
+  if (!shortId) return;
+  const tick = async () => {
+    if (document.visibilityState !== 'visible') return;
+    const list = await getOrnaments(shortId);
+    if (!list) return;
+    const next = mapOrnaments(list);
+    const cur = gift.ornaments || [];
+    const sig = a => a.map(o => o.type + '|' + o.by + '|' + o.at).join(',');
+    if (sig(next) !== sig(cur)) {
+      gift.ornaments = next;
+      paintTree();
+      paintOrnaments();
+    }
+  };
+  clearInterval(pollTimer);
+  pollTimer = setInterval(tick, 45000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
 }
