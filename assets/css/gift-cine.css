@@ -86,11 +86,11 @@
 
 /* ---------------- 3. 잠금 카드 (인라인) ---------------- */
 .lockcard {
-  width: min(100%, 560px); margin: 26px auto 0; padding: 26px 22px 22px;
-  background: #FFFEFB; border: 1px solid var(--line);
-  box-shadow: 0 26px 54px -46px rgba(17, 17, 17, .55);
+  width: min(100%, 560px); margin: 26px auto 0; padding: 30px 24px 24px;
+  background: transparent; border: 1.4px solid var(--ink);
+  box-shadow: none; text-align: left;
 }
-.lockcard__head { display: flex; align-items: center; gap: 14px; }
+.lockcard__head { display: flex; align-items: flex-start; gap: 14px; }
 .lockcard__ico {
   flex: none; display: grid; place-items: center; width: 46px; height: 46px;
   border-radius: 50%; color: var(--ink-2); background: var(--bg-soft);
