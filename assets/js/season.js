@@ -91,10 +91,10 @@ export function pouchSVG() {
   <svg class="pouch-svg" viewBox="0 0 640 800" role="img" aria-label="새해 복주머니">
     <defs>
       <linearGradient id="pSilk" x1=".1" y1="0" x2=".8" y2="1">
-        <stop offset="0" stop-color="#c9504c"/><stop offset=".38" stop-color="#a83f3d"/><stop offset=".78" stop-color="#8a2f2f"/><stop offset="1" stop-color="#5f1d1d"/>
+        <stop offset="0" stop-color="#c05a44"/><stop offset=".42" stop-color="#a8473a"/><stop offset=".8" stop-color="#8e3833"/><stop offset="1" stop-color="#6f2a28"/>
       </linearGradient>
       <linearGradient id="pGold" x1="0" y1="0" x2=".3" y2="1">
-        <stop offset="0" stop-color="#f8e7b6"/><stop offset=".45" stop-color="#d9b96e"/><stop offset="1" stop-color="#a9853a"/>
+        <stop offset="0" stop-color="#f4dfa8"/><stop offset=".45" stop-color="#dcb96a"/><stop offset="1" stop-color="#b08a3c"/>
       </linearGradient>
       <linearGradient id="pPaper" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#f1e7d1"/>
@@ -108,6 +108,11 @@ export function pouchSVG() {
       <radialGradient id="pMouth" cx=".5" cy=".5" r=".5">
         <stop offset="0" stop-color="#3b1212"/><stop offset="1" stop-color="#6d2323"/>
       </radialGradient>
+      <filter id="pGrain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" result="n"/>
+        <feColorMatrix in="n" type="saturate" values="0"/>
+        <feComponentTransfer><feFuncA type="linear" slope="0.14"/></feComponentTransfer>
+      </filter>
       <filter id="pRough" x="-8%" y="-8%" width="116%" height="116%">
         <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="4" result="n"/>
         <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
@@ -142,8 +147,8 @@ export function pouchSVG() {
         <path d="M344 358 C 372 430 378 540 352 632"/>
       </g>
       <!-- sheen -->
-      <path d="M236 470 C 228 528 242 588 274 628" fill="none" stroke="#ffbcae" stroke-width="10" opacity=".13" stroke-linecap="round"/>
-      <path d="M404 500 C 412 548 400 596 376 628" fill="none" stroke="#3d0f0f" stroke-width="10" opacity=".18" stroke-linecap="round"/>
+      <path d="M236 470 C 228 528 242 588 274 628" fill="none" stroke="#ffd2c2" stroke-width="12" opacity=".08" stroke-linecap="round"/>
+      <path d="M404 500 C 412 548 400 596 376 628" fill="none" stroke="#4a1a18" stroke-width="12" opacity=".14" stroke-linecap="round"/>
 
       <!-- mouth -->
       <ellipse cx="320" cy="352" rx="44" ry="13" fill="url(#pMouth)" stroke="#431111" stroke-width="1.6"/>
@@ -169,5 +174,6 @@ export function pouchSVG() {
       <path d="M290 476 v20M284 476 v16M296 476 v16M288 496 v10M294 496 v10"/>
       <path d="M352 474 v20M346 474 v16M358 474 v16M350 494 v10M356 494 v10"/>
     </g>
+    <rect width="640" height="800" filter="url(#pGrain)" opacity="0.4" style="mix-blend-mode:multiply"/>
   </svg>`;
 }

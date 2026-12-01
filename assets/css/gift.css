@@ -380,7 +380,8 @@ body.page-gift { background-color: var(--paper); }
 }
 
 @media (max-width: 640px) {
-  .gstage-wrap { padding: 12px 14px 0; }
+  .gstage-wrap { padding: 8px 14px 0; }
+  .gstage__tree .tree-svg { max-height: 46vh; width: auto; margin: 0 auto; }
   .gstage__top .stage__pill { font-size: 15px; min-height: 30px; }
   .vletter { padding: 22px 20px 26px; }
   .vletter__body { font-size: 15.5px; line-height: 2; }

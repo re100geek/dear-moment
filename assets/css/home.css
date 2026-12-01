@@ -13,6 +13,7 @@
 }
 .nav__links a:hover::after { right: -2px; }
 .nav__cta { margin-left: auto; }
+.nav__cta .btn { --tilt: .8deg; }
 .nav.is-stuck {
   background: rgba(250, 240, 220, .92);
   backdrop-filter: blur(12px) saturate(1.05);
