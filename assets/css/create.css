@@ -120,27 +120,76 @@ body.page-create { background: var(--bg-softer); }
 .ep__no { font-size: 11.5px; letter-spacing: .06em; color: var(--ink-4); font-weight: 600; }
 .ep__del { font-size: 12px; color: var(--ink-4); min-height: 28px; padding: 0 4px; transition: color .16s; }
 .ep__del:hover { color: var(--red); }
-.ep__grid { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 14px; align-items: start; }
+.ep__grid { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 16px; align-items: start; }
 .ep__date-hint { display: block; font-size: 12px; color: var(--ink-4); margin-top: 7px; }
-.ep__photo { display: grid; gap: 6px; }
+
+/* 날짜 칸 — 브라우저 기본 입력은 투명하게 깔고 보이는 글자는 직접 쓴다 */
+.datefield {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 50px;
+  padding: 13px 14px;
+  border: 1.2px solid var(--line-2);
+  background: var(--bg-softer);
+  transition: border-color .16s, box-shadow .16s;
+}
+.datefield:hover { border-color: var(--ink-3); }
+.datefield:focus-within { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(17, 17, 17, .12); }
+.datefield__native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0; padding: 0;
+  border: 0;
+  opacity: 0;
+  background: transparent;
+  font-size: 16px;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.datefield__native::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.datefield__value {
+  position: relative;
+  font-size: 15.5px;
+  color: var(--ink);
+  letter-spacing: -.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.datefield__value.is-empty { color: #A9A79C; }
+.datefield__ico { flex: none; color: var(--ink-4); }
+.ep__grid .textarea { margin-top: 10px; }
+.ep__photo { display: grid; gap: 8px; align-content: start; justify-items: stretch; }
 .photo-slot {
   position: relative;
   display: grid;
   place-items: center;
-  gap: 2px;
-  min-height: 104px;
+  align-content: center;
+  gap: 5px;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-height: 0;
+  padding: 0;
   border: 1px dashed var(--line-2);
   border-radius: var(--r-m);
   background: var(--bg-softer);
-  font-size: 11.5px;
   color: var(--ink-4);
   cursor: pointer;
   overflow: hidden;
   transition: border-color .16s, background .16s;
 }
+.photo-slot.has-photo { border-style: solid; border-color: var(--line); background: #fff; padding: 5px; }
 .photo-slot:hover { border-color: var(--ink-3); background: var(--bg-soft); }
-.photo-slot img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
-.photo-slot__plus { font-size: 20px; color: var(--ink-4); line-height: 1; font-weight: 300; }
+.photo-slot img { width: 100%; height: 100%; object-fit: cover; border-radius: 1px; }
+.photo-slot__plus { font-size: 21px; color: var(--ink-4); line-height: 1; font-weight: 300; }
+.photo-slot__label { font-family: var(--sans); font-size: 11px; letter-spacing: 0; text-transform: none; color: var(--ink-4); }
+.ep__photo-hint { font-family: var(--mono); font-size: 9px; letter-spacing: .06em; color: var(--ink-4); line-height: 1.4; }
 .photo-slot__x {
   position: absolute; top: 6px; right: 6px;
   width: 24px; height: 24px;
@@ -337,8 +386,9 @@ body.page-create { background: var(--bg-softer); }
   .wiz { padding: 20px 0 40px; }
   .panel { padding: 28px 20px 26px; border-radius: var(--r-l); }
   .ep__grid { grid-template-columns: 1fr; }
-  .ep__photo { display: block; }
-  .photo-slot { display: flex; flex-direction: row; gap: 8px; min-height: 68px; }
+  .ep__photo { display: flex; align-items: center; gap: 12px; }
+  .photo-slot { width: 88px; height: 88px; flex: none; }
+  .ep__photo-hint { max-width: 150px; }
   .grid-2 { grid-template-columns: 1fr; }
   .letter-paper { padding: 20px 18px 14px; }
   .letter-edit { min-height: 260px; line-height: 32px; }

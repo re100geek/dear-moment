@@ -62,8 +62,8 @@
   transform: translateX(-50%) rotate(-4deg);
 }
 .sealcard__label {
-  margin: 0; font-family: var(--mono); font-size: 10px; letter-spacing: .2em;
-  text-transform: uppercase; color: var(--ink-4);
+  margin: 0; font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: .01em;
+  color: var(--ink-3);
 }
 .sealcard__t {
   margin: 10px 0 0; font-size: clamp(21px, 5.4vw, 27px); line-height: 1.32;
@@ -157,7 +157,7 @@
   border: 1px solid rgba(255, 236, 214, .35);
 }
 .cine__seal:hover .cine__seal-ring { transform: translateY(-3px) rotate(-3deg); }
-.cine__seal-label { font-family: var(--mono); font-size: 10.5px; letter-spacing: .16em; color: var(--ink-3); }
+.cine__seal-label { font-family: var(--sans); font-size: 12px; font-weight: 500; letter-spacing: .02em; color: var(--ink-3); }
 .cine.is-pop .cine__seal-ring { transform: scale(.86); opacity: 0; transition: transform .3s ease, opacity .3s ease; }
 
 .cine__stage { display: none; }
@@ -246,8 +246,9 @@
   color: var(--ink-2); letter-spacing: -.006em;
   background-image: repeating-linear-gradient(
     to bottom,
-    transparent 0, transparent 33px,
-    rgba(200, 197, 185, .38) 33px, rgba(200, 197, 185, .38) 34px
+    transparent 0, transparent 27px,
+    rgba(200, 197, 185, .45) 27px, rgba(200, 197, 185, .45) 28px,
+    transparent 28px, transparent 34px
   );
 }
 .vletter__body p { margin: 0 0 34px; }
@@ -258,7 +259,7 @@
 }
 .vletter__body .is-ps {
   margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--line);
-  font-size: 13.5px; line-height: 26px; color: var(--ink-3);
+  font-size: 13.5px; line-height: 26px; color: var(--ink-3); background: #FFFDF7;
 }
 .vletter__foot {
   position: relative; z-index: 1;
@@ -289,11 +290,14 @@
     font-size: 15.5px; line-height: 32px;
     background-image: repeating-linear-gradient(
       to bottom,
-      transparent 0, transparent 31px,
-      rgba(200, 197, 185, .38) 31px, rgba(200, 197, 185, .38) 32px
+      transparent 0, transparent 26px,
+      rgba(200, 197, 185, .45) 26px, rgba(200, 197, 185, .45) 27px,
+      transparent 27px, transparent 32px
     );
   }
   .vletter__body p { margin-bottom: 32px; }
+  .vletter__body .is-sign { margin-top: 32px; }
+  .vletter__body .is-ps { margin-top: 32px; }
   .opened .tl-sec, .opened .quiz-sec, .orn-sec, .reply { margin-top: 54px; }
 }
 

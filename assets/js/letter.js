@@ -364,6 +364,37 @@ export function buildLetter(gift, { clean = true, nonce = 0 } = {}) {
   return text;
 }
 
+/* AI 초안은 문장마다 줄바꿈을 넣어 오기도 한다. 그대로 두면 받는 화면에서
+   한 문장이 한 문단이 되어 시처럼 벌어진다. 문단 단위로 다시 묶고,
+   서명이 없으면 보낸 사람 이름을 붙인다. */
+function splitParagraph(text, per = 3) {
+  const parts = text.match(/[^.!?…]+[.!?…]+(?:\s|$)|[^.!?…]+$/g) || [text];
+  const out = [];
+  for (let i = 0; i < parts.length; i += per) {
+    const p = parts.slice(i, i + per).join('').trim();
+    if (p) out.push(p);
+  }
+  return out;
+}
+
+export function normalizeLetter(input, from = '') {
+  const raw = String(input || '').replace(/\r\n?/g, '\n').trim();
+  if (!raw) return '';
+  const isAside = (line) => /^(—|–|-|P\.?\s?S\.?)/i.test(line);
+  const blocks = [];
+  for (const chunk of raw.split(/\n{2,}/)) {
+    const lines = chunk.split('\n').map((s) => s.trim()).filter(Boolean);
+    if (!lines.length) continue;
+    if (lines.every(isAside)) { blocks.push(lines.join('\n')); continue; }
+    /* 한 줄짜리 블록은 이미 한 문단 — 그대로 둔다 */
+    if (lines.length === 1) { blocks.push(lines[0]); continue; }
+    blocks.push(...splitParagraph(lines.join(' ')));
+  }
+  let out = blocks.join('\n\n');
+  if (from && !/(^|\n)\s*(—|–|-)\s*\S/.test(out)) out += `\n\n— ${from}`;
+  return out;
+}
+
 /* deliberately generic draft, to show what "AI 티" looks like */
 export function buildGeneric(gift) {
   const name = gift.to || '너';

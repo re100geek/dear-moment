@@ -1,7 +1,7 @@
 /* 디어모먼트 — create wizard */
 
 import { $, $$, esc, store, toast, fileToPhoto, encodeGift, shareLink, copyText, sheet, todayISO, OPEN_AT, fmtDate, weekday } from './core.js';
-import { buildLetter, buildQuiz, addressOf, scanText } from './letter.js';
+import { buildLetter, buildQuiz, addressOf, scanText, normalizeLetter } from './letter.js';
 import { RULES, polish } from './humanize.js';
 import { openPlans } from './plans.js';
 import { priceOf, won, PLANS, grantPairCoupon, grantReplyCoupon } from './promos.js';
@@ -77,11 +77,17 @@ $('#nickFrom').value = state.nick.from || '';
 $('#groupName').value = state.groupName || '';
 
 [['#to', 'to'], ['#from', 'from'], ['#groupName', 'groupName']].forEach(([sel, key]) => {
-  $(sel).addEventListener('input', e => { state[key] = e.target.value.trim(); save(); });
+  $(sel).addEventListener('input', e => { state[key] = e.target.value.trim(); save(); paintLetterTo(); });
 });
 [['#nickTo', 'to'], ['#nickFrom', 'from']].forEach(([sel, key]) => {
-  $(sel).addEventListener('input', e => { state.nick[key] = e.target.value.trim(); save(); });
+  $(sel).addEventListener('input', e => { state.nick[key] = e.target.value.trim(); save(); paintLetterTo(); });
 });
+
+/* 편지지 머리(누구에게)는 이름을 고칠 때마다 바로 따라간다 */
+function paintLetterTo() {
+  const el = $('#letterTo');
+  if (el) el.textContent = addressOf(state) + '에게';
+}
 
 function paintChips(rowSel, attr, value) {
   $$(rowSel + ' .chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset[attr] === value)));
@@ -144,18 +150,36 @@ function epCard(ep, i) {
   grid.className = 'ep__grid';
   const left = document.createElement('div');
 
+  /* 날짜 — 브라우저 기본 입력은 투명하게 깔고, 보이는 글자는 우리가 쓴다.
+     탭하면 그대로 OS 날짜 선택기가 열린다. */
+  const dateWrap = document.createElement('div');
+  dateWrap.className = 'datefield';
   const date = document.createElement('input');
-  date.className = 'input input--date';
+  date.className = 'datefield__native';
   date.type = 'date';
   date.dataset.f = 'date';
   date.value = ep.date || '';
   date.max = `${OPEN_AT.getFullYear()}-12-25`;
   date.setAttribute('aria-label', `기억 ${i + 1} 날짜`);
 
-  const hint = document.createElement('span');
-  hint.className = 'ep__date-hint';
-  hint.dataset.hint = String(i);
-  hint.textContent = ep.date ? `${fmtDate(ep.date)} · ${weekday(ep.date)}` : '날짜를 고르면 편지에 그대로 들어가요';
+  const shown = document.createElement('span');
+  shown.className = 'datefield__value' + (ep.date ? '' : ' is-empty');
+  shown.dataset.hint = String(i);
+  shown.textContent = ep.date ? `${fmtDate(ep.date)} · ${weekday(ep.date)}` : '언제였는지 골라 주세요';
+
+  const cal = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  cal.setAttribute('viewBox', '0 0 24 24');
+  cal.setAttribute('width', '17');
+  cal.setAttribute('height', '17');
+  cal.setAttribute('fill', 'none');
+  cal.setAttribute('stroke', 'currentColor');
+  cal.setAttribute('stroke-width', '1.6');
+  cal.setAttribute('stroke-linecap', 'round');
+  cal.setAttribute('aria-hidden', 'true');
+  cal.classList.add('datefield__ico');
+  cal.innerHTML = '<rect x="4" y="6" width="16" height="14" rx="1.5"/><path d="M4 10.5h16M9 4v3.5M15 4v3.5"/>';
+
+  dateWrap.append(date, shown, cal);
 
   const ta = document.createElement('textarea');
   ta.className = 'textarea';
@@ -166,7 +190,7 @@ function epCard(ep, i) {
   ta.setAttribute('aria-label', `기억 ${i + 1} 내용`);
   ta.value = ep.text || '';
 
-  left.appendChild(date); left.appendChild(hint); left.appendChild(ta);
+  left.appendChild(dateWrap); left.appendChild(ta);
 
   const photoWrap = document.createElement('div');
   photoWrap.className = 'ep__photo';
@@ -191,10 +215,18 @@ function epCard(ep, i) {
     plus.className = 'photo-slot__plus';
     plus.textContent = '+';
     const lb = document.createElement('span');
+    lb.className = 'photo-slot__label';
     lb.textContent = '사진';
     slot.appendChild(plus); slot.appendChild(lb);
   }
+  if (hasPhoto) slot.classList.add('has-photo');
   photoWrap.appendChild(slot);
+
+  /* 사진은 선택 — 칸 옆에 지금 몇 장인지 작게 적어 둔다 */
+  const cap = document.createElement('span');
+  cap.className = 'ep__photo-hint';
+  cap.textContent = hasPhoto ? `사진 ${photoCount()}/${maxPhotos()}장` : '사진 없이도 돼요';
+  photoWrap.appendChild(cap);
 
   grid.appendChild(left); grid.appendChild(photoWrap);
   card.appendChild(top); card.appendChild(grid);
@@ -220,7 +252,10 @@ epList.addEventListener('input', e => {
   if (!state.letterTouched) state.letter = '';
   if (f === 'date') {
     const hint = card.querySelector('[data-hint]');
-    if (hint) hint.textContent = e.target.value ? `${fmtDate(e.target.value)} · ${weekday(e.target.value)}` : '날짜를 고르면 편지에 그대로 들어가요';
+    if (hint) {
+      hint.textContent = e.target.value ? `${fmtDate(e.target.value)} · ${weekday(e.target.value)}` : '언제였는지 골라 주세요';
+      hint.classList.toggle('is-empty', !e.target.value);
+    }
   }
   save();
   updateQuiz();
@@ -299,8 +334,9 @@ function go(n) {
   });
   $('#wizBar').style.width = (n === 1 ? 33 : n === 2 ? 66 : 100) + '%';
   if (n === 3) {
-    if (state.letter) { ta.value = state.letter; autosize(); paintLetterMeta(); }
+    if (state.letter) { ta.value = state.letter; autosize(); }
     else if (genStatus) { genStatus.textContent = '받는 사람 · 관계 · 말투 · 기억 세 줄로 편지를 써요.'; }
+    paintLetterMeta();
     renderQuiz();
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -319,14 +355,14 @@ function paintLetterMeta() {
   const sc = scanText(ta.value);
   const badge = $('#clicheBadge');
   if (sc.total) {
-    badge.textContent = `문장 점검 · ${sc.total}곳`;
+    badge.textContent = `문장 다듬기 · ${sc.total}곳`;
     badge.classList.add('is-warn');
   } else {
-    badge.textContent = '문장 점검 · 통과';
+    badge.textContent = '문장 다듬기 · 깨끗해요';
     badge.classList.remove('is-warn');
   }
   $('#letterCount').textContent = `${ta.value.replace(/\s/g, '').length}자`;
-  $('#letterTo').textContent = addressOf(state) + '에게';
+  paintLetterTo();
 }
 
 $('#regen').addEventListener('click', () => {
@@ -417,9 +453,10 @@ async function runGenerate({ regenerate = false } = {}) {
     res = { ok: false };
   }
 
-  const text = res.ok && res.text
-    ? res.text
-    : buildLetter(state, { nonce: state.nonce, clean: state.clean });
+  const text = normalizeLetter(
+    res.ok && res.text ? res.text : buildLetter(state, { nonce: state.nonce, clean: state.clean }),
+    state.from
+  );
 
   ta.value = '';
   await typeIn(text);

@@ -10,7 +10,7 @@ import {
   fmtDate, relLabel, query, todayISO
 } from './core.js';
 import { treeSVG, ornamentSVG, ORNAMENT_META, ORNAMENT_TYPES } from './tree.js';
-import { buildLetter, buildQuiz, checkAnswer, addressOf } from './letter.js';
+import { buildLetter, buildQuiz, checkAnswer, addressOf, normalizeLetter } from './letter.js';
 import { openPlans } from './plans.js';
 import { grantReplyCoupon } from './promos.js';
 import { musicBox } from './audio.js';
@@ -323,7 +323,7 @@ function paintOrnaments() {
       if (o.note) { sub.className = 'orn-card__note'; sub.textContent = o.note; }
     } else {
       sub.className = 'orn-card__lock';
-      sub.textContent = opened ? '열쇠를 넣으면 보여요' : '25일에';
+      sub.textContent = opened ? '열쇠로 열려요' : '25일에 열려요';
     }
     li.appendChild(icon); li.appendChild(name);
     if (photoEl) li.appendChild(photoEl);
@@ -369,7 +369,7 @@ function showOpened({ animate = true } = {}) {
   paintTree();
   paintOrnaments();
 
-  const letter = gift.letter && gift.letter.trim() ? gift.letter : buildLetter(gift);
+  const letter = normalizeLetter(gift.letter && gift.letter.trim() ? gift.letter : buildLetter(gift), gift.from || '');
   const paras = letter.split(/\n+/).map(p => p.trim()).filter(Boolean);
   const body = $('#letterBody');
   body.classList.toggle('anim', animate && !REDUCED);
