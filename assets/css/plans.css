@@ -233,3 +233,7 @@
   box-shadow: 2px 2px 0 rgba(59, 42, 30, .07);
   min-height: 42px;
 }
+
+.plan-price { gap: 3px; }
+.plan-price s { opacity: .7; }
+.plan-price .arrow { margin: 0 4px; }
