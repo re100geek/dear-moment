@@ -140,8 +140,8 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
 
   /* tiers bottom→top so upper boughs overlap lower ones */
   let tiers = '';
-  const fills = ['#3f6f57', '#356049', '#48795f'];
-  const shade = ['#27493a', '#203f31', '#2c5240'];
+  const fills = ['#33604a', '#2b5440', '#3b6a52'];
+  const shade = ['#1e3f31', '#173528', '#224636'];
   const light = ['#7fae8e', '#74a586', '#89b999'];
   for (let i = N - 1; i >= 0; i--) {
     const g = tierGeom(i);
@@ -162,7 +162,7 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
       <path d="${d}" fill="${shade[tone]}" stroke="${shade[tone]}" stroke-width="4.5" opacity="0.34" filter="url(#bleed)"/>
       <path d="${d}" fill="${shade[tone]}" opacity="0.45" transform="translate(4,8)"/>
       <path class="tier" d="${d}" fill="${fills[tone]}"/>
-      <path d="${d}" fill="${light[tone]}" opacity="0.24" filter="url(#soft)" transform="translate(-3,-7) scale(0.99)"/>
+      <path d="${d}" fill="${light[tone]}" opacity="0.13" filter="url(#soft)" transform="translate(-2,-5) scale(0.995)"/>
       <path d="${d}" fill="url(#gWash)" opacity="${(0.42 + (N - i) * 0.02).toFixed(2)}"/>
       ${ribs}
       <path class="tier-rim" d="${d}" fill="none" stroke="#1c392a" stroke-width="1.6" opacity="0.45"/>

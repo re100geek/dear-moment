@@ -515,7 +515,7 @@ export function plazaSceneSVG({ p = 'pz' } = {}) {
     <path d="M-46,-18c-6,0 -6,6 0,6" fill="none" stroke="#6f5136" stroke-width="2"/>
   </g>`;
 
-  return `<svg class="scene scene--plaza" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  return `<svg class="scene scene--plaza" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
     ${sceneDefs(p)}
     <defs>
       <linearGradient id="${p}-skygrad" x1="0" y1="0" x2="0" y2="1">
