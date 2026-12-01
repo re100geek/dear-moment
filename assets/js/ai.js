@@ -40,6 +40,7 @@ function payload(gift) {
     from: gift.from || '',
     rel: gift.rel || 'friend',
     tone: gift.tone || 'warm',
+    nonce: gift.nonce || 0,
     nick: gift.nick || {},
     address: addressOf(gift),
     opening: 2026,
@@ -123,7 +124,7 @@ export async function generateLetter({ gift, onDelta, signal } = {}) {
 
   /* 2) 로컬 엔진 */
   try {
-    const text = tidy(buildLetter(gift, { clean: true }), gift);
+    const text = tidy(buildLetter(gift, { clean: true, nonce: gift.nonce || 0 }), gift);
     if (onDelta) onDelta(text);
     return { ok: true, text, source: 'local' };
   } catch (e) {

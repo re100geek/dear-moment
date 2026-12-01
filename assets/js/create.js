@@ -385,6 +385,8 @@ function typeIn(text) {
 
 async function runGenerate({ regenerate = false } = {}) {
   if (generating) return;
+  /* 편지가 이미 있으면 같은 버튼을 다시 눌렀을 때 새 문장으로 다시 쓴다 */
+  if (!regenerate && ta.value.trim().length > 40) regenerate = true;
   if (!state.to) { toast('받는 사람 이름을 먼저 적어주세요'); go(1); return; }
   if (!filledEps().length) { toast('기억을 한 줄은 적어주세요'); go(2); return; }
 
@@ -403,7 +405,7 @@ async function runGenerate({ regenerate = false } = {}) {
   let res = { ok: false };
   try {
     res = await generateLetter({
-      gift: state,
+      gift: { ...state, nonce: state.nonce || 0 },
       onDelta(text) { if (text && text.length > 60) { ta.value = text; autosize(); } }
     });
   } catch (e) {
