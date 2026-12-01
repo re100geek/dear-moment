@@ -26,6 +26,7 @@ setText('#sCta2b', S.cta2);
 setText('#sNavCta', S.cta2);
 setHTML('#sPill1', `<span class="dot-live"></span> ${S.pill1}`);
 setText('#sSealCardSub', `${S.opening} 0시에 열립니다`);
+setText('#sBarOpen', `${S.opening} 0시 개봉`);
 setText('#ddayTagLabel', `${S.opening} 개봉까지`);
 setText('#sSealEyebrow', S.sealEyebrow);
 setHTML('#sSealH2', S.sealH2);
