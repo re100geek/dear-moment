@@ -38,6 +38,10 @@
 .hero__copy .h1 { margin: 0; }
 .hero__copy .lead { margin-top: 22px; max-width: 44ch; }
 .hero__cta { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
+.hero__cta .btn:nth-child(1) { --tilt: -.7deg; }
+.hero__cta .btn:nth-child(2) { --tilt: .6deg; }
+.closing__cta .btn:nth-child(1) { --tilt: .5deg; }
+.closing__cta .btn:nth-child(2) { --tilt: -.6deg; }
 .hero__meta { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; align-items: center; }
 .hero__fine { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
 .hero__fine-arrow { flex: none; margin-top: 10px; }

@@ -527,8 +527,7 @@ export function plazaSceneSVG({ p = 'pz' } = {}) {
     <circle cx="600" cy="150" r="180" fill="url(#${p}-glow)" opacity="0.5"/>
     ${farRoofs}
     ${ground}
-    ${leftB}
-    ${rightB}
+    <g filter="url(#${p}-wc2)">${leftB}${rightB}</g>
     ${lights}
     ${flags}
     ${drifts}
