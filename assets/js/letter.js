@@ -412,7 +412,10 @@ function blankTarget(text) {
       if (stem.length === 1 && (p === '은' || p === '는')) break;  /* 먹은·가는 같은 어미 */
       if (stem.length > 6) break;
       if (/(했|었|았|겠|하|되|시)$/.test(stem)) break;
-      const score = stem.length * 2 + (['을', '를', '이', '가', '에', '에서', '에게', '한테'].includes(p) ? 1 : 0);
+      const score = stem.length * 3
+        + (['을', '를', '이', '가'].includes(p) ? 2 : 0)
+        + (['에', '에서', '에게', '한테', '으로', '로'].includes(p) ? 1 : 0)
+        + i * 0.1;
       if (!best || score > best.score) best = { stem, particle: p, index: i, raw: t, score };
       break;
     }
@@ -421,6 +424,14 @@ function blankTarget(text) {
   const out = tokens.slice();
   out[best.index] = out[best.index].replace(best.raw, `___${best.particle}`);
   return { stem: best.stem, particle: best.particle, blanked: out.join(' ') };
+}
+
+/* 힌트 문구 — 조사 문제를 피하려고 "첫 글자는 ‘X’예요"로 쓴다 */
+function hintOf(word) {
+  const s = String(word || '');
+  if (!s) return '';
+  if (s.length <= 1) return '한 글자면 돼요.';
+  return `첫 글자는 ‘${s[0]}’예요. ${s.length}글자면 돼요.`;
 }
 
 export function buildQuiz(gift, { max = 4 } = {}) {
@@ -435,7 +446,7 @@ export function buildQuiz(gift, { max = 4 } = {}) {
     qs.push({
       kind: 'short',
       q: `「${b.blanked}」 — 빈칸에 들어갈 말은 뭐예요?`,
-      hint: `‘${b.stem[0]}’으로 시작하는 ${b.stem.length}글자예요.`,
+      hint: hintOf(b.stem),
       accept: [b.stem],
       memory: ep.text,
       ok: '그날 장면이 그대로 떠오르나 봐요.',
@@ -461,7 +472,7 @@ export function buildQuiz(gift, { max = 4 } = {}) {
     qs.push({
       kind: 'short',
       q: '내가 너를 부르는 말은 뭐예요?',
-      hint: `‘${nickTo[0]}’으로 시작하는 ${nickTo.length}글자예요.`,
+      hint: hintOf(nickTo),
       accept: [nickTo],
       memory: '',
       ok: '그렇게 부르고 있었죠.',
@@ -487,7 +498,7 @@ export function buildQuiz(gift, { max = 4 } = {}) {
     qs.push({
       kind: 'short',
       q: `「${shortText(withPlace.text, 34)}」 — 이날 있었던 곳은 어디예요?`,
-      hint: `‘${String(withPlace.place).trim()[0]}’으로 시작해요.`,
+      hint: hintOf(String(withPlace.place).trim()),
       accept: [String(withPlace.place).trim()],
       memory: withPlace.text,
       ok: '그곳이었죠.',
