@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>트리 만들기 — 디어모먼트 DearMoment</title>
+<meta name="description" content="받는 사람, 기억 세 줄, 그리고 편지. 3분이면 트리 한 그루가 완성됩니다.">
+<meta name="theme-color" content="#f5f0e4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316302a'/%3E%3Cpath d='M16 6l6 9h-4l6 9H8l6-9h-4z' fill='%23d9bd80'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/tree.css">
+<link rel="stylesheet" href="assets/css/plans.css">
+<link rel="stylesheet" href="assets/css/create.css">
+<link rel="stylesheet" href="assets/css/extras.css">
+</head>
+<body class="page-create">
+
+<header class="nav nav--slim">
+  <div class="wrap nav__in">
+    <a class="brand" href="./" aria-label="디어모먼트 홈">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 5.5 22.2 15h-4.1l6.1 9.4H7.8L13.9 15H9.8Z" fill="currentColor"/>
+        <circle cx="16" cy="4.2" r="1.5" fill="#b8934a"/>
+      </svg>
+      <span class="brand__name">디어모먼트</span>
+    </a>
+    <button type="button" class="price-chip" id="planChip" aria-label="요금제 변경">
+      <span id="planChipName">무료 체험</span>
+      <b id="planChipPrice">0원</b>
+      <span class="chip-arrow" aria-hidden="true">변경</span>
+    </button>
+  </div>
+</header>
+
+<div class="wizbar">
+  <div class="wrap wizbar__in">
+    <ol class="wizsteps" aria-label="진행 단계">
+      <li class="is-on" data-ws="1"><span>01</span>받는 사람</li>
+      <li data-ws="2"><span>02</span>기억</li>
+      <li data-ws="3"><span>03</span>편지</li>
+    </ol>
+    <div class="wizbar__bar"><i id="wizBar" style="width:33%"></i></div>
+  </div>
+</div>
+
+<main class="wiz">
+  <div class="wrap wiz__wrap">
+
+    <!-- STEP 1 -->
+    <section class="panel" data-step="1" aria-labelledby="h1step">
+      <p class="eyebrow">3분의 첫 번째</p>
+      <h1 class="wiz__h" id="h1step">누구에게<br>보내나요?</h1>
+      <p class="wiz__sub">이름과 관계만 있으면 시작할 수 있어요. 나중에 언제든 고칠 수 있습니다.</p>
+
+      <div class="field">
+        <label class="label" for="to">받는 사람 이름 <span class="hint">필수</span></label>
+        <input class="input" id="to" type="text" placeholder="예) 지우" autocomplete="off" maxlength="20">
+      </div>
+
+      <div class="field">
+        <span class="label">관계 <span class="hint">말투가 조금 달라져요</span></span>
+        <div class="chip-row" id="relRow" role="group" aria-label="관계">
+          <button type="button" class="chip" data-rel="mom">엄마</button>
+          <button type="button" class="chip" data-rel="dad">아빠</button>
+          <button type="button" class="chip" data-rel="friend" aria-pressed="true">친구</button>
+          <button type="button" class="chip" data-rel="lover">연인</button>
+          <button type="button" class="chip" data-rel="teacher">선생님</button>
+          <button type="button" class="chip" data-rel="sibling">형제·자매</button>
+          <button type="button" class="chip" data-rel="other">그 외</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="from">보내는 사람 <span class="hint">편지 끝에 서명돼요</span></label>
+        <input class="input" id="from" type="text" placeholder="예) 민서" autocomplete="off" maxlength="20">
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label class="label" for="nickTo">내가 부르는 별명 <span class="hint">선택</span></label>
+          <input class="input" id="nickTo" type="text" placeholder="예) 콩이" maxlength="12">
+        </div>
+        <div class="field">
+          <label class="label" for="nickFrom">나를 부르는 별명 <span class="hint">선택</span></label>
+          <input class="input" id="nickFrom" type="text" placeholder="예) 느티" maxlength="12">
+        </div>
+      </div>
+
+      <div class="field" id="groupField" hidden>
+        <label class="label" for="groupName">트리 이름 <span class="hint">단체 트리</span></label>
+        <input class="input" id="groupName" type="text" placeholder="예) 2학년 3반 겨울나무" maxlength="30">
+      </div>
+
+      <div class="field">
+        <span class="label">말투 <span class="hint">편지의 온도</span></span>
+        <div class="chip-row" id="toneRow" role="group" aria-label="말투">
+          <button type="button" class="chip" data-tone="warm" aria-pressed="true">다정하게</button>
+          <button type="button" class="chip" data-tone="playful">장난스럽게</button>
+          <button type="button" class="chip" data-tone="plain">담백하게</button>
+        </div>
+      </div>
+
+      <div class="wiz__actions">
+        <button type="button" class="btn btn--ghost" id="fillDemo">예시로 채워보기</button>
+        <button type="button" class="btn btn--ink" data-next="2">다음 · 기억 쓰기</button>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="panel" data-step="2" hidden aria-labelledby="h2step">
+      <p class="eyebrow">3분의 두 번째</p>
+      <h2 class="wiz__h" id="h2step">기억 세 줄</h2>
+      <p class="wiz__sub">둘만 아는 장면이면 충분해요. 날짜와 한 줄. 사진은 있으면 좋고, 없어도 됩니다.</p>
+      <div class="mem-tip">
+        <b>이렇게 써보세요</b>
+        <span>“체육관 뒤에서 급식 빵을 반씩 나눠 먹은 날” 처럼 그날의 장면을 그대로.</span>
+      </div>
+
+      <div id="epList" class="ep-list"></div>
+      <button type="button" class="btn btn--paper btn--block add-ep" id="addEp">+ 기억 하나 더</button>
+
+      <div class="wiz__actions">
+        <button type="button" class="btn btn--ghost" data-prev="1">← 이전</button>
+        <button type="button" class="btn btn--ink" data-next="3">다음 · 편지 쓰기</button>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="panel" data-step="3" hidden aria-labelledby="h3step">
+      <p class="eyebrow">3분의 세 번째</p>
+      <h2 class="wiz__h" id="h3step">편지가<br>도착했습니다</h2>
+      <p class="wiz__sub">입력한 사실만으로 썼어요. 어색한 문장은 직접 고쳐도 됩니다.</p>
+
+      <div class="letter-tools">
+        <div class="tool-row">
+          <span class="tool-badge" id="clicheBadge">뻔한 표현 0개</span>
+          <label class="switch">
+            <input type="checkbox" id="cleanToggle" checked>
+            <span class="switch__track"><span class="switch__dot"></span></span>
+            <span class="switch__label">AI 티 빼기</span>
+          </label>
+        </div>
+        <div class="tool-row tool-row--2">
+          <button type="button" class="btn btn--sm btn--paper" id="regen">다시 쓰기</button>
+          <button type="button" class="btn btn--sm btn--paper" id="orBtn">OpenRouter로 다듬기</button>
+        </div>
+      </div>
+
+      <div class="letter-paper">
+        <div class="letter-paper__head">
+          <span id="letterTo">지우에게</span>
+          <span class="letter-paper__mark">DearMoment</span>
+        </div>
+        <textarea id="letterText" class="letter-edit" spellcheck="false" aria-label="편지 본문"></textarea>
+        <div class="letter-paper__foot">
+          <span class="tiny" id="letterCount">0자</span>
+          <button type="button" class="link-btn" id="restoreLetter">처음 편지로 되돌리기</button>
+        </div>
+      </div>
+
+      <div class="quiz-preview">
+        <button type="button" class="quiz-preview__head" id="quizToggle" aria-expanded="false">
+          <span class="quiz-preview__t">추억 미니 퀴즈 <b id="quizCount">3</b>문항</span>
+          <span class="quiz-preview__chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="quiz-preview__body" id="quizBody" hidden></div>
+      </div>
+
+      <div class="publish">
+        <h3 class="publish__t">이제 링크만 보내면 됩니다</h3>
+        <p class="tiny">받는 사람은 트리에 장식을 달 수 있고, 12월 25일 0시에 편지가 열립니다.</p>
+        <button type="button" class="btn btn--ink btn--block" id="makeLink">선물 링크 만들기</button>
+      </div>
+
+      <div class="wiz__actions">
+        <button type="button" class="btn btn--ghost" data-prev="2">← 기억 고치기</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="wizfoot">
+  <div class="wrap wizfoot__in">
+    <p class="tiny" id="planNote">무료 체험 · 사진 2장 · 워터마크</p>
+    <button type="button" class="link-btn" id="upgradeBtn">요금제 보기</button>
+  </div>
+</footer>
+
+<script type="module" src="assets/js/create.js"></script>
+</body>
+</html>

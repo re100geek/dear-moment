@@ -1,0 +1,139 @@
+/* 디어모먼트 — admin dashboard, support form, season theme */
+
+/* ---------- footer links ---------- */
+.foot__link { font-size: 13.5px; color: var(--ink-2); min-height: 24px; }
+.foot__link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.foot__admin { font-size: 12px; color: var(--ink-3); opacity: .45; }
+.foot__admin:hover { opacity: 1; }
+
+/* ---------- admin ---------- */
+.sheet-wrap.is-centered { align-items: center; }
+.sheet-wrap.is-centered .sheet { border-radius: 24px; max-height: 90dvh; }
+@media (max-width: 700px) {
+  .sheet-wrap.is-centered { align-items: flex-end; }
+  .sheet-wrap.is-centered .sheet { border-radius: 26px 26px 0 0; }
+}
+.sheet--admin { max-width: 640px; }
+
+.admin-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.admin-stat { background: rgba(23, 33, 28, .04); border-radius: 12px; padding: 10px 12px; }
+.admin-stat span { font-size: 11.5px; color: var(--ink-3); }
+.admin-stat b { display: block; font-family: var(--serif); font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+
+.kcard {
+  border-radius: 14px;
+  padding: 16px 18px;
+  background: linear-gradient(135deg, rgba(184, 147, 74, .16), rgba(157, 59, 59, .07));
+  border: 1px solid rgba(184, 147, 74, .3);
+  margin-bottom: 18px;
+}
+.kcard__t { font-size: 12px; font-weight: 700; color: #7c6125; letter-spacing: .02em; }
+.kcard__v { font-family: var(--serif); font-size: 40px; line-height: 1.05; margin: 4px 0 6px; color: var(--pine); font-variant-numeric: tabular-nums; }
+.kcard__f { font-size: 12px; color: var(--ink-2); line-height: 1.6; }
+
+.funnel-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: center;
+}
+.funnel-row__l { display: flex; gap: 10px; align-items: flex-start; min-width: 0; }
+.funnel-row__i { font-family: var(--latin); font-size: 12px; color: var(--gold); letter-spacing: .1em; padding-top: 2px; }
+.funnel-row__n { font-size: 13.5px; font-weight: 600; }
+.funnel-row__h { font-size: 11px; color: var(--ink-3); line-height: 1.4; }
+.funnel-row__r { text-align: right; }
+.funnel-row__v { font-family: var(--serif); font-size: 20px; font-variant-numeric: tabular-nums; }
+.funnel-row__p { display: block; font-size: 10.5px; color: var(--ink-3); white-space: nowrap; }
+.funnel-bar { grid-column: 1 / -1; height: 4px; background: rgba(23, 33, 28, .07); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+.funnel-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold-2), var(--gold)); border-radius: 4px; }
+
+.stamp-mini-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  margin-top: 16px; padding: 14px 16px;
+  border: 1px dashed var(--line-2); border-radius: 14px;
+}
+.stamp-mini-card__t { font-size: 13px; font-weight: 700; }
+.stamp-mini-card__d { display: flex; gap: 6px; align-items: center; }
+.stamp-mini-card__d i {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px dashed var(--line-2);
+}
+.stamp-mini-card__d i.on { background: var(--berry); border: 1.5px solid var(--berry); }
+.stamp-mini-card__d i.gift { border-style: solid; }
+.stamp-mini-card__d i.gift.on { background: var(--gold); border-color: var(--gold); }
+
+.admin-note { font-size: 11.5px; color: var(--ink-3); line-height: 1.7; margin-top: 14px; }
+.admin-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.admin-season { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+.admin-season .tiny { margin-top: 8px; }
+
+/* ---------- support ---------- */
+.sp-help {
+  font-size: 12.5px; color: var(--ink-2); line-height: 1.65;
+  background: rgba(184, 147, 74, .08); border-radius: 10px; padding: 12px 14px;
+}
+.sp-done { text-align: center; padding: 8px 0 4px; }
+.sp-done__eyebrow { font-size: 11.5px; letter-spacing: .18em; color: var(--gold); text-transform: uppercase; }
+.sp-done__id { font-family: var(--latin); font-size: 30px; letter-spacing: .06em; margin: 6px 0 2px; }
+.sp-done__type { font-size: 12.5px; color: var(--ink-3); }
+.sp-done__guide { font-size: 13px; color: var(--ink-2); line-height: 1.7; margin: 14px 0 18px; text-align: left; }
+.sp-copy { text-align: left; margin-bottom: 16px; }
+.sp-copy__t { font-size: 11.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 6px; }
+.sp-copy__box {
+  font-family: ui-monospace, monospace; font-size: 11px; line-height: 1.6;
+  background: #fffdf7; border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px; max-height: 150px; overflow: auto; white-space: pre-wrap; word-break: break-all;
+  margin: 0;
+}
+
+/* ---------- graduation season ---------- */
+.season-graduation .stage {
+  background:
+    radial-gradient(120% 78% at 50% 26%, #3a4a7d 0%, #27305a 38%, #1a2140 68%, #0e1226 100%);
+  box-shadow: 0 30px 70px -40px rgba(8, 12, 26, .95), inset 0 0 0 1px rgba(255, 255, 255, .08);
+}
+.season-graduation .stage::before {
+  background-image:
+    radial-gradient(1.6px 1.6px at 18% 16%, rgba(255, 240, 200, .55), transparent 60%),
+    radial-gradient(1.3px 1.3px at 74% 10%, rgba(255, 240, 200, .45), transparent 60%),
+    radial-gradient(1.8px 1.8px at 86% 32%, rgba(255, 240, 200, .35), transparent 60%),
+    radial-gradient(1.2px 1.2px at 10% 46%, rgba(255, 240, 200, .35), transparent 60%),
+    radial-gradient(1.4px 1.4px at 56% 6%, rgba(255, 240, 200, .45), transparent 60%);
+}
+.pouch-svg { display: block; width: 100%; height: auto; }
+.pouch-star { animation: twinkle 4.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.season-graduation .hero__copy .h1 em::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 9.5 Q 46 3 98 6.5 T 197 4.5' fill='none' stroke='%23c9a24a' stroke-width='2.6' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E");
+}
+.season-graduation .closing { background: #141a30; }
+.season-graduation .closing .btn--ink { background: #fbf5e7; color: #141a30; border-color: #fbf5e7; }
+.season-graduation .stage__pill b { color: #ffe2ac; }
+
+/* share sheet */
+.share-sheet__lead { text-align: center; margin-bottom: 16px; }
+.share-sheet__t { font-family: var(--serif); font-size: 21px; margin-bottom: 6px; }
+.share-url {
+  display: block; width: 100%;
+  font-family: ui-monospace, monospace; font-size: 11.5px; line-height: 1.5;
+  color: var(--ink-2);
+  background: #fffdf7; border: 1px solid var(--line);
+  border-radius: 10px; padding: 12px;
+  word-break: break-all;
+  max-height: 92px; overflow: auto;
+}
+.share-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-3); margin: 8px 0 16px; }
+.share-actions { display: flex; gap: 8px; margin-bottom: 10px; }
+.share-actions .btn { flex: 1; }
+.share-note {
+  margin-top: 14px; font-size: 12px; color: var(--ink-2); line-height: 1.65;
+  background: rgba(184, 147, 74, .09); border-radius: 10px; padding: 11px 13px;
+}
+
+
+.share-url--short {
+  font-family: ui-monospace, monospace; font-size: 11.5px; line-height: 1.5; color: var(--ink-2);
+  background: #fffdf7; border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+  word-break: break-all;
+}

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>선물이 도착했어요 — 디어모먼트 DearMoment</title>
+<meta name="description" content="12월 25일에 열리는 크리스마스 트리 선물.">
+<meta name="theme-color" content="#16302a">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316302a'/%3E%3Cpath d='M16 6l6 9h-4l6 9H8l6-9h-4z' fill='%23d9bd80'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/tree.css">
+<link rel="stylesheet" href="assets/css/plans.css">
+<link rel="stylesheet" href="assets/css/gift.css">
+<link rel="stylesheet" href="assets/css/extras.css">
+</head>
+<body class="page-gift">
+
+<header class="gnav">
+  <div class="wrap gnav__in">
+    <a class="brand" href="./" aria-label="디어모먼트 홈">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 5.5 22.2 15h-4.1l6.1 9.4H7.8L13.9 15H9.8Z" fill="currentColor"/>
+        <circle cx="16" cy="4.2" r="1.5" fill="#b8934a"/>
+      </svg>
+      <span class="brand__name">디어모먼트</span>
+    </a>
+    <div class="gnav__right">
+      <button type="button" class="icon-btn" id="musicBtn" aria-label="음악 켜기" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M9 17V6.5l9-2v10.2"/><circle cx="6.6" cy="17.4" r="2.4"/><circle cx="15.6" cy="15.2" r="2.4"/>
+        </svg>
+      </button>
+      <button type="button" class="btn btn--sm btn--paper" id="shareBtn">링크 공유</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <div class="g-loading" id="loading"><span class="spinner" aria-hidden="true"></span><p class="tiny">트리를 불러오는 중…</p></div>
+
+  <div id="page" hidden>
+
+    <section class="gstage-wrap">
+      <div class="stage gstage" id="stage">
+        <div class="gstage__top">
+          <span class="stage__pill" id="ddayPill">D-24</span>
+          <span class="stage__pill" id="whoPill">지우의 트리</span>
+        </div>
+        <div class="snow" id="gSnow" aria-hidden="true"></div>
+        <div id="treeHost" class="gstage__tree"></div>
+        <p class="stage__cap" id="treeCap">장식 1개</p>
+      </div>
+    </section>
+
+    <section class="gintro">
+      <div class="wrap gintro__in">
+        <p class="eyebrow" id="fromLine">FROM 민서</p>
+        <h1 class="g-h1" id="giftTitle">지우에게 가는 트리</h1>
+        <p class="gintro__lead" id="introLead">민서가 3분을 들여 만든 트리입니다.</p>
+        <p class="gintro__meta" id="introMeta"></p>
+      </div>
+    </section>
+
+    <!-- sealed -->
+    <section class="sealed" id="sealed">
+      <div class="wrap">
+        <div class="sealed__card">
+          <div class="sealed__seal" aria-hidden="true">
+            <svg viewBox="0 0 72 72" width="64" height="64">
+              <circle cx="36" cy="36" r="27" fill="#9d3b3b" stroke="#7a2727" stroke-width="2"/>
+              <circle cx="36" cy="36" r="20" fill="none" stroke="#e8c9b4" stroke-width="1" opacity=".5" stroke-dasharray="2 3"/>
+              <path d="M36 23l4.2 8.8 9.8 1.2-7.2 6.6 1.9 9.6L36 44.4 27.3 49.2l1.9-9.6L22 33l9.8-1.2Z" fill="#f0d9bd" opacity=".92"/>
+            </svg>
+          </div>
+          <p class="sealed__label">봉인됨</p>
+          <h2 class="sealed__t">12월 25일 0시에 열립니다</h2>
+          <p class="sealed__d">편지와 사진은 아직 봉인되어 있어요. 그전까지는 누가 어떤 장식을 달았는지만 볼 수 있습니다.</p>
+          <div class="countdown" id="countdown" aria-live="polite">
+            <div><b id="cdD">24</b><span>일</span></div>
+            <div><b id="cdH">00</b><span>시</span></div>
+            <div><b id="cdM">00</b><span>분</span></div>
+            <div><b id="cdS">00</b><span>초</span></div>
+          </div>
+          <button type="button" class="link-btn sealed__preview" id="previewBtn">미리 25일 열어보기 (테스트)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- opened -->
+    <section class="opened" id="opened" hidden>
+      <div class="wrap opened__wrap">
+
+        <article class="vletter" id="letterCard">
+          <div class="vletter__head">
+            <span id="letterTo">지우에게</span>
+            <span class="vletter__stamp">12 · 25</span>
+          </div>
+          <div class="vletter__body" id="letterBody"></div>
+          <div class="vletter__watermark" aria-hidden="true">DearMoment 미리보기</div>
+        </article>
+
+        <section class="tl-sec">
+          <div class="sec-mini">
+            <span class="sec-mini__no">01</span>
+            <h2 class="sec-mini__t">기억 타임라인</h2>
+            <p class="sec-mini__d">편지에 담긴 장면들을 순서대로 모았어요.</p>
+          </div>
+          <ol class="tl" id="timeline"></ol>
+        </section>
+
+        <section class="quiz-sec">
+          <div class="sec-mini">
+            <span class="sec-mini__no">02</span>
+            <h2 class="sec-mini__t">추억 미니 퀴즈</h2>
+            <p class="sec-mini__d" id="quizDesc">우리 둘만 아는 것들. 다 맞히면 정답이에요.</p>
+          </div>
+          <div class="quiz" id="quizHost"></div>
+        </section>
+
+      </div>
+    </section>
+
+    <!-- ornaments -->
+    <section class="orn-sec" id="ornaments">
+      <div class="wrap">
+        <div class="sec-mini">
+          <span class="sec-mini__no">03</span>
+          <h2 class="sec-mini__t">트리에 걸린 것들</h2>
+          <p class="sec-mini__d" id="ornDesc">친구들이 하나씩 달았어요.</p>
+        </div>
+        <ul class="orn-list" id="ornList"></ul>
+        <button type="button" class="btn btn--paper btn--block add-orn" id="addOrn">+ 내 추억 오너먼트 달기</button>
+      </div>
+    </section>
+
+    <section class="reply">
+      <div class="wrap reply__in">
+        <div>
+          <h2 class="reply__t">너도 한 그루 만들어볼래?</h2>
+          <p class="reply__d">지금 만들면 <b>1,000원 할인권</b>이 자동으로 적용돼요.</p>
+        </div>
+        <button type="button" class="btn btn--ink" id="replyBtn">나도 선물 만들기</button>
+      </div>
+    </section>
+
+    <footer class="gfoot">
+      <div class="wrap gfoot__in">
+        <div>
+          <p class="tiny">이 트리는 서버에 저장되지 않습니다. 모든 내용은 이 링크 안에만 담겨 있어요.</p>
+          <p class="tiny">© 2026 디어모먼트 DearMoment · @dearmoment_kr · MVP demo</p>
+        </div>
+        <div class="gfoot__links">
+          <button type="button" class="foot__link" id="supportBtn">문의 · 도움말</button>
+          <a class="foot__admin" href="?admin=1" title="운영 대시보드">운영</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="gerror" id="error" hidden>
+    <h1 class="h2">링크를 열 수 없어요</h1>
+    <p class="lead">주소가 잘렸거나, 이 선물이 삭제되었을 수 있어요. 링크 전체를 다시 복사해 주세요.</p>
+    <a class="btn btn--ink" href="./">디어모먼트 홈으로</a>
+  </div>
+</main>
+
+<!-- reveal overlay -->
+<div class="reveal" id="reveal" hidden>
+  <div class="reveal__inner">
+    <p class="reveal__eyebrow">12월 25일 · 오늘</p>
+    <h2 class="reveal__t">선물이 도착했어요</h2>
+    <p class="reveal__d">봉인을 뜯으면 편지가 열립니다.</p>
+    <button type="button" class="seal-btn" id="openGift" aria-label="선물 열기">
+      <svg viewBox="0 0 72 72" width="86" height="86">
+        <circle cx="36" cy="36" r="27" fill="#9d3b3b" stroke="#7a2727" stroke-width="2"/>
+        <circle cx="36" cy="36" r="20" fill="none" stroke="#e8c9b4" stroke-width="1" opacity=".5" stroke-dasharray="2 3"/>
+        <path d="M36 23l4.2 8.8 9.8 1.2-7.2 6.6 1.9 9.6L36 44.4 27.3 49.2l1.9-9.6L22 33l9.8-1.2Z" fill="#f0d9bd" opacity=".92"/>
+      </svg>
+      <span>눌러서 열기</span>
+    </button>
+  </div>
+</div>
+
+<script type="module" src="assets/js/gift.js"></script>
+</body>
+</html>
