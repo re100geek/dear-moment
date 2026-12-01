@@ -166,20 +166,51 @@ if (mini) mini.textContent = `${s.stamps}/3`;
 const sb = $('#supportBtn');
 if (sb) sb.addEventListener('click', openSupport);
 
-/* ---------- demo links ---------- */
+/* ---------- demo links ----------
+   예시 트리 봉투는 1,100자쯤 되는 긴 링크다. seal() 은 비동기(PBKDF2 310k)라서 그 사이에
+   링크를 누르면 봉투 없는 gift.html 로 떨어져 '링크를 열 수 없어요'가 뗬다. 그래서
+   ① 한 세션에서는 한 번 만든 봉투를 sessionStorage 에 두고 바로 씩우고,
+   ② 아직 준비되기 전에 누르면 막아 두었다가 봉투가 나오는 즉시 그 주소로 보낸다. */
+const DEMO_ENV_KEY = 'hangru.demo.env.v3';
+const demoLinks = [$('#demoLink'), $('#demoOpenLink')].filter(Boolean);
+let demoReady = false;
+let demoClickedEarly = false;
+
+demoLinks.forEach((el) => {
+  el.setAttribute('aria-busy', 'true');
+  el.addEventListener('click', (e) => {
+    if (demoReady) return;
+    e.preventDefault();
+    demoClickedEarly = true;
+  });
+});
+
+function demoSessionGet() {
+  try { return sessionStorage.getItem(DEMO_ENV_KEY) || ''; } catch (e) { return ''; }
+}
+function demoSessionSet(v) {
+  try { sessionStorage.setItem(DEMO_ENV_KEY, v); } catch (e) { /* 저장 못 해도 동작에는 지장 없음 */ }
+}
+
 (async function demo() {
   const g = demoGift();
-  let code;
-  try {
-    code = await seal(g, { type: 'pin', pin: '1225' });   /* 예시 트리도 실제로 암호화한다 */
-  } catch (e) {
-    code = await encodeGift(g);
+  let code = demoSessionGet();
+  if (!code) {
+    try {
+      code = await seal(g, { type: 'pin', pin: '1225' });   /* 예시 트리도 실제로 암호화한다 */
+    } catch (e) {
+      code = await encodeGift(g);
+    }
+    if (code && code[0] === 'E') demoSessionSet(code);
   }
   const link = `gift.html#gift=${code}`;
   const a = $('#demoLink');
   if (a) a.href = link;
   const b = $('#demoOpenLink');
   if (b) b.href = `gift.html?open=1225#gift=${code}`;
+  demoReady = true;
+  demoLinks.forEach((el) => el.removeAttribute('aria-busy'));
+  if (demoClickedEarly && a) location.href = a.href;
 })();
 
 /* ---------- analytics ---------- */

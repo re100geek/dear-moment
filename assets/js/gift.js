@@ -55,7 +55,7 @@ let pollTimer = null;
       gift = sanitizeGift(await decodeGift(code)); /* 구버전(비암호화) 링크 호환 */
     }
     if (!gift || !gift.to) throw new Error('bad gift');
-  } catch (e) { fail('bad'); return; }
+  } catch (e) { fail(e && e.code === 'damaged' ? 'damaged' : 'bad'); return; }
 
   revealSeen = safeSession('hangru.revealed.' + (gift.id || 'x')) === '1';
   opened = isOpen();
@@ -130,9 +130,15 @@ function finishBoot() {
   }
 }
 
-function fail() {
+function fail(kind) {
   $('#loading').hidden = true;
   $('#error').hidden = false;
+  if (kind === 'damaged') {
+    const h = $('#error .h2');
+    const p = $('#error .lead');
+    if (h) h.textContent = '링크가 일부 손상됐어요';
+    if (p) p.textContent = '링크가 옮겨지는 과정에서 한 글자가 바뀐 것 같아요. 열쇠 문제가 아니에요. 보낸 사람에게 링크를 다시 받아 주세요.';
+  }
 }
 
 /* ---------- 방어적 정규화 (프로토타입 오염·과대 입력 차단) ---------- */
@@ -760,7 +766,11 @@ async function attemptUnlock() {
     return;
   }
   if (shortId) return attemptUnlockServer(raw, isPin);
-  if (!env) return;
+  if (!env) {
+    /* 봉투 없이 잠금 화면만 뜬 경우 — 조용히 넘기지 않고 이유를 말한다 */
+    $('#lockErr').textContent = '링크를 읽지 못했어요. 보낸 사람에게 링크를 다시 받아 주세요.';
+    return;
+  }
   return attemptUnlockLocal(raw, isPin);
 }
 
@@ -827,6 +837,7 @@ async function attemptUnlockLocal(raw, isPin) {
 
   const st = failState();
   st.n += 1;
+  console.info('[디어모먼트] unseal 실패', { type: lock ? lock.type : 'pin', it: env.k && env.k.it, ctLen: env.ct ? env.ct.length : 0 });
   if (st.n >= LOCK_MAX_TRIES) { st.until = Date.now() + LOCK_COOLDOWN_MS; st.n = 0; }
   setFailState(st);
   clearFields();

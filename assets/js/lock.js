@@ -107,17 +107,36 @@ export async function unseal(env, secret) {
   }
 }
 
-/* ---------- envelope <-> hash string ---------- */
+/* ---------- envelope <-> hash string ----------
+   링크 안의 봉투는 deflate-raw 로 압축되는데 이 형식에는 체크섬이 없다. 앞부분이 stored block 이면
+   주소가 옮겨지며 한 글자가 바뀌어도 압축은 그대로 풀리고, 복호화만 실패한다. 그 실패를
+   '열쇠가 틀렸다'로 보여 주면 1225 를 똑바로 넣은 사람이 영문을 모른 채 갇힌다.
+   그래서 봉투 본문 끝에 전송용 체크섬(sha256 앞 8자)을 붙인다. -> E<body>.<check>
+   체크섬이 없는 예전 링크는 그대로 열린다. */
+const CHECK_LEN = 8;
+async function transportCheck(body) {
+  const d = await crypto.subtle.digest('SHA-256', enc(body));
+  return b64url(new Uint8Array(d)).slice(0, CHECK_LEN);
+}
+function damaged() {
+  const e = new Error('envelope damaged');
+  e.code = 'damaged';
+  return e;
+}
+
 export async function encodeEnvelope(env) {
   const bytes = enc(JSON.stringify(env));
+  let body = '';
   if (typeof CompressionStream !== 'undefined') {
     try {
       const cs = new CompressionStream('deflate-raw');
       const buf = await new Response(new Blob([bytes]).stream().pipeThrough(cs)).arrayBuffer();
-      return PREFIX + b64url(new Uint8Array(buf));
+      body = b64url(new Uint8Array(buf));
     } catch (e) { /* fall through */ }
   }
-  return PREFIX + 'j' + b64url(bytes);
+  if (!body) body = 'j' + b64url(bytes);
+  const head = PREFIX + body;
+  return head + '.' + await transportCheck(head);
 }
 
 /* 파싱 직후 프로토타입 오염 키를 걸러낸다 */
@@ -132,17 +151,28 @@ function flatten(obj) {
 
 export async function decodeEnvelope(str) {
   if (!str || str.length > 4_000_000) throw new Error('too large');
+  let body = str;
+  let check = '';
+  const dot = str.lastIndexOf('.');
+  if (dot > 1) { body = str.slice(0, dot); check = str.slice(dot + 1); }
+  if (check && check !== await transportCheck(body)) throw damaged();
   let bytes;
-  if (str[1] === 'j') {
-    bytes = unb64url(str.slice(2));
-  } else {
-    if (typeof DecompressionStream === 'undefined') throw new Error('unsupported');
-    const ds = new DecompressionStream('deflate-raw');
-    const raw = unb64url(str.slice(1));
-    const buf = await new Response(new Blob([raw]).stream().pipeThrough(ds)).arrayBuffer();
-    bytes = new Uint8Array(buf);
+  try {
+    if (body[1] === 'j') {
+      bytes = unb64url(body.slice(2));
+    } else {
+      if (typeof DecompressionStream === 'undefined') throw new Error('unsupported');
+      const ds = new DecompressionStream('deflate-raw');
+      const raw = unb64url(body.slice(1));
+      const buf = await new Response(new Blob([raw]).stream().pipeThrough(ds)).arrayBuffer();
+      bytes = new Uint8Array(buf);
+    }
+  } catch (e) {
+    throw check ? damaged() : e;
   }
-  const parsed = JSON.parse(new TextDecoder().decode(bytes));
+  let parsed;
+  try { parsed = JSON.parse(new TextDecoder().decode(bytes)); }
+  catch (e) { throw check ? damaged() : e; }
   /* 평탄화를 먼저 하고, 그 결과에서만 읽는다 (프로토타입 오염 차단) */
   const env = flatten(parsed);
   const pFlat = flatten(parsed.p);
