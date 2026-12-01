@@ -137,3 +137,16 @@
   background: #fffdf7; border: 1px solid var(--line); border-radius: 10px; padding: 12px;
   word-break: break-all;
 }
+
+/* ============ 종이 · 수채 테마 덧입힘 ============ */
+.admin-stat { background: rgba(246, 227, 190, .45); border: 1.2px dashed rgba(169, 130, 47, .35); border-radius: 11px 14px 10px 13px; }
+.admin-stat b { font-family: var(--serif); letter-spacing: -.03em; }
+.kcard { background: rgba(246, 227, 190, .5); border: 1.3px dashed rgba(169, 130, 47, .4); border-radius: 13px 16px 12px 15px; }
+.kcard__t { font-family: var(--hand); font-size: 16px; font-weight: 400; color: #7c5a1c; }
+.kcard__v { font-family: var(--serif); letter-spacing: -.04em; }
+.funnel-row { border-bottom: 1px dashed rgba(59, 42, 30, .16); }
+.funnel-bar { background: rgba(59, 42, 30, .08); }
+.funnel-row__i { color: var(--tomato); }
+.stamp-mini-card { background: rgba(246, 227, 190, .45); border: 1.2px dashed rgba(169, 130, 47, .35); border-radius: 11px; }
+.sp-done__id { font-family: var(--latin); }
+.sp-help { background: rgba(246, 227, 190, .5); border: 1.3px dashed rgba(169, 130, 47, .4); border-radius: 12px; }

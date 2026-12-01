@@ -1,5 +1,6 @@
 import { $, $$, countdown, REDUCED, encodeGift, store, query, toast } from './core.js';
 import { treeSVG } from './tree.js';
+import { roomSceneSVG, plazaSceneSVG, plazaBandSVG, snowMoundSVG, nightSkylineSVG, envelopeSceneSVG } from './art.js';
 import { demoGift } from './letter.js';
 import { openPlans, openStampInfo, stampHTML } from './plans.js';
 import { promo } from './promos.js';
@@ -21,6 +22,8 @@ setHTML('#sH1', S.h1);
 setText('#sLead', S.lead);
 setText('#sCta1', S.cta1);
 setText('#sCta2', S.cta2);
+setText('#sCta1b', S.cta1);
+setText('#sCta2b', S.cta2);
 setText('#sNavCta', S.cta2);
 setHTML('#sPill1', `<span class="dot-live"></span> ${S.pill1}`);
 setText('#sSealCardSub', `${S.opening} 0시에 열립니다`);
@@ -32,6 +35,57 @@ setText('#sOpenLabel', S.openLabel);
 document.title = isGrad
   ? '디어모먼트 — 2027 졸업·새해 복주머니 편지'
   : '디어모먼트 — 한 사람을 위한 크리스마스 트리';
+
+/* ---------- illustrated scenes ---------- */
+function mountScene(sel, svg) {
+  const n = $(sel);
+  if (n) n.innerHTML = svg;
+}
+mountScene('#heroScene', roomSceneSVG({ p: 'hx' }));
+mountScene('#growScene', plazaSceneSVG({ p: 'gz' }));
+mountScene('#growMound', snowMoundSVG({ p: 'gm' }));
+mountScene('#sealScene', envelopeSceneSVG({ p: 'ev' }));
+mountScene('#closingScene', nightSkylineSVG({ p: 'cz' }));
+snow($('#closingSnow'), 28);
+
+/* ---------- paper reveals ---------- */
+const reveals = $$('.rise');
+if (REDUCED || !('IntersectionObserver' in window)) {
+  reveals.forEach((n) => n.classList.add('is-in'));
+} else {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('is-in');
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
+  reveals.forEach((n) => io.observe(n));
+}
+
+/* ---------- hero parallax (아주 살짝) ---------- */
+(function parallax() {
+  if (REDUCED) return;
+  const art = $('.hero__art');
+  const scene = $('#heroScene');
+  const tree = $('#heroTree');
+  if (!art || !scene || !tree || !window.matchMedia('(pointer: fine)').matches) return;
+  let raf2 = 0;
+  art.addEventListener('mousemove', (e) => {
+    const r = art.getBoundingClientRect();
+    const dx = (e.clientX - r.left) / r.width - 0.5;
+    const dy = (e.clientY - r.top) / r.height - 0.5;
+    cancelAnimationFrame(raf2);
+    raf2 = requestAnimationFrame(() => {
+      scene.style.transform = `translate(${(-dx * 7).toFixed(2)}px, ${(-dy * 5).toFixed(2)}px) scale(1.02)`;
+      tree.style.transform = `translateX(-50%) translate(${(dx * 5).toFixed(2)}px, ${(dy * 4).toFixed(2)}px)`;
+    });
+  });
+  art.addEventListener('mouseleave', () => {
+    scene.style.transform = '';
+    tree.style.transform = '';
+  });
+})();
 
 /* ---------- snow ---------- */
 function snow(host, n = 22) {
