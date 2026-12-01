@@ -244,6 +244,18 @@ export async function fileToPhoto(file, max = 460, quality = 0.66) {
   return { src: cv.toDataURL('image/jpeg', quality), w, h, bytes: Math.round(cv.toDataURL('image/jpeg', quality).length * 0.75) };
 }
 
+/* dataURL 길이 상한(문자 수)에 맞춰 단계적으로 줄인다. 서버는 오너먼트 사진을 12,000자까지만 보관한다. */
+export async function fileToPhotoWithin(file, maxChars, fallback = '') {
+  const tries = [[360, 0.62], [320, 0.56], [280, 0.52], [240, 0.46], [200, 0.42], [170, 0.38], [140, 0.34], [110, 0.3]];
+  let last = '';
+  for (const [m, q] of tries) {
+    const p = await fileToPhoto(file, m, q);
+    last = p.src;
+    if (p.src.length <= maxChars) return p.src;
+  }
+  return last && last.length <= maxChars ? last : fallback;
+}
+
 export function photoDataUrlLength(obj) {
   let n = 0;
   (obj.episodes || []).forEach(e => { if (e.photo) n += e.photo.length; });

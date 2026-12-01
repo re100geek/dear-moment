@@ -802,6 +802,15 @@ body.page-gift::after { opacity: .4; }
 .orn-card { background: transparent; border: 1px solid var(--line); border-radius: 0; padding: 14px 10px 12px; }
 .orn-card__name { font-size: 11.5px; }
 .orn-card__note { font-size: 10.5px; }
+.orn-card__photo {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+  margin: 0 0 8px;
+  border: 1px solid var(--line);
+  filter: saturate(.96);
+}
 .orn-card__lock { font-family: var(--mono); font-size: 8.5px; letter-spacing: .06em; }
 .orn-pick__btn { border-radius: 0; border: 1px solid var(--line-2); background: transparent; }
 .orn-pick__btn[aria-pressed='true'] { border-color: var(--ink); background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }

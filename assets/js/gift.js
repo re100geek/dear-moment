@@ -6,7 +6,7 @@
 
 import {
   $, $$, esc, hashGift, decodeGift, countdown, OPEN_AT, parseDate,
-  toast, sheet, copyText, shareLink, fileToPhoto, confettiBurst, REDUCED,
+  toast, sheet, copyText, shareLink, fileToPhoto, fileToPhotoWithin, confettiBurst, REDUCED,
   fmtDate, relLabel, query, todayISO
 } from './core.js';
 import { treeSVG, ornamentSVG, ORNAMENT_META, ORNAMENT_TYPES } from './tree.js';
@@ -306,13 +306,22 @@ function paintOrnaments() {
     name.className = 'orn-card__name';
     name.textContent = `${o.by || '친구'} · ${meta.name}`;
     const sub = document.createElement('p');
+    let photoEl = null;
     if (unlocked) {
+      if (o.photo) {
+        photoEl = document.createElement('img');
+        photoEl.className = 'orn-card__photo';
+        photoEl.src = o.photo;
+        photoEl.alt = `${o.by || '친구'}의 추억 사진`;
+        photoEl.loading = 'lazy';
+      }
       if (o.note) { sub.className = 'orn-card__note'; sub.textContent = o.note; }
     } else {
       sub.className = 'orn-card__lock';
       sub.textContent = opened ? '열쇠를 넣으면 보여요' : '25일에';
     }
     li.appendChild(icon); li.appendChild(name);
+    if (photoEl) li.appendChild(photoEl);
     if (sub.textContent) li.appendChild(sub);
     list.appendChild(li);
   });
@@ -866,8 +875,11 @@ function openOrnSheet() {
     inp.addEventListener('change', async () => {
       const f = inp.files && inp.files[0]; if (!f) return;
       try {
-        const p = await fileToPhoto(f, 380, 0.6);
-        photo = p.src;
+        toast('사진을 줄이는 중…', 1200);
+        /* 서버는 오너먼트 사진을 12,000자까지만 보관한다 — 넘치면 사진이 사라지고 장식만 남는다 */
+        const src = await fileToPhotoWithin(f, 11500, '');
+        if (!src) { toast('사진이 너무 커서 담지 못했어요'); return; }
+        photo = src;
         const slot = s.el.querySelector('#ornPhoto');
         slot.innerHTML = '';
         const img = document.createElement('img');

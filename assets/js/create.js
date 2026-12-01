@@ -259,7 +259,7 @@ function pickPhoto(i) {
     if (!file) return;
     try {
       toast('사진을 줄이는 중…', 900);
-      const p = await fileToPhoto(file, 460, 0.66);
+      const p = await fileToPhoto(file, 420, 0.6);
       state.episodes[i].photo = p.src;
       renderEps(); save();
       toast('사진을 담았어요');
@@ -576,6 +576,7 @@ $('#makeLink').addEventListener('click', async () => {
 
   /* ① 서버에 암호문을 맡기고 8자리 짧은 링크를 받는다. 실패하면 ② 기존 #gift= 링크로 폴백 */
   let published = null;
+  let publishErr = '';
   try {
     if (await apiAlive()) {
       btn.disabled = true;
@@ -593,6 +594,7 @@ $('#makeLink').addEventListener('click', async () => {
     }
   } catch (e) {
     published = null;
+    publishErr = (e && (e.status === 413 || e.code === 'payload_too_large')) ? 'too-large' : 'error';
   }
   btn.disabled = false; btn.textContent = old;
 
@@ -609,7 +611,7 @@ $('#makeLink').addEventListener('click', async () => {
     }
   } catch (e) {}
   track('create_complete', { giftId: shortId || gift.id });
-  openShare(url, gift, { shortId });
+  openShare(url, gift, { shortId, reason: shortId ? '' : publishErr });
 });
 
 function openShare(url, gift, meta = {}) {
@@ -638,7 +640,9 @@ function openShare(url, gift, meta = {}) {
         <button type="button" class="btn btn--sm btn--paper" id="copyKey">열쇠 복사</button>
       </div>
       <p class="share-note">링크를 공유하면 <b>1,000원 할인권</b>이 적립돼요. 받은 사람이 <b>나도 선물 만들기</b>를 누르면 그쪽에도 1,000원이 적용됩니다.</p>
-      ${!short ? '<p class="tiny" style="margin-top:10px">서버에 연결하지 못해 사진·편지가 링크 안에 담겼습니다. 일부 메신저는 긴 링크를 자를 수 있어요.</p>' : ''}
+      ${!short ? `<p class="tiny" style="margin-top:10px">${meta.reason === 'too-large'
+        ? '사진이 많아 이번 선물은 긴 링크로 만들었어요. 사진 수를 줄이면 8자리 짧은 링크로 만들 수 있습니다.'
+        : '서버에 연결하지 못해 사진·편지가 링크 안에 담겼습니다. 일부 메신저는 긴 링크를 자를 수 있어요.'}</p>` : ''}
     `,
     foot: `<a class="btn btn--ink btn--block" id="openMine" href="${short ? `gift.html?open=1225&id=${encodeURIComponent(meta.shortId)}` : `gift.html?open=1225#gift=${encodeURIComponent(url.split('#gift=')[1])}`}">내 트리 미리 열어보기</a>`
   });
