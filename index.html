@@ -4,13 +4,25 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://dear-moment-api.dearmoment.workers.dev; base-uri 'none'; object-src 'none';">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>디어모먼트 DearMoment — 한 사람에게 보내는 크리스마스 트리</title>
-<meta name="description" content="디어모먼트(DearMoment) — 사진 두 장과 기억 세 줄로 만드는 크리스마스 선물이에요. 링크를 받은 사람은 트리에 장식을 달고, 12월 25일에 편지가 열려요.">
-<meta property="og:title" content="디어모먼트 DearMoment — 한 사람에게 보내는 크리스마스 트리">
-<meta property="og:description" content="사진 두 장과 기억 세 줄로 3분이면 트리 하나가 완성돼요. 12월 25일에 편지가 열려요.">
+<title>디어모먼트 (DearMoment) — 크리스마스 디지털 선물 트리 · 편지</title>
+<meta name="description" content="한 사람에게 보내는 크리스마스 트리 선물. 사진 두 장과 기억 세 줄을 적으면 3분 만에 트리와 편지가 완성되고, 12월 25일 0시에 편지가 열려요.">
+<meta name="keywords" content="디어모먼트, DearMoment, 크리스마스 선물, 디지털 선물, 편지, 크리스마스 트리, 온라인 선물, 연말 선물, 추억 선물">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://dearmoment.pages.dev/">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="디어모먼트 DearMoment">
+<meta property="og:url" content="https://dearmoment.pages.dev/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="디어모먼트 (DearMoment) — 크리스마스 디지털 선물 트리 · 편지">
+<meta property="og:description" content="사진 두 장과 기억 세 줄로 3분이면 트리 하나가 완성돼요. 링크를 받은 사람이 장식을 달고, 12월 25일 0시에 편지가 열려요.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="디어모먼트 (DearMoment) — 크리스마스 디지털 선물 트리 · 편지">
+<meta name="twitter:description" content="사진 두 장과 기억 세 줄로 3분이면 트리 하나가 완성돼요. 12월 25일 0시에 편지가 열려요.">
 <meta name="twitter:site" content="@dearmoment_kr">
 <meta name="theme-color" content="#F7F6F2">
+<!-- 검색엔진 소유 확인 — 인증 코드를 받으면 아래 두 줄의 주석을 풀고 content 값만 바꿔 주세요.
+     Google Search Console: <meta name="google-site-verification" content="">
+     네이버 서치어드바이저: <meta name="naver-site-verification" content=""> -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F6F2'/%3E%3Cpath d='M16 5l6.4 10.4h-4.2L24 27H8l5.8-11.6H9.6z' fill='%232F7A4E'/%3E%3Ccircle cx='16' cy='4.6' r='1.9' fill='%23DE3B22'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/tree.css">
@@ -18,6 +30,60 @@
 <link rel="stylesheet" href="assets/css/home.css">
 <link rel="stylesheet" href="assets/css/extras.css">
 <link rel="stylesheet" href="assets/css/oil.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "디어모먼트 DearMoment",
+      "alternateName": "DearMoment",
+      "url": "https://dearmoment.pages.dev/",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "description": "사진 두 장과 기억 세 줄로 만드는 크리스마스 디지털 선물. 링크를 받은 사람이 트리에 장식을 달고, 12월 25일 0시에 편지가 열립니다.",
+      "featureList": ["기억 세 줄로 편지 자동 작성", "함께 채우는 크리스마스 트리", "12월 25일 봉인 해제", "둘만 보는 잠금"],
+      "offers": {
+        "@type": "Offer",
+        "price": "1900",
+        "priceCurrency": "KRW",
+        "description": "단건 프리미엄 (12월 특가)"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "사진은 어디에 저장되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "사진과 편지는 보내는 사람의 브라우저에서 암호화된 뒤 서버에 보관돼요. 열쇠는 브라우저 밖으로 나가지 않아서 서버도 내용을 읽을 수 없어요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "편지는 누가 쓰나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "적어주신 날짜, 장소, 기억, 별명만 읽고 써요. 없는 일은 만들지 않고, 어색한 문장은 직접 고칠 수 있어요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "선물 링크는 언제 열리나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "12월 25일 0시에 편지와 사진이 열려요. 그전까지는 누가 어떤 장식을 달았는지만 볼 수 있어요."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body class="page-home">
 

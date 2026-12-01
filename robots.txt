@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+# 개인 선물 페이지는 검색에 남기지 않는다 (메타 noindex 와 함께 막아 둔다)
+Disallow: /gift.html
+
+Sitemap: https://dearmoment.pages.dev/sitemap.xml
