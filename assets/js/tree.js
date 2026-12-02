@@ -137,6 +137,31 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
     </g>`;
   }
 
+  /* 전구 줄 — tier 경계를 따라 은은한 전구가 걸린다 (조명 줄 당기기와 연결) */
+  const lightStrings = (() => {
+    let out = '';
+    const rows = [
+      { y: TIP + STEP * 2.15, half: 178, n: 13, sag: 10 },
+      { y: TIP + STEP * 3.35, half: 238, n: 15, sag: 12 },
+      { y: TIP + STEP * 4.55, half: 296, n: 17, sag: 14 }
+    ];
+    rows.forEach((row, ri) => {
+      const x0 = CX - row.half, x1 = CX + row.half;
+      let d = `M${r(x0)},${r(row.y)}`;
+      d += ` Q${r(CX)},${r(row.y + row.sag * 2.2)} ${r(x1)},${r(row.y)}`;
+      out += `<path d="${d}" fill="none" stroke="#B08A3E" stroke-width="1.1" opacity=".28"/>`;
+      for (let i = 0; i < row.n; i++) {
+        const t = (i + 0.5) / row.n;
+        const x = x0 + (x1 - x0) * t;
+        const y = row.y + Math.sin(Math.PI * t) * row.sag * 1.05;
+        const ld = ((i * 7 + ri * 11) % 23) / 10;
+        out += `<circle class="xmas-light halo" cx="${r(x)}" cy="${r(y)}" r="6.4" style="--ld:${ld}s"/>`;
+        out += `<circle class="xmas-light" cx="${r(x)}" cy="${r(y)}" r="2.4" style="--ld:${ld}s"/>`;
+      }
+    });
+    return `<g class="lights" aria-hidden="true">${out}</g>`;
+  })();
+
   /* trunk */
   const trunk = `<g class="trunk">
     <path d="M${CX - 22},${BASE - 46} L${CX + 22},${BASE - 46} L${CX + 27},${BASE + 30} L${CX - 27},${BASE + 30} Z" fill="${P.brown}" stroke="${P.brownDark}" stroke-width="2.4" stroke-linejoin="round"/>
@@ -209,6 +234,20 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
     return `<g class="crumbs">${s}</g>`;
   })();
 
+  /* empty-state — 장식이 없을 때 점선 자리 3개 */
+  const emptyHints = (() => {
+    if (ornaments.length) return '';
+    let out = '';
+    const picks = slots.filter((s0) => s0.tier >= 2 && s0.tier <= 4).slice(0, 3);
+    picks.forEach((s0) => {
+      out += `<g class="orn-hint-wrap" transform="translate(${r(s0.x)},${r(s0.y - 6)}) rotate(${r(s0.rot)})" aria-hidden="true">
+        <circle class="orn-hint" cx="0" cy="0" r="17"/>
+        <path class="orn-hint-mark" d="M0,-7V7M-7,0H7" stroke-linecap="round"/>
+      </g>`;
+    });
+    return `<g class="orn-hints">${out}</g>`;
+  })();
+
   /* ornaments */
   const list = ornaments.slice(0, 40);
   let ornMarkup = '';
@@ -218,7 +257,7 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
     const x = s.x + ring * 12 * (idx % 2 ? 1 : -1);
     const y = s.y + ring * 10;
     const delay = animate ? (idx < 16 ? idx * 0.07 : 0) : 0;
-    ornMarkup += `<g class="orn-wrap" data-orn="${idx}" style="--delay:${delay.toFixed(2)}s" transform="translate(${r(x)},${r(y)}) rotate(${r(s.rot)}) scale(${r(s.scale * 0.92)})">
+    ornMarkup += `<g class="orn-wrap${o.photo ? ' has-photo' : ''}" data-orn="${idx}" style="--delay:${delay.toFixed(2)}s" transform="translate(${r(x)},${r(y)}) rotate(${r(s.rot)}) scale(${r(s.scale * 0.92)})">
         <title>${esc((o.by || '친구') + ' · ' + (ORNAMENT_META[o.type] || ORNAMENT_META.bauble).name)}</title>
         <path d="M0,-24V-8" stroke="#B08A3E" stroke-width="1.4" opacity=".65"/>
         <g class="orn">${ornamentArt(o.type, idx)}</g>
@@ -244,10 +283,11 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
       ${trunk}
       <g class="foliage">${tiers}</g>
       ${star}
+      ${lightStrings}
       ${baubles}
       ${crumbs}
       ${gifts}
-      <g class="ornaments">${ornMarkup}</g>
+      <g class="ornaments">${ornMarkup}${emptyHints}</g>
     </g>
   </svg>`;
 }

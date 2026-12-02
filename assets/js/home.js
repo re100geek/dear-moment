@@ -7,6 +7,7 @@ import { season, seasonNow, pouchSVG, seasonOpenAt } from './season.js';
 import { track, openAdmin } from './analytics.js';
 import { openSupport } from './support.js';
 import { seal } from './lock.js';
+import { envelopeSVG } from './stationery.js';
 
 /* ---------- season ---------- */
 const S = season();
@@ -23,7 +24,6 @@ setText('#sCta1', S.cta1);
 setText('#sCta2', S.cta2);
 setText('#sCta1b', S.cta1);
 setText('#sCta2b', S.cta2);
-setText('#sNavCta', S.cta2);
 setHTML('#sPill1', `<span class="dot-live"></span> ${S.pill1}`);
 setText('#sSealCardSub', `${S.opening} 0시에 열려요`);
 setText('#sBarOpen', `${S.opening} 0시 개봉`);
@@ -121,24 +121,31 @@ const onScroll = () => nav.classList.toggle('is-stuck', window.scrollY > 8);
 window.addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
-/* ---------- grow slider ---------- */
+/* ---------- grow slider (랜딩 다이어트로 제거됨 · 남아 있으면 동작) ---------- */
 const range = $('#growRange');
 const growHost = $('#growTree');
-snow($('#growSnow'), 16);
-const growTypes = ['bauble', 'bell', 'sock', 'ribbon', 'star', 'gift', 'snow', 'candy', 'bauble', 'sock', 'bell', 'ribbon'];
-let raf = 0;
-function renderGrow() {
-  const n = +range.value;
-  $('#growCount').textContent = n;
-  range.style.setProperty('--p', (n / (+range.max || 12)) * 100 + '%');
-  const list = growTypes.slice(0, n).map(t => ({ type: t, by: '친구' }));
-  growHost.innerHTML = treeSVG({ ornaments: list, seed: 'grow', animate: false });
+if (range && growHost) {
+  snow($('#growSnow'), 16);
+  const growTypes = ['bauble', 'bell', 'sock', 'ribbon', 'star', 'gift', 'snow', 'candy', 'bauble', 'sock', 'bell', 'ribbon'];
+  let raf = 0;
+  const renderGrow = () => {
+    const n = +range.value;
+    const countEl = $('#growCount');
+    if (countEl) countEl.textContent = n;
+    range.style.setProperty('--p', (n / (+range.max || 12)) * 100 + '%');
+    const list = growTypes.slice(0, n).map(t => ({ type: t, by: '친구' }));
+    growHost.innerHTML = treeSVG({ ornaments: list, seed: 'grow', animate: false });
+  };
+  range.addEventListener('input', () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(renderGrow);
+  });
+  renderGrow();
 }
-range.addEventListener('input', () => {
-  cancelAnimationFrame(raf);
-  raf = requestAnimationFrame(renderGrow);
-});
-renderGrow();
+
+/* ---------- 봉인 봉투 일러스트 ---------- */
+const envHost = $('#sealEnvelope');
+if (envHost) envHost.innerHTML = envelopeSVG({ to: '지우에게', width: 520, id: 'home-env' });
 
 /* ---------- plans ---------- */
 $$('[data-open-plans]').forEach(btn => {

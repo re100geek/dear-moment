@@ -18,6 +18,15 @@ import { track } from './analytics.js';
 import { openSupport } from './support.js';
 import { isEnvelope, decodeEnvelope, unseal, patchPublic, publicPart, lockInfo, normalizeSecret } from './lock.js';
 import { getGift, unlockGift, addOrnament, getOrnaments } from './api.js';
+import { holdToConfirm } from './hold.js';
+import { ringCounter } from './ring.js';
+import { downloadOpenIcs } from './ics.js';
+import { mountLetterBook } from './letterbook.js';
+import { initPullCord } from './lights.js';
+import { openLightbox } from './lightbox.js';
+import { dailyPick, dailyAdded, markDaily, nextMidnight, timeLeft } from './daily.js';
+import { snowBurst } from './snow.js';
+import { waxSealSVG } from './stationery.js';
 
 const LOCK_MAX_TRIES = 5;
 const LOCK_COOLDOWN_MS = 30000;
@@ -31,6 +40,10 @@ let revealSeen = false;
 let shortId = '';        /* ?id= 짧은 링크 */
 let cooldownUntil = 0;   /* 서버 429 대기 */
 let pollTimer = null;
+let letterBook = null;
+let dailyTimer = null;
+let openHold = null;
+let lights = null;
 
 /* ---------------- boot ---------------- */
 (async function boot() {
@@ -120,6 +133,10 @@ function finishBoot() {
   if (gift.plan === 'free') document.body.classList.add('is-free');
   $('#loading').hidden = true;
   $('#page').hidden = false;
+
+  paintSeals();
+  paintCalendar();
+  paintDaily();
 
   if (opened) {
     showOpened({ animate: false });
@@ -288,7 +305,7 @@ function paintTree(newIndex = -1) {
   const ornCount = (gift.ornaments || []).length;
   $('#treeCap').textContent = ornCount
     ? `장식 ${ornCount}개 · ${who.size}명이 함께`
-    : '아직 비어 있는 트리예요';
+    : '아직 비어 있는 트리예요 · 첫 장식을 달면 여기서부터 자라요';
   const pill = $('#ddayPill');
   const od = parseDate(gift.openAt) || OPEN_AT;
   if (opened) pill.textContent = `열림 · ${String(od.getMonth() + 1).padStart(2, '0')}.${String(od.getDate()).padStart(2, '0')}`;
@@ -307,6 +324,7 @@ function paintOrnaments() {
     const meta = ORNAMENT_META[o.type] || ORNAMENT_META.bauble;
     const li = document.createElement('li');
     li.className = 'orn-card';
+    li.dataset.i = String((gift.ornaments || []).indexOf(o));
     const icon = document.createElement('div');
     icon.className = 'orn-card__icon';
     icon.innerHTML = `<svg viewBox="-24 -30 48 60" aria-hidden="true">${ornamentSVG(o.type)}</svg>`;
@@ -338,6 +356,119 @@ function paintOrnaments() {
     : unlocked
       ? `${orns.length}개의 장식이 걸려 있어요.`
       : `${orns.length}개의 장식이 걸려 있어요. 한마디와 사진은 잠겨 있어요.`;
+}
+
+
+/* ---------------- 밀납 봉인 · 종이 소품 ---------------- */
+function giftKey() { return shortId || gift.id || 'x'; }
+
+function sealId(prefix) { return `${prefix}-${shortId || gift.id || 'x'}`.replace(/[^a-zA-Z0-9_-]/g, ''); }
+
+function paintSeals() {
+  const sticker = document.querySelector('.sealcard__sticker');
+  if (sticker && !sticker.querySelector('svg.waxseal')) {
+    sticker.innerHTML = waxSealSVG({ size: 58, id: sealId('card') });
+    sticker.style.background = 'none';
+    sticker.style.boxShadow = 'none';
+  }
+  const letterSeal = document.querySelector('#letterSeal');
+  if (letterSeal && !letterSeal.querySelector('svg.waxseal')) {
+    letterSeal.innerHTML = waxSealSVG({ size: 34, id: sealId('letter') });
+  }
+  const cineSeal = document.querySelector('.env__seal-wax');
+  if (cineSeal && !cineSeal.querySelector('svg.waxseal')) {
+    cineSeal.innerHTML = waxSealSVG({ size: 66, id: sealId('cine') });
+    cineSeal.style.background = 'none';
+    cineSeal.style.boxShadow = 'none';
+  }
+}
+
+
+function renderLetter(paras, animate) {
+  const body = $('#letterBody');
+  if (!body) return;
+  if (letterBook) { try { letterBook.destroy(); } catch (e) {} letterBook = null; }
+  body.classList.toggle('anim', animate && !REDUCED);
+  const lines = window.matchMedia('(max-width: 560px)').matches ? 11 : 12;
+  try {
+    letterBook = mountLetterBook(body, paras, { id: gift.id || shortId, lines });
+  } catch (e) {
+    /* 페이지 나누기가 실패해도 편지는 읽을 수 있어야 한다 */
+    body.innerHTML = '';
+    paras.forEach((p, i) => {
+      const node = document.createElement('p');
+      node.className = p.cls || '';
+      node.style.setProperty('--i', String(i));
+      node.textContent = p.text;
+      body.appendChild(node);
+    });
+  }
+}
+
+/* ---------------- 개봉일 캘린더 (.ics) ---------------- */
+function paintCalendar() {
+  const card = $('#calCard');
+  const btn = $('#calBtn');
+  if (!card || !btn || !gift) return;
+  card.hidden = false;
+  const id = giftKey();
+  let saved = false;
+  try { saved = localStorage.getItem('hangru.ics.' + id) === '1'; } catch (e) {}
+  if (saved) { btn.textContent = '캘린더에 넣었어요'; btn.disabled = true; }
+  btn.addEventListener('click', () => {
+    try {
+      downloadOpenIcs({ to: gift.to, from: gift.from, id, date: gift.openAt || '2026-12-25' });
+      btn.textContent = '캘린더에 넣었어요';
+      btn.disabled = true;
+      try { localStorage.setItem('hangru.ics.' + id, '1'); } catch (e) {}
+      toast('캘린더 파일을 내려받았어요');
+    } catch (e) { toast('캘린더 파일을 만들지 못했어요'); }
+  }, { once: true });
+}
+
+/* ---------------- 오늘의 장식 ---------------- */
+function currentDaily() {
+  return dailyPick(giftKey(), ORNAMENT_TYPES);
+}
+
+function paintDaily() {
+  const host = $('#dailyOrn');
+  if (!host || !gift) return;
+  const gid = giftKey();
+  const pick = currentDaily();
+  const added = dailyAdded(gid);
+  host.hidden = false;
+  host.classList.toggle('is-done', added);
+  const art = $('#dailyArt');
+  if (art) art.innerHTML = `<svg viewBox="-24 -30 48 60" aria-hidden="true">${ornamentSVG(pick.type, 3)}</svg>`;
+  const meta = ORNAMENT_META[pick.type] || ORNAMENT_META.bauble;
+  $('#dailyName').textContent = `${meta.name} 하나`;
+  const btn = $('#dailyBtn');
+  btn.textContent = added ? '오늘은 달았어요' : '오늘의 장식 달기';
+  btn.disabled = added;
+  const desc = $('#dailyDesc');
+  const update = () => {
+    const left = nextMidnight().getTime() - Date.now();
+    if (left <= 1000) { paintDaily(); return; }
+    desc.textContent = added
+      ? `다음 장식까지 ${timeLeft(left)}`
+      : `자정이 지나면 다음 장식이 열려요 · ${timeLeft(left)}`;
+  };
+  update();
+  clearInterval(dailyTimer);
+  dailyTimer = setInterval(update, 30000);
+}
+
+function openOrnLightbox(o) {
+  if (!o) return;
+  const meta = ORNAMENT_META[o.type] || ORNAMENT_META.bauble;
+  openLightbox({
+    photo: o.photo || '',
+    name: o.by || '친구',
+    note: o.note || '',
+    typeName: meta.name,
+    artSVG: `<svg viewBox="-24 -30 48 60" aria-hidden="true">${ornamentSVG(o.type || 'bauble', 1)}</svg>`
+  });
 }
 
 /* ---------------- countdown ---------------- */
@@ -375,18 +506,11 @@ function showOpened({ animate = true } = {}) {
   paintOrnaments();
 
   const letter = normalizeLetter(gift.letter && gift.letter.trim() ? gift.letter : buildLetter(gift), gift.from || '');
-  const paras = letter.split(/\n+/).map(p => p.trim()).filter(Boolean);
-  const body = $('#letterBody');
-  body.classList.toggle('anim', animate && !REDUCED);
-  body.innerHTML = '';
-  paras.forEach((p, i) => {
-    const node = document.createElement('p');
-    node.style.setProperty('--i', String(i));
-    if (/^[—–-]\s/.test(p)) node.className = 'is-sign';
-    else if (/^P\.?\s?S\.?/i.test(p)) node.className = 'is-ps';
-    node.textContent = p;
-    body.appendChild(node);
-  });
+  const paras = letter.split(/\n+/).map(p => p.trim()).filter(Boolean).map(p => ({
+    text: p,
+    cls: /^[—–-]\s/.test(p) ? 'is-sign' : (/^P\.?\s?S\.?/i.test(p) ? 'is-ps' : '')
+  }));
+  renderLetter(paras, animate);
   $('#letterTo').textContent = addressOf(gift) + '에게';
 
   const tl = $('#timeline');
@@ -426,6 +550,7 @@ function showOpened({ animate = true } = {}) {
     tl.appendChild(li);
   });
 
+  if (animate && !REDUCED) snowBurst({ id: giftKey() });
   renderQuiz();
   $('#musicBtn').hidden = false;
   if (gift.plan === 'free') $('#musicBtn').classList.add('is-locked');
@@ -647,10 +772,10 @@ function showCine() {
   c.classList.remove('is-play', 'is-break', 'is-open', 'is-up', 'is-done', 'is-pop');
   const intro = $('#cineIntro');
   if (intro) intro.hidden = false;
-  if (!cineBound) {
-    cineBound = true;
-    $('#openGift').addEventListener('click', startOpen);
-    c.addEventListener('click', (e) => { if (e.target === c) startOpen(); });
+  if (openHold) {
+    openHold.reset();
+    const ring = $('.cine__seal-ring');
+    if (ring) ring.style.opacity = '';
   }
 }
 
@@ -685,7 +810,7 @@ function playCutscene(then) {
       c.classList.remove('is-play', 'is-break', 'is-open', 'is-up', 'is-done', 'is-pop');
       c.hidden = true;
       then && then();
-      burstCenter();
+      snowBurst({ id: giftKey() });
     }, CINE.end);
   }, CINE.pop);
 }
@@ -901,6 +1026,50 @@ function burstCenter() {
 /* ---------------- interactions ---------------- */
 function bind() {
   $('#shareBtn').addEventListener('click', shareGift);
+
+  /* 개봉 — 꾹 눌러서 확인(1,200ms). 손을 떼면 원복 */
+  openHold = holdToConfirm($('#openGift'), {
+    duration: 1200,
+    wrap: false,
+    labels: { success: '열었어요' },
+    onComplete: async () => {
+      openHold.success('열었어요');
+      await new Promise(r => setTimeout(r, 220));
+      startOpen();
+    }
+  });
+
+  /* 조명 줄 — 당기면 트리 전구가 꺼지고 켜진다 */
+  const cord = $('#pullCord');
+  if (cord) {
+    lights = initPullCord({
+      cord,
+      stage: $('#stage'),
+      storageKey: 'hangru.lights.' + giftKey()
+    });
+  }
+
+  /* 트리에 달린 사진 장식 — 열쇠로 연 뒤에만 확대 */
+  const treeHost = $('#treeHost');
+  if (treeHost) treeHost.addEventListener('click', (e) => {
+    if (!unlocked) return;
+    const wrap = e.target.closest('.orn-wrap');
+    if (!wrap) return;
+    const o = (gift.ornaments || [])[+wrap.dataset.orn];
+    if (o && o.photo) openOrnLightbox(o);
+  });
+  const ornListEl = $('#ornList');
+  if (ornListEl) ornListEl.addEventListener('click', (e) => {
+    const img = e.target.closest('.orn-card__photo');
+    if (!img) return;
+    const li = img.closest('.orn-card');
+    const o = (gift.ornaments || [])[+(li && li.dataset.i)];
+    if (o) openOrnLightbox(o);
+  });
+
+  /* 오늘의 장식 — 하루 1개 해금 */
+  const dailyBtn = $('#dailyBtn');
+  if (dailyBtn) dailyBtn.addEventListener('click', () => openOrnSheet({ daily: currentDaily() }));
   $('#previewBtn').addEventListener('click', () => {
     delSession('hangru.revealed.' + (gift.id || shortId || 'x'));
     if (shortId) {
@@ -968,20 +1137,24 @@ async function shareGift() {
 }
 
 /* ---------------- ornament sheet ---------------- */
-function openOrnSheet() {
-  let type = ORNAMENT_TYPES[Math.floor(Math.random() * ORNAMENT_TYPES.length)];
+function openOrnSheet(opts = {}) {
+  const daily = opts.daily || null;
+  let type = daily ? daily.type : ORNAMENT_TYPES[Math.floor(Math.random() * ORNAMENT_TYPES.length)];
   let photo = '';
   const s = sheet({
-    title: '내 추억 오너먼트 달기',
+    title: daily ? '오늘의 장식 달기' : '내 추억 오너먼트 달기',
     body: `
-      <p class="tiny" style="margin-bottom:14px">트리에 장식 하나가 늘어나요. 사진과 한마디는 열쇠를 가진 사람만 볼 수 있어요.</p>
+      <p class="tiny" style="margin-bottom:14px">${daily ? '오늘 열린 장식이에요. 달면 내일 자정에 또 하나 열려요.' : '트리에 장식 하나가 늘어나요. 사진과 한마디는 열쇠를 가진 사람만 볼 수 있어요.'}</p>
       <div class="field">
         <label class="label" for="ornBy">이름 <span class="hint">트리에 이 이름으로 걸려요</span></label>
         <input class="input" id="ornBy" type="text" maxlength="12" placeholder="예) 하늘" autocomplete="off">
       </div>
       <div class="field">
-        <label class="label" for="ornNote">한마디 <span class="hint">선택 · 개봉 후 공개</span></label>
-        <textarea class="textarea" id="ornNote" maxlength="80" placeholder="지우야, 그날 빵 반쪽은 진짜 컸다." style="min-height:78px"></textarea>
+        <label class="label" for="ornNote">한마디 <span class="hint">선택 · 40자 · 개봉 후 공개</span></label>
+        <div class="note-wrap">
+          <textarea class="textarea" id="ornNote" maxlength="40" placeholder="지우야, 그날 빵 반쪽은 진짜 컸다." style="min-height:78px"></textarea>
+          <span class="ringcount" id="ornNoteRing" role="img" aria-label="한마디 글자수"></span>
+        </div>
       </div>
       <div class="field">
         <span class="label">장식 고르기</span>
@@ -998,6 +1171,13 @@ function openOrnSheet() {
     foot: `<button type="button" class="btn btn--ink btn--block" id="ornSave">트리에 달기</button>`
   });
 
+  const noteEl = s.el.querySelector('#ornNote');
+  const noteRingEl = s.el.querySelector('#ornNoteRing');
+  if (noteEl && noteRingEl) {
+    const noteRing = ringCounter(noteRingEl, { max: 40, warn: 0.9, size: 22, srLabel: '한마디' });
+    noteRing.set(noteEl.value.length);
+    noteEl.addEventListener('input', () => noteRing.set(noteEl.value.length));
+  }
   s.el.querySelector('#ornPick').addEventListener('click', e => {
     const b = e.target.closest('[data-t]'); if (!b) return;
     type = b.dataset.t;
@@ -1043,6 +1223,7 @@ function openOrnSheet() {
         s.close();
         paintTree(gift.ornaments.length - 1);
         paintOrnaments();
+        if (daily) { markDaily(giftKey()); paintDaily(); }
         $('#ornaments').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'center' });
         toast(`${ORNAMENT_META[type].name}을 달았어요 · 함께 ${d.count}개`);
         track('ornament_add', { giftId: shortId });
@@ -1060,6 +1241,7 @@ function openOrnSheet() {
     s.close();
     paintTree(gift.ornaments.length - 1);
     paintOrnaments();
+    if (daily) { markDaily(giftKey()); paintDaily(); }
     $('#ornaments').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'center' });
     toast(`${ORNAMENT_META[type].name}을 달았어요`);
     const url = await currentUrl();

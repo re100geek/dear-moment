@@ -19,7 +19,7 @@
 <meta name="twitter:title" content="트리 만들기 — 디어모먼트 (DearMoment)">
 <meta name="twitter:description" content="받는 사람과 기억 세 줄만 적으면 3분 만에 트리와 편지가 만들어져요.">
 <meta name="twitter:site" content="@dearmoment_kr">
-<meta name="theme-color" content="#F7F6F2">
+<meta name="theme-color" content="#FCFBFA">
 <!-- 검색엔진 소유 확인 — 인증 코드를 받으면 content 값만 바꿔 주세요.
      대표 주소는 https://dearmoment-web.dearmoment.workers.dev/ (Cloudflare Workers Static Assets).
      canonical·og:url·JSON-LD url·sitemap.xml·robots.txt 는 모두 이 주소를 가리킨다.
@@ -34,6 +34,9 @@
 <link rel="stylesheet" href="assets/css/create.css">
 <link rel="stylesheet" href="assets/css/extras.css">
 <link rel="stylesheet" href="assets/css/oil.css">
+<link rel="stylesheet" href="assets/css/theme-milky.css">
+<link rel="stylesheet" href="assets/css/round.css">
+<link rel="stylesheet" href="assets/css/motion-ux.css">
 </head>
 <body class="page-create">
 
@@ -168,10 +171,13 @@
           <span id="letterTo">지우에게</span>
           <span class="letter-paper__mark">DearMoment</span>
         </div>
-        <textarea id="letterText" class="letter-edit" spellcheck="false" aria-label="편지 본문"></textarea>
+        <textarea id="letterText" class="letter-edit" spellcheck="false" aria-label="편지 본문" maxlength="600"></textarea>
         <div class="letter-paper__foot">
-          <span class="tiny" id="letterCount">0자</span>
           <button type="button" class="link-btn" id="restoreLetter">처음 편지로 되돌리기</button>
+          <span class="letter-count">
+            <span class="sr-only" id="letterCount">0자</span>
+            <span class="ringcount" id="letterRing" role="img" aria-label="편지 글자수"></span>
+          </span>
         </div>
       </div>
 
@@ -241,6 +247,7 @@
         <h3 class="publish__t">이제 링크만 보내면 돼요</h3>
         <p class="publish__d">받는 사람은 트리에 장식을 달 수 있고, 12월 25일 0시에 편지가 열려요.</p>
         <button type="button" class="btn btn--block publish__btn" id="makeLink">선물 링크 만들기</button>
+        <p class="holdcap" id="makeLinkCap">꾹 눌러서 봉인해요</p>
       </div>
 
       <div class="wiz__actions">

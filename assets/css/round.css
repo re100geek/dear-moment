@@ -1,0 +1,55 @@
+/* 디어모먼트 — 오일파스텔 레이어 뒤의 라운드 토큰 */
+:root {
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 16px;
+  --r-xl: 18px;
+  --r-pill: 12px;
+  --r-btn: 14px;
+  --r-sheet: 20px;
+}
+
+:focus-visible { border-radius: var(--r-s); }
+
+.panel, .letter-paper, .quiz-preview, .lockbox, .publish, .sealcard,
+.sealed__card, .lockcard, .vletter, .pcard, .promo-card, .price-group,
+.hero__plate, .pcard--wide, .lbox__card {
+  border-radius: var(--r-xl);
+}
+
+.tl__card, .q-card, .q-result, .orn-card, .mem-tip, .ep, .calcard,
+.daily, .lbook-nav, .pricebar, .letter-trust, .share-lock, .share-url,
+.pat-sum, .stage, .gstage, .grow, .cinema {
+  border-radius: var(--r-l);
+}
+
+.input, .textarea, .select, .datefield, .photo-slot, .chip, .plan-chip,
+.stage__pill, .switch, .switch__track, .qp, .quiz-preview .qp, .q-input,
+.q-opt, .lock-input, .share-plan, .orn-pick__btn, .wizsteps li,
+.wizsteps__pill, .countdown, .tl__photo, .orn-card__photo, .ep__photo {
+  border-radius: var(--r-m);
+}
+
+.badge, .tool-badge, .toast, .pcard__flag, .pcard__cut, .genbar__note,
+.qp__opt, .photo-slot img {
+  border-radius: var(--r-s);
+}
+
+.btn { border-radius: var(--r-btn); }
+.btn--sm, .share-actions .btn { border-radius: var(--r-m); }
+
+.sheet { border-radius: var(--r-sheet) var(--r-sheet) 0 0; }
+.sheet-grip { width: 44px; height: 5px; border-radius: 99px; }
+
+/* oil.css가 각지게 만든 아이콘도 원형으로 복원한다. */
+.sealcard__sticker, .lockbox__ico, .lockcard__ico, .icon-btn, .sheet-x,
+.tl__dot, .photo-slot__x, .pcard__icon, .switch__dot {
+  border-radius: 50%;
+}
+
+.photo-slot, .tl__photo, .orn-card__photo, .ep__photo { overflow: hidden; }
+
+@supports (corner-shape: squircle) {
+  .panel, .sealcard, .lockcard, .vletter, .pcard, .sheet,
+  .calcard, .daily, .lbox__card { corner-shape: squircle; }
+}

@@ -10,6 +10,9 @@ import { track } from './analytics.js';
 import { seasonNow, seasonOpenAt } from './season.js';
 import { seal, publicPart } from './lock.js';
 import { apiAlive, createGift } from './api.js';
+import { holdToConfirm } from './hold.js';
+import { ringCounter } from './ring.js';
+import { downloadOpenIcs } from './ics.js';
 
 /* ---------------- state ---------------- */
 function blankEp() { return { date: '', text: '', photo: '', place: '' }; }
@@ -335,6 +338,12 @@ function go(n) {
   $('#wizBar').style.transform = 'scaleX(' + (n === 1 ? .33 : n === 2 ? .66 : 1) + ')';
   moveStepPill();
   if (n === 3) {
+    try {
+      if (!sessionStorage.getItem('hangru.hold.demo')) {
+        sessionStorage.setItem('hangru.hold.demo', '1');
+        setTimeout(() => makeHold.demo(), 700);
+      }
+    } catch (e) {}
     if (state.letter) { ta.value = state.letter; autosize(); }
     else if (genStatus) { genStatus.textContent = '받는 사람 · 관계 · 말투 · 기억 세 줄로 편지를 써요.'; }
     paintLetterMeta();
@@ -347,6 +356,7 @@ $$('[data-prev]').forEach(b => b.addEventListener('click', () => go(+b.dataset.p
 
 /* ---------------- step 3 : letter ---------------- */
 const ta = $('#letterText');
+const letterRing = ringCounter($('#letterRing'), { max: 600, warn: 0.9, size: 26, srLabel: '편지' });
 
 function autosize() {
   ta.style.height = 'auto';
@@ -363,6 +373,7 @@ function paintLetterMeta() {
     badge.classList.remove('is-warn');
   }
   $('#letterCount').textContent = `${ta.value.replace(/\s/g, '').length}자`;
+  if (letterRing) letterRing.set(ta.value.length);
   paintLetterTo();
 
   /* 적어 주신 기억만 썼다는 신뢰 문구 — 편지가 있을 때만 보인다 */
@@ -596,17 +607,25 @@ function collect() {
   };
 }
 
-$('#makeLink').addEventListener('click', async () => {
-  if (!state.to || !state.from) { toast('이름을 먼저 적어주세요'); go(1); return; }
-  if (!filledEps().length) { toast('기억을 한 줄은 적어주세요'); go(2); return; }
-  if (!validateLock()) return;
+/* 봉인 — 꾹 눌러서 확인(900ms) → 스피너 → 초록 체크 → 링크 시트 */
+function canPublish() {
+  if (!state.to || !state.from) { toast('이름을 먼저 적어주세요'); go(1); return false; }
+  if (!filledEps().length) { toast('기억을 한 줄은 적어주세요'); go(2); return false; }
+  if (!validateLock()) return false;
+  return true;
+}
+
+const makeHold = holdToConfirm($('#makeLink'), {
+  duration: 900,
+  beforeStart: canPublish,
+  onComplete: () => publishGift(makeHold)
+});
+
+async function publishGift(hold) {
   state.letter = ta.value;
   const gift = collect();
 
-  const btn = $('#makeLink');
-  const old = btn.textContent;
-  btn.disabled = true;
-  btn.textContent = '암호화하는 중…';
+  hold.setBusy('암호화하는 중…');
   let code;
   try {
     code = await seal(gift, {
@@ -616,19 +635,18 @@ $('#makeLink').addEventListener('click', async () => {
       answer: $('#qAnswer').value.trim()
     });
   } catch (e) {
-    btn.disabled = false; btn.textContent = old;
+    hold.fail('다시 시도');
     toast('암호화에 실패했어요. 다시 시도해 주세요.');
+    setTimeout(() => hold.reset(), 1000);
     return;
   }
-  btn.disabled = false; btn.textContent = old;
 
   /* ① 서버에 암호문을 맡기고 8자리 짧은 링크를 받는다. 실패하면 ② 기존 #gift= 링크로 폴백 */
   let published = null;
   let publishErr = '';
   try {
     if (await apiAlive()) {
-      btn.disabled = true;
-      btn.textContent = '서버에 올리는 중…';
+      hold.setBusy('서버에 올리는 중…');
       published = await createGift({
         publicData: publicPart(gift),
         encryptedPayload: code,
@@ -644,7 +662,6 @@ $('#makeLink').addEventListener('click', async () => {
     published = null;
     publishErr = (e && (e.status === 413 || e.code === 'payload_too_large')) ? 'too-large' : 'error';
   }
-  btn.disabled = false; btn.textContent = old;
 
   const base = location.href.replace(/create\.html.*$/, '').replace(/index\.html.*$/, '');
   const shortId = published && published.id ? String(published.id) : '';
@@ -659,8 +676,12 @@ $('#makeLink').addEventListener('click', async () => {
     }
   } catch (e) {}
   track('create_complete', { giftId: shortId || gift.id });
+
+  hold.success('봉인했어요');
+  await new Promise(r => setTimeout(r, 460));
+  hold.reset();
   openShare(url, gift, { shortId, reason: shortId ? '' : publishErr });
-});
+}
 
 function openShare(url, gift, meta = {}) {
   const short = !!meta.shortId;
@@ -691,6 +712,16 @@ function openShare(url, gift, meta = {}) {
       <div class="share-url" id="shareUrl">${esc(url)}</div>
       <div class="share-meta"><span>${short ? '짧은 링크 · 서버 저장됨' : `링크 무게 · ${weight} (${kb}KB)`}</span><span>사진 ${photoCount()}장</span></div>
       ${planLine}
+      <div class="calcard" id="calCard">
+        <span class="calcard__ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/><path d="M9 14.2l2 2 4-4"/></svg>
+        </span>
+        <div class="calcard__t">
+          <b>12월 25일 0시 개봉 알림을 캘린더에 넣어 둘까요?</b>
+          <span>받는 분과 나, 둘 다 잊지 않게요.</span>
+        </div>
+        <button type="button" class="btn btn--sm btn--paper" id="calBtn">캘린더에 넣기</button>
+      </div>
       <div class="share-actions">
         <button type="button" class="btn btn--ink" id="copyLink">링크 복사</button>
         <button type="button" class="btn btn--paper" id="nativeShare">공유하기</button>
@@ -742,6 +773,15 @@ function openShare(url, gift, meta = {}) {
       ? `디어모먼트 열쇠: ${$('#pin1').value}`
       : `디어모먼트 열쇠 — 질문: ${$('#qText').value.trim()} / 정답: ${$('#qAnswer').value.trim()}`;
     try { await copyText(label); toast('열쇠를 복사했어요'); } catch (e) { toast('복사하지 못했어요'); }
+  });
+  const calBtn = s.el.querySelector('#calBtn');
+  if (calBtn) calBtn.addEventListener('click', () => {
+    try {
+      downloadOpenIcs({ to: gift.to, from: gift.from, id: gift.id, date: gift.openAt });
+      calBtn.textContent = '캘린더에 넣었어요';
+      calBtn.disabled = true;
+      toast('캘린더 파일을 내려받았어요');
+    } catch (e) { toast('캘린더 파일을 만들지 못했어요'); }
   });
   s.el.querySelector('#previewOpen').addEventListener('click', () => {
     s.close();
