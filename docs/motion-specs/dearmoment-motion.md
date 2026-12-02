@@ -112,3 +112,22 @@
 - 대상: `#copyLink.is-copied`
 - 색: `--pine` (완료 상태는 이 사이트에서 초록으로 통일되어 있다 — 단계 완료 칩, 진행 바)
 - 이유: 검정은 "누를 것", 초록은 "끝났음"으로 읽히게 한다.
+
+---
+
+## 2026-12-02 — P0·P1 적용분 (이번 릴리스)
+
+| # | 이름 | 트리거 | 시간·이징 | 파일 |
+|---|---|---|---|---|
+| 1 | Hold to confirm (봉인 900ms / 개봉 1,200ms) | `#makeLink` · `#openGift` pointer/key hold | rAF 진행, `--ease-out` 취소 180ms, 햅틱 10/20ms | `js/hold.js`, `js/create.js`, `js/gift.js` |
+| 2 | Letter limit ring (600자 / 한마디 40자) | 입력 | `--dur-2` dashoffset, 90% `--gold`, 100% `--red` | `js/ring.js` |
+| 3 | Loading → success | 발행 | 스피너 → `--pine` 체크 320ms `--ease-overshoot` → 시트 | `js/hold.js`, `js/create.js` |
+| 4 | 개봉일 .ics | 링크 시트 · 봉인 카드 | 즉시 다운로드(애니메이션 없음) | `js/ics.js` |
+| 5 | 빈 트리 점선 자리 | 장식 0개 | `hintPulse` 3.6s, 점선 5/6 | `js/tree.js`, `css/motion-ux.css` |
+| 6 | Pull cord 조명 | 트리 상단 줄 | 220ms `--ease-spring`, 딸깍 사운드 | `js/lights.js` |
+| 7 | Page flip | 편지 2페이지 이상 | 520ms `--ease-out`, `rotateY(±96deg)` | `js/letterbook.js` |
+| 8 | Photo lightbox | 사진 장식 클릭 | 320ms 페이드·스케일 | `js/lightbox.js` |
+| 9 | Snowflake burst | 개봉 1회 | 1.9s, 34개, `prefers-reduced-motion` 생략 | `js/snow.js` |
+| 10 | 오늘의 장식 | 매일 자정 | 날짜 해시 1개 해금, 30초 카운트다운 | `js/daily.js` |
+
+공통: `prefers-reduced-motion: reduce`에서 모든 새 전환·애니메이션은 즉시/생략. 새 UI 색은 `theme-milky.css`의 `--paper`, `--wax`, `--ink-*`만 쓴다.
