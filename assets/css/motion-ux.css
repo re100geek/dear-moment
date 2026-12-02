@@ -499,11 +499,15 @@
 .publish .hold__fill { background: linear-gradient(90deg, rgba(94, 163, 120, .5), rgba(94, 163, 120, .24)); }
 
 /* 조명 줄 손잡이 — 트리 장식과 구분되는 놋쇠 손잡이 */
-.pullcord__knob {
+:is(.gstage .pullcord .pullcord__knob, .pullcord__knob) {
   width: 14px;
   height: 17px;
   border-radius: 4px;
   background: radial-gradient(circle at 34% 28%, #F0DDB4, #CFAC72 58%, #A88955);
   border: 1px solid #8E7448;
   box-shadow: 0 2px 4px rgba(80, 60, 30, .28), inset 0 -1px 2px rgba(80, 50, 20, .25);
+}
+:is(.gstage button.pullcord, .pullcord) { top: 54px; right: 14px; }
+@media (min-width: 721px) {
+  :is(.gstage button.pullcord, .pullcord) { left: calc(50% + 138px); right: auto; top: 54px; }
 }
