@@ -53,6 +53,22 @@
 
   --ease: cubic-bezier(.22, .8, .28, 1);
   --ease-soft: cubic-bezier(.4, .06, .2, 1);
+
+  /* motion tokens — docs/motion-specs/dearmoment-motion.md */
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 240ms;
+  --dur-4: 320ms;
+  --dur-5: 520ms;
+  --ease-out: cubic-bezier(0, 0, .2, 1);
+  --ease-expo: cubic-bezier(.16, 1, .3, 1);
+  --ease-spring: cubic-bezier(.22, 1.4, .36, 1);
+  --ease-overshoot: cubic-bezier(.34, 1.56, .64, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: .01ms; --dur-2: .01ms; --dur-3: .01ms; --dur-4: .01ms; --dur-5: .01ms;
+  }
 }
 
 /* ---------------- reset ---------------- */
@@ -229,9 +245,21 @@ ul, ol { padding: 0; list-style: none; }
   font-size: 14px;
   font-weight: 500;
   color: var(--ink-2);
-  transition: .16s var(--ease);
+  transition: border-color .16s var(--ease), background .18s var(--ease), color .16s var(--ease), transform var(--dur-2) var(--ease-spring);
 }
 .chip:hover { border-color: var(--ink-3); color: var(--ink); }
+.chip:active { transform: scale(.96); }
+.chip.is-pop, .orn-pick__btn.is-pop, .plan-row.is-pop { animation: chipPop 260ms var(--ease-overshoot); }
+@keyframes chipPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chip { transition: none; }
+  .chip:active { transform: none; }
+  .chip.is-pop, .orn-pick__btn.is-pop, .plan-row.is-pop { animation: none; }
+}
 .chip[aria-pressed='true'] {
   background: var(--ink);
   border-color: var(--ink);

@@ -295,3 +295,16 @@ export function confettiBurst(x, y, n = 14) {
   document.body.appendChild(host);
   setTimeout(() => host.remove(), 900);
 }
+
+/* 선택 칩 스프링 팝 — 클릭했을 때만(로드 시 애니메이션 없음) */
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (e) => {
+    if (REDUCED) return;
+    const el = e.target.closest('.chip, .orn-pick__btn, .plan-row');
+    if (!el) return;
+    el.classList.remove('is-pop');
+    void el.offsetWidth;
+    el.classList.add('is-pop');
+    el.addEventListener('animationend', () => el.classList.remove('is-pop'), { once: true });
+  });
+}

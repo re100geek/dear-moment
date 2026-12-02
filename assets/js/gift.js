@@ -285,7 +285,10 @@ function paintTree(newIndex = -1) {
     }
   }
   const who = new Set((gift.ornaments || []).map(o => o.by).filter(Boolean));
-  $('#treeCap').textContent = `장식 ${(gift.ornaments || []).length}개 · ${who.size}명이 함께`;
+  const ornCount = (gift.ornaments || []).length;
+  $('#treeCap').textContent = ornCount
+    ? `장식 ${ornCount}개 · ${who.size}명이 함께`
+    : '아직 비어 있는 트리예요';
   const pill = $('#ddayPill');
   const od = parseDate(gift.openAt) || OPEN_AT;
   if (opened) pill.textContent = `열림 · ${String(od.getMonth() + 1).padStart(2, '0')}.${String(od.getDate()).padStart(2, '0')}`;
@@ -330,9 +333,11 @@ function paintOrnaments() {
     if (sub.textContent) li.appendChild(sub);
     list.appendChild(li);
   });
-  $('#ornDesc').textContent = unlocked
-    ? `${orns.length}개의 장식이 걸려 있어요.`
-    : `${orns.length}개의 장식이 걸려 있어요. 한마디와 사진은 잠겨 있어요.`;
+  $('#ornDesc').textContent = !orns.length
+    ? '아직 장식이 없어요. 첫 장식을 달면 트리가 자라기 시작해요.'
+    : unlocked
+      ? `${orns.length}개의 장식이 걸려 있어요.`
+      : `${orns.length}개의 장식이 걸려 있어요. 한마디와 사진은 잠겨 있어요.`;
 }
 
 /* ---------------- countdown ---------------- */

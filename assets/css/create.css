@@ -32,7 +32,7 @@ body.page-create { background: var(--bg-softer); }
 .plan-chip b { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 .plan-chip__go { color: var(--ink-4); font-size: 11.5px; }
 
-.wizsteps { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.wizsteps { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; position: relative; }
 .wizsteps::-webkit-scrollbar { display: none; }
 .wizsteps li {
   display: inline-flex;
@@ -45,6 +45,8 @@ body.page-create { background: var(--bg-softer); }
   color: var(--ink-4);
   white-space: nowrap;
   transition: background .2s, color .2s;
+  position: relative;
+  z-index: 1;
 }
 .wizsteps li span {
   font-size: 10.5px;
@@ -55,13 +57,30 @@ body.page-create { background: var(--bg-softer); }
 .wizsteps li.is-on { background: var(--ink); color: #fff; font-weight: 600; }
 .wizsteps li.is-on span { opacity: .65; }
 .wizsteps li.is-done { background: var(--pine-soft); color: var(--pine); }
+.wizsteps.has-pill li.is-on { background: transparent; }
+.wizsteps__pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 34px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  transform: translateX(0);
+  transition: transform var(--dur-3) var(--ease-out), width var(--dur-3) var(--ease-out);
+  pointer-events: none;
+  will-change: transform, width;
+  z-index: 0;
+}
 .wizbar__bar { height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
 .wizbar__bar i {
   display: block;
   height: 100%;
   background: var(--pine);
   border-radius: 2px;
-  transition: width .4s var(--ease);
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(.33);
+  transition: transform var(--dur-3) var(--ease-out);
 }
 
 /* ---------------- wizard shell ---------------- */
@@ -342,7 +361,9 @@ body.page-create { background: var(--bg-softer); }
 .share-sheet__t { font-size: 17px; font-weight: 700; letter-spacing: -.03em; margin-bottom: 4px; }
 .share-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-4); margin: 12px 0 16px; }
 .share-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-.share-actions .btn { flex: 1; }
+.share-actions .btn { flex: 1; min-width: 128px; }
+#copyLink { transition: background var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out); }
+#copyLink.is-copied { background: var(--pine); border-color: var(--pine); color: #fff; }
 .share-lock {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 14px;

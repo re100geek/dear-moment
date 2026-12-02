@@ -332,7 +332,8 @@ function go(n) {
     li.classList.toggle('is-on', k === n);
     li.classList.toggle('is-done', k < n);
   });
-  $('#wizBar').style.width = (n === 1 ? 33 : n === 2 ? 66 : 100) + '%';
+  $('#wizBar').style.transform = 'scaleX(' + (n === 1 ? .33 : n === 2 ? .66 : 1) + ')';
+  moveStepPill();
   if (n === 3) {
     if (state.letter) { ta.value = state.letter; autosize(); }
     else if (genStatus) { genStatus.textContent = '받는 사람 · 관계 · 말투 · 기억 세 줄로 편지를 써요.'; }
@@ -696,8 +697,17 @@ function openShare(url, gift, meta = {}) {
   };
   s.el.querySelector('#copyLink').addEventListener('click', async () => {
     grant();
-    try { await copyText(url); toast('링크를 복사했어요'); }
-    catch (e) { toast('링크가 길어 자동 복사가 안 됐어요. 길게 눌러 복사해 주세요.'); }
+    const btn = s.el.querySelector('#copyLink');
+    const originalHTML = btn.innerHTML;
+    let restoreTimer = null;
+    const restore = () => { btn.innerHTML = originalHTML; btn.classList.remove('is-copied'); };
+    try {
+      await copyText(url);
+      if (restoreTimer) clearTimeout(restoreTimer);
+      btn.classList.add('is-copied');
+      btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><polyline points="20 6 9 17 4 12"></polyline></svg>복사했어요';
+      restoreTimer = setTimeout(restore, 1600);
+    } catch (e) { toast('링크가 길어 자동 복사가 안 됐어요. 길게 눌러 복사해 주세요.'); }
   });
   s.el.querySelector('#nativeShare').addEventListener('click', async () => {
     const r = await shareLink(url, `${gift.to}에게 가는 트리`, '12월 25일에 열리는 선물이야.');
@@ -721,6 +731,46 @@ function openShare(url, gift, meta = {}) {
 
 track('visit');
 track('create_start');
+
+/* sliding step indicator */
+function moveStepPill() {
+  const ol = $('.wizsteps');
+  if (!ol) return;
+  const pill = ol.querySelector('.wizsteps__pill');
+  const active = ol.querySelector('li.is-on');
+  if (!pill || !active) return;
+  const place = () => {
+    const w = active.offsetWidth;
+    if (!w) return false;
+    pill.style.width = w + 'px';
+    pill.style.height = active.offsetHeight + 'px';
+    pill.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+    return true;
+  };
+  if (!place()) requestAnimationFrame(place);
+}
+(function initStepPill() {
+  const ol = $('.wizsteps');
+  if (!ol || ol.querySelector('.wizsteps__pill')) return;
+  const pill = document.createElement('i');
+  pill.className = 'wizsteps__pill';
+  pill.setAttribute('aria-hidden', 'true');
+  const active = ol.querySelector('li.is-on');
+  if (active && active.offsetWidth) {
+    pill.style.width = active.offsetWidth + 'px';
+    pill.style.height = active.offsetHeight + 'px';
+    pill.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+  }
+  ol.prepend(pill);
+  ol.classList.add('has-pill');
+  moveStepPill();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveStepPill);
+})();
+let pillResizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(pillResizeTimer);
+  pillResizeTimer = setTimeout(moveStepPill, 60);
+});
 
 /* restore step-specific UI on load */
 if (state.letter) { ta.value = state.letter; }
