@@ -163,7 +163,15 @@ export function holdToConfirm(btn, opts = {}) {
     },
     setBusy(text) {
       btn.classList.add('is-busy');
-      if (labelSpan) labelSpan.textContent = text || labels.busy;
+      btn.classList.remove('is-success', 'is-fail');
+      if (labelSpan) {
+        labelSpan.textContent = '';
+        const spin = document.createElement('span');
+        spin.className = 'hold__spin';
+        spin.setAttribute('aria-hidden', 'true');
+        labelSpan.appendChild(spin);
+        labelSpan.appendChild(document.createTextNode(text || labels.busy));
+      }
       api.lock();
     },
     success(text) {
