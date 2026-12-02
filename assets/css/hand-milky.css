@@ -180,6 +180,18 @@ p, li, dd, dt, blockquote { font-size: 1.03em; }
 .lead, .step__d, .info__d, .sec-head p, .pcard p, .faq__a,
 .step__t + p, .orn-card p { font-size: 16px !important; line-height: 1.72 !important; }
 .hero__fine { font-size: 13px !important; line-height: 1.7 !important; color: var(--ink-3) !important; }
+
+/* 교보손글씨는 획이 가늘어 14~16px에서 ㅗ/ㅜ·ㅁ/ㅂ이 뭉개진다(예: '본문'이 '봉문'처럼 보임).
+   작은 안내문만 아주 살짝 두껍게 그려 읽히게 한다. */
+.lead, .step__d, .info__d, .sec-head p, .faq__a, .hero__fine,
+.pcard p, .pcard__list li, .pcard__note, .foot p, .tiny,
+.lockcard__d, .lockcard__fine, .sealcard__d, .daily__desc,
+.orn-card p, .stage__cap, .wiz__sub, .share-lock {
+  -webkit-text-stroke: .45px currentColor;
+}
+
+/* 꼬리말·짧은 안내는 줄 폭을 고르게 나눠 마지막 한 단어만 떨어지는 줄바꿈을 막는다 */
+.foot p, .foot__note, .tiny { text-wrap: balance; }
 .eyebrow, .label-no { font-size: 13px !important; }
 
 /* 브랜드 */
