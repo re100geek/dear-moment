@@ -759,3 +759,8 @@ body > * { position: relative; z-index: 1; }
 @media (max-width: 719px) {
   .hero__stage { margin-top: 56px; }
 }
+
+@media (max-width: 719px) {
+  .hero__fine + .hero__stage, .hero__cta + .hero__stage { margin-top: 52px; }
+}
+.env2 { width: min(86vw, 380px); }
