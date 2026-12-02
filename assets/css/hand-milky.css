@@ -1,0 +1,299 @@
+/* ================================================================
+   디어모먼트 — 손글씨 · 우유색 밀키 화이트 (2026-12-02 개편)
+   · 모든 UI 글자를 손글씨(교보손글씨 2021 · 개구체)로 통일
+   · 바탕을 누런 크림에서 맑은 우유색(#FCFCFA)으로 복구
+   · 이 파일은 항상 맨 마지막에 얹는다.
+   ================================================================ */
+
+@font-face {
+  font-family: 'KyoboHand';
+  src: url('../fonts/KyoboHandwriting2021sjy.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* 바탕 — 우유 */
+  --bg: #FCFCFA;
+  --bg-soft: #F6F5F1;
+  --bg-softer: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-2: #FAF9F6;
+
+  /* 종이 */
+  --paper: #FDFDFB;
+  --paper-2: #F7F6F2;
+  --paper-3: #FFFFFF;
+  --paper-line: #E8E6E0;
+
+  /* 잉크 */
+  --ink: #16150F;
+  --ink-2: #2C2A25;
+  --ink-3: #5F5A51;
+  --ink-4: #918B80;
+  --line: #E7E5DF;
+  --line-2: #D6D3CA;
+
+  /* 글꼴 */
+  --hand-body: 'KyoboHand', 'Gaegu', 'Pretendard Variable', sans-serif;
+  --hand-title: 'Gaegu', 'KyoboHand', 'Pretendard Variable', sans-serif;
+  --sans: var(--hand-body);
+  --serif: var(--hand-body);
+  --crayon: var(--hand-title);
+  --hand: var(--hand-title);
+  --latin: var(--hand-body);
+  --mono: var(--hand-body);
+}
+
+/* ---------------- 바탕: 맑은 우유색 ---------------- */
+html,
+body,
+body.page-home,
+body.page-gift,
+body.page-create,
+body.page-letter {
+  background-color: #FCFCFA !important;
+  background-image: none !important;
+}
+
+/* 누런 기운을 만들던 겹침·주름·그라데이션 레이어 제거 */
+body.page-home::before,
+body.page-gift::before,
+body.page-create::before {
+  background: none !important;
+}
+body::before {
+  background: none !important;
+}
+/* 아주 옅은 종이 결만 남긴다 (누렇게 뜨지 않게 multiply 대신 soft-light) */
+body.page-home::after,
+body.page-gift::after,
+body.page-create::after {
+  opacity: .10 !important;
+  mix-blend-mode: multiply !important;
+}
+
+/* 전체 화면 면·개봉 컷씬도 우유색 */
+.cine, .cine__intro, .cine__stage, .sealed, .opened, .opened__wrap, .stage, .gstage, .cinema, .gift-stage {
+  background-color: #FCFCFA !important;
+  background-image: none !important;
+}
+.cine[hidden] { display: none !important; }
+
+.section--soft,
+.foot,
+.reply,
+.nav,
+.nav.is-stuck,
+.wizhead,
+.gnav {
+  background-color: #FCFCFA !important;
+}
+
+/* ---------------- 글꼴: 전체 손글씨 ---------------- */
+body,
+body button,
+body input,
+body select,
+body textarea,
+body table,
+body ::placeholder {
+  font-family: var(--hand-body) !important;
+}
+
+body *:not(svg):not(svg *) {
+  font-family: var(--hand-body) !important;
+}
+
+/* 큰 제목은 개구체(굵은 손글씨)로 결을 준다 */
+h1, h2, h3, h4,
+.h1, .h2, .h3,
+.hero__note,
+.step__t,
+.sealcard__t,
+.cine__t,
+.poster__name,
+.sheet-t,
+.sec-head h2,
+.plans__t,
+.faq__q,
+.or__name {
+  font-family: var(--hand-title) !important;
+  letter-spacing: -.005em !important;
+  font-weight: 700 !important;
+}
+
+/* 숫자·라벨·작은 영문 라벨도 손글씨로 */
+.label-no,
+.eyebrow,
+.postmark,
+.poster__kicker,
+.cine__kicker,
+.sealcard__label,
+.stage__pill,
+.wizsteps__pill,
+.countdown b,
+.pricebar,
+.info__p b,
+.info__p s,
+.vletter__stamp,
+.vletter__mark {
+  font-family: var(--hand-title) !important;
+  letter-spacing: .01em !important;
+}
+
+/* 자간 — 손글씨는 자간을 좁히면 뭉친다 */
+body { letter-spacing: 0 !important; word-break: keep-all; font-size: 17px; }
+h1, h2, h3, .h2 { line-height: 1.3 !important; word-spacing: -.13em; }
+
+/* 본문 가독성 — 교보손글씨는 작게 쓰면 얇아 보인다 */
+p, li, dd, dt, blockquote { font-size: 1.03em; }
+.lead, .step__d, .info__d, .sec-head p, .pcard p, .faq__a,
+.step__t + p, .orn-card p { font-size: 16px !important; line-height: 1.72 !important; }
+.hero__fine { font-size: 13px !important; line-height: 1.7 !important; color: var(--ink-3) !important; }
+.eyebrow, .label-no { font-size: 13px !important; }
+
+/* 브랜드 */
+.brand__name { font-family: var(--hand-title) !important; font-weight: 700 !important; font-size: 18px !important; letter-spacing: .02em !important; }
+.brand__latin { font-family: var(--hand-title) !important; font-size: 10px !important; letter-spacing: .18em !important; opacity: .55; }
+.nav__links a { font-size: 16px !important; }
+
+/* 숫자·가격 */
+.info__p b, .pcard__price b, .countdown b { font-family: var(--hand-title) !important; font-weight: 700 !important; }
+.info__p s { font-family: var(--hand-body) !important; }
+
+/* ---------------- 버튼·입력 ---------------- */
+.btn,
+.chip,
+.plan-chip,
+.step__pill,
+.link-btn,
+.tab,
+.sheet-x {
+  font-family: var(--hand-title) !important;
+  letter-spacing: .005em !important;
+}
+.btn { font-size: 16.5px !important; }
+.btn--ink { background: #1D1B16 !important; color: #FFFDF6 !important; }
+.btn--paper { background: #FFFFFF !important; }
+.input, .textarea, .select, .datefield, .q-input, .lock-input {
+  background: #FFFFFF !important;
+  border-color: var(--line-2) !important;
+  font-size: 17px !important;
+}
+.input::placeholder, .textarea::placeholder { color: #A9A399 !important; }
+
+/* ---------------- 카드·면 ---------------- */
+.pcard, .promo-card, .tl__card, .q-card, .q-result, .orn-card,
+.quiz-preview, .letter-paper, .lockbox, .sealcard, .lockcard,
+.vletter, .mem-tip, .ep, .panel, .sealed__card, .lbox__card,
+.calcard, .daily, .pricebar, .letter-trust, .share-lock, .share-url,
+.stage, .gstage, .cinema, .countdown {
+  background-color: #FFFFFF !important;
+  border-color: var(--line) !important;
+}
+
+/* ---------------- 편지지 ---------------- */
+.vletter,
+.letter-paper {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  border: 1.5px solid #E3E0D8 !important;
+  box-shadow: 0 26px 50px -44px rgba(24, 20, 14, .5) !important;
+}
+.vletter__to,
+.letter-paper__head span:first-child {
+  font-family: var(--hand-title) !important;
+  font-size: 22px !important;
+  letter-spacing: 0 !important;
+}
+.vletter__body,
+.letter-paper__body {
+  font-family: var(--hand-body) !important;
+  font-size: 18px !important;
+  line-height: 34px !important;
+  letter-spacing: 0 !important;
+  color: #26231D !important;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0, transparent 27px,
+    rgba(196, 192, 180, .5) 27px, rgba(196, 192, 180, .5) 28px,
+    transparent 28px, transparent 34px
+  ) !important;
+}
+.vletter__body p { margin: 0 0 34px !important; }
+.vletter__body .is-sign { font-family: var(--hand-title) !important; font-size: 17px !important; }
+.vletter__body .is-ps { background: #FBFAF6 !important; font-size: 14.5px !important; line-height: 26px !important; }
+.vletter__foot { background: #FFFFFF !important; }
+
+/* ---------------- 봉투 그림 (손으로 그린 파스텔) ---------------- */
+.seal__env, .seal__art { background: transparent !important; }
+.env-pastel {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* 개봉 컷씬 봉투 — 도형 대신 같은 그림을 쓴다 */
+.env2 {
+  aspect-ratio: 1000 / 826 !important;
+  width: min(86vw, 430px) !important;
+  transform: rotate(-1.2deg) !important;
+}
+.env2__shadow { display: none !important; }
+.env2__body {
+  background: transparent !important;
+  background-image: url('../art/envelope-pastel.webp?v=2') !important;
+  background-size: contain !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  transition: transform .5s var(--ease), opacity .4s var(--ease) !important;
+}
+.env2__body::after,
+.env2__body::before { display: none !important; }
+.env2__flap { display: none !important; }
+.env2__letter {
+  opacity: 0 !important;
+  left: 9% !important; right: 9% !important;
+  top: 14% !important; bottom: 18% !important;
+  background: #FFFDF8 !important;
+  border: 1px solid #E7E2D6 !important;
+}
+.cine.is-up .env2__letter { opacity: 1 !important; }
+.cine.is-open .env2__body { transform: translateY(3%) scale(.985) rotate(.6deg); }
+.cine.is-done .env2__body { opacity: 0; }
+
+/* 인장 버튼 = 그림 속 밀납 자리 */
+.env2__seal {
+  left: 65.5% !important;
+  top: 55.5% !important;
+  width: 19% !important;
+  height: auto !important;
+  aspect-ratio: 1;
+  margin: 0 !important;
+  transform: translate(-50%, -50%) !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+.env2__seal .env2__wax { background: none !important; box-shadow: none !important; }
+.env2__seal .env2__wax svg { opacity: 0 !important; }
+.env2__seal .env2__wax::before { display: none !important; }
+.env2__seal .cine__hold { width: 235% !important; height: 235% !important; }
+
+/* ---------------- 이모지·아이콘 손그림 결 ---------------- */
+.hdc-rough {
+  filter: url(#dm-rough);
+}
+
+/* ---------------- 모바일 보정 ---------------- */
+@media (max-width: 560px) {
+  .btn { font-size: 16px !important; }
+  .vletter__body, .letter-paper__body { font-size: 17px !important; line-height: 32px !important; }
+  .h2 { font-size: 30px !important; }
+  .env-pastel { max-width: 88vw; }
+}

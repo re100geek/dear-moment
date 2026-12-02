@@ -7,7 +7,6 @@ import { season, seasonNow, pouchSVG, seasonOpenAt } from './season.js';
 import { track, openAdmin } from './analytics.js';
 import { openSupport } from './support.js';
 import { seal } from './lock.js';
-import { envelopeSVG } from './stationery.js';
 
 /* ---------- season ---------- */
 const S = season();
@@ -145,7 +144,9 @@ if (range && growHost) {
 
 /* ---------- 봉인 봉투 일러스트 ---------- */
 const envHost = $('#sealEnvelope');
-if (envHost) envHost.innerHTML = envelopeSVG({ width: 520, id: 'home-env' });
+/* 손으로 그린 오일파스텔 봉투 (레퍼런스 구도: 비스듬한 봉투 · 겹친 날개 · 오른쪽 아래 붉은 밀납) */
+if (envHost) envHost.innerHTML =
+  '<img class="env-pastel" src="assets/art/envelope-pastel.webp?v=2" width="1000" height="826" alt="붉은 밀납으로 봉인된 편지 봉투" loading="lazy" decoding="async">';
 
 /* ---------- plans ---------- */
 $$('[data-open-plans]').forEach(btn => {
