@@ -145,7 +145,8 @@ h1, h2, h3, h4,
 
 /* 자간 — 손글씨는 자간을 좁히면 뭉친다 */
 body { letter-spacing: 0 !important; word-break: keep-all; font-size: 17px; }
-h1, h2, h3, .h2 { line-height: 1.3 !important; word-spacing: -.13em; }
+h1, h2, h3, .h2 { line-height: 1.3 !important; word-spacing: -.24em; }
+.hero__note, .sealcard__t, .cine__t { word-spacing: -.14em; }
 
 /* 본문 가독성 — 교보손글씨는 작게 쓰면 얇아 보인다 */
 p, li, dd, dt, blockquote { font-size: 1.03em; }
