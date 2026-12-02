@@ -819,3 +819,19 @@ body > * { position: relative; z-index: 1; }
 
 /* 4) 만드는 법 — 번호 중복 제거 */
 .step__no { display: none; }
+
+/* 선택된 칩 — 붉은 크레용 테두리 (aria-pressed 기준) */
+.chip[aria-pressed='true'], .lockbox .chip[aria-pressed='true'],
+.orn-pick__btn[aria-pressed='true'] {
+  background: #FFF3E8;
+  border-color: var(--crayon-red);
+  color: var(--crayon-red-2);
+  box-shadow: 2px 2px 0 rgba(216, 52, 31, .16);
+  font-weight: 600;
+}
+.chip[aria-pressed='true']::after {
+  content: '✓';
+  margin-left: 6px;
+  font-size: .86em;
+  color: var(--crayon-red);
+}
