@@ -228,6 +228,17 @@ p, li, dd, dt, blockquote { font-size: 1.03em; }
 .vletter__body .is-ps { background: #FBFAF6 !important; font-size: 14.5px !important; line-height: 26px !important; }
 .vletter__foot { background: #FFFFFF !important; }
 
+
+/* 손글씨는 작은 크기에서 뭉개져 보인다 — 안내 문구·라벨 최소 크기를 올린다 */
+.pcard__tag, .plan-tag, .pcard__list li, .pcard__note, .plan-orig,
+.plan-price s, .plan-price .plus, .check-label, .check-label em,
+.promo-card p, .faq__a, .foot p, .foot a, .tiny, .stage__cap,
+.sealed__card p, .calcard__t span, .letter-trust, .share-lock, .share-url {
+  font-size: 13.5px !important;
+  line-height: 1.6 !important;
+}
+.plan-orig, .plan-price .plus { font-size: 12.5px !important; }
+
 /* ---------------- 봉투 그림 (손으로 그린 파스텔) ---------------- */
 .seal__env, .seal__art { background: transparent !important; }
 .env-pastel {
