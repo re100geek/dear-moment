@@ -224,21 +224,23 @@
   pointer-events: none;
   backface-visibility: hidden;
   transition: transform var(--dur-5) var(--ease-out), opacity var(--dur-4) var(--ease-out);
-  transform-style: preserve-3d;
+  transform-style: flat;
+  isolation: isolate;
+  will-change: transform;
   overflow: hidden;
 }
 .lbook__page.is-active { opacity: 1; pointer-events: auto; z-index: 2; }
 .lbook__page.is-turn-next {
   transform-origin: left center;
   transform: rotateY(-96deg);
-  opacity: .32;
+  opacity: 1;
   z-index: 3;
   box-shadow: 24px 0 40px -30px rgba(50, 38, 25, .45);
 }
 .lbook__page.is-turn-prev {
   transform-origin: right center;
   transform: rotateY(96deg);
-  opacity: .32;
+  opacity: 1;
   z-index: 3;
   box-shadow: -24px 0 40px -30px rgba(50, 38, 25, .45);
 }
@@ -510,4 +512,29 @@
 :is(.gstage button.pullcord, .pullcord) { top: 54px; right: 14px; }
 @media (min-width: 721px) {
   :is(.gstage button.pullcord, .pullcord) { left: calc(50% + 138px); right: auto; top: 54px; }
+}
+
+/* 빈 트리 점선을 조금 더 또렷하게 */
+.tree-svg .orn-hint { stroke-width: 3; stroke-dasharray: 6 6; fill: rgba(255, 253, 246, .3); }
+.tree-svg .orn-hint-mark { stroke-width: 2.4; }
+
+/* 넘기는 페이지는 불투명한 종이여야 뒤 페이지가 비치지 않는다 */
+.lbook__page {
+  background-color: #FFFDF8;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0, transparent 27px,
+    rgba(200, 197, 185, .45) 27px, rgba(200, 197, 185, .45) 28px,
+    transparent 28px, transparent 34px
+  );
+}
+@media (max-width: 560px) {
+  .lbook__page {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0, transparent 26px,
+      rgba(200, 197, 185, .45) 26px, rgba(200, 197, 185, .45) 27px,
+      transparent 27px, transparent 32px
+    );
+  }
 }

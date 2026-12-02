@@ -241,8 +241,8 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
     const picks = slots.filter((s0) => s0.tier >= 2 && s0.tier <= 4).slice(0, 3);
     picks.forEach((s0) => {
       out += `<g class="orn-hint-wrap" transform="translate(${r(s0.x)},${r(s0.y - 6)}) rotate(${r(s0.rot)})" aria-hidden="true">
-        <circle class="orn-hint" cx="0" cy="0" r="17"/>
-        <path class="orn-hint-mark" d="M0,-7V7M-7,0H7" stroke-linecap="round"/>
+        <circle class="orn-hint" cx="0" cy="0" r="20"/>
+        <path class="orn-hint-mark" d="M0,-8V8M-8,0H8" stroke-linecap="round"/>
       </g>`;
     });
     return `<g class="orn-hints">${out}</g>`;
