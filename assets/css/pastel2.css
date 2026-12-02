@@ -764,3 +764,58 @@ body > * { position: relative; z-index: 1; }
   .hero__fine + .hero__stage, .hero__cta + .hero__stage { margin-top: 52px; }
 }
 .env2 { width: min(86vw, 380px); }
+
+/* ================================================================
+   비평 반영 (2026-12-02)
+   ================================================================ */
+/* 1) 조명 꺼짐 — 사각 경계 없이 전구만 죽고 종이가 어두워진다 */
+.gstage.is-lights-off::after {
+  background: radial-gradient(64% 54% at 50% 40%,
+    rgba(46, 34, 22, .16) 0%,
+    rgba(46, 34, 22, .10) 55%,
+    rgba(46, 34, 22, 0) 88%);
+}
+.gstage.is-lights-off .xmas-light,
+.gstage.is-lights-off .star-topper { transition: opacity .45s var(--ease), filter .45s var(--ease); }
+
+/* 2) 봉투 — 덮개가 겹치는 깊이와 접힘 그늘 */
+.env2__flap--top {
+  filter: drop-shadow(0 4px 3px rgba(112, 82, 48, .22));
+}
+.env2__flap--left, .env2__flap--right {
+  filter: drop-shadow(0 2px 2px rgba(112, 82, 48, .14));
+}
+.env2__flap--bottom {
+  filter: drop-shadow(0 -4px 4px rgba(112, 82, 48, .22));
+}
+.env2__body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: var(--grain);
+  background-size: 120px 120px;
+  opacity: .55;
+  mix-blend-mode: multiply;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* 3) 만들기 — 선택 상태를 한 가지 언어로: 붉은 크레용 테두리 + 체크 */
+.chip.is-on, .seg.is-on, .seg[aria-pressed="true"] {
+  background: #FFF3E8;
+  border-color: var(--crayon-red);
+  color: var(--crayon-red-2);
+  box-shadow: 2px 2px 0 rgba(216, 52, 31, .16);
+  font-weight: 600;
+}
+.chip.is-on::after, .seg.is-on::after, .seg[aria-pressed="true"]::after {
+  content: '✓';
+  margin-left: 6px;
+  font-size: .86em;
+  color: var(--crayon-red);
+}
+.chip.is-on::before, .seg.is-on::before { background: transparent; }
+
+/* 4) 만드는 법 — 번호 중복 제거 */
+.step__no { display: none; }
