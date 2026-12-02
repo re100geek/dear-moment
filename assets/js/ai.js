@@ -17,19 +17,25 @@ function stripFence(t) {
     .trim();
 }
 
-/* 서버 응답 정리: 첫 줄 인사말 제거 · 뻔한 표현 정리 · 서명/추신 보정 */
+/* 서버 응답 정리: 첫 줄 인사말 제거 · 뻔한 표현 정리 · 서명 보정
+   앱 안내(P.S. 12월 25일 0시에 열려요)는 편지 본문에 넣지 않는다.
+   개봉일은 봉인 카드·편지 머리의 12·25 스탬프가 이미 알려 준다. */
 function tidy(text, gift) {
   let t = stripFence(text);
   const lines = t.split('\n');
   if (lines.length > 1 && /^.{1,16}(에게|께)$/.test(lines[0].trim())) {
     t = lines.slice(1).join('\n').trim();
   }
+  /* 혹시 남아 있는 앱 안내 줄은 걷어낸다 */
+  t = t.split('\n').filter((line) => {
+    const s = line.trim();
+    if (/^(P\.?\s?S\.?|추신)/i.test(s)) return false;
+    if (/(12\s*월\s*25\s*일\s*0\s*시|편지가\s*열려|열려요|열립니다|디어모먼트|DearMoment)/.test(s)) return false;
+    return true;
+  }).join('\n');
   t = deCliche(t).text;
   const sign = `— ${gift.from || '나'}`;
   if (!/^\s*[—–-]\s?\S/m.test(t)) t += `\n\n${sign}`;
-  if (!/P\.S\./i.test(t)) {
-    t += `\n\nP.S. 12월 25일 0시에 열려요.`;
-  }
   return t.replace(/\n{3,}/g, '\n\n').trim();
 }
 

@@ -48,7 +48,10 @@ function whenOf(iso, withYear = false) {
   if (!iso) return '어느 날';
   const d = parseDate(iso);
   if (!d) return '어느 날';
-  return withYear ? fmtDate(iso) : fmtDateShort(iso);
+  /* 연도는 숫자로 늘어놓지 않는다. 올해는 그냥 '3월 14일', 지난해는 '작년 3월 14일'. */
+  const diff = new Date().getFullYear() - d.getFullYear();
+  if (diff === 1) return `작년 ${fmtDateShort(iso)}`;
+  return diff === 0 ? fmtDateShort(iso) : fmtDate(iso);
 }
 
 /* 관계 → 호칭 · 말투(반말/존댓말) */
@@ -113,19 +116,19 @@ const OPEN_PLAYFUL = {
 
 const OPEN_PLAIN = {
   default: [
-    (g, n) => `12월이라 트리를 하나 만들었다. 올해 있었던 일 몇 개를 적어둔다.`,
+    (g, n) => `12월이라 올해 있었던 일 몇 개를 적어둔다.`,
     (g, n) => `길게 쓰지 않으려고 한다. 기억 몇 개만 적는다.`,
     (g, n) => `올해 있었던 일을 정리해둔다. 읽어보면 알 거다.`
   ],
   teacher: [
-    (g, n) => `선생님, 12월이라 문득 생각이 나서 글을 남깁니다. 길게 쓰지는 않겠습니다.`,
-    (g, n) => `선생님께 편지를 드리는 게 처음이라 조심스럽습니다. 올해 있었던 일 몇 가지만 적어봅니다.`
+    (g, n) => `선생님, 12월이라 문득 생각나서 몇 자 적어요. 길게는 안 쓸게요.`,
+    (g, n) => `선생님께 이런 글을 드리는 게 처음이라 조금 조심스러워요. 올해 있었던 일 몇 가지만 적어볼게요.`
   ]
 };
 
 const OPEN_TEACHER = [
-  (g, n) => `${REL_INFO.teacher.call}, 12월이라 문득 생각이 나서 글을 남깁니다. 올해 있었던 일 몇 가지를 적어봅니다.`,
-  (g, n) => `선생님, 지난 일들을 한 번 정리해두고 싶어서 이렇게 씁니다. 길지 않습니다.`
+  (g, n) => `${REL_INFO.teacher.call}, 12월이라 문득 생각나서 몇 자 적어요. 올해 있었던 일 몇 가지를 적어볼게요.`,
+  (g, n) => `선생님, 지난 일을 한 번 정리해두고 싶어서 적어요. 길지는 않아요.`
 ];
 
 /* ---------------- 기억 문단 ---------------- */
@@ -157,7 +160,7 @@ const EP_FRAME_WARM = [
 
 const EP_FRAME_PLAYFUL = [
   [
-    (w, s) => `${w}. ${s}. 이거 기억하지? 기억 못 하면 좀 서운하다.`,
+    (w, s) => `${w}. ${s}. 이건 네가 더 잘 기억할 거다.`,
     (w, s) => `${w}이었나. ${s}. 대충 이쯤이면 알아듣겠지.`
   ],
   [
@@ -183,43 +186,41 @@ const EP_FRAME_PLAIN = [
 
 const EP_FRAME_TEACHER = [
   [
-    (w, s) => `${w}, ${s}. 그날 일이 아직 기억에 남아 있습니다.`,
-    (w, s) => `${w}이었습니다. ${s}. 그때는 지나가는 하루였는데, 지금도 떠오릅니다.`
+    (w, s) => `${w}, ${s}. 그날 일이 아직 기억에 남아요.`,
+    (w, s) => `${w}이었어요. ${s}. 그때는 지나가는 하루였는데 지금도 떠올라요.`
   ],
   [
-    (w, s) => `${w}도 있습니다. ${s}.`,
-    (w, s) => `또 하나는 ${w}입니다. ${s}.`
+    (w, s) => `${w}도 있어요. ${s}.`,
+    (w, s) => `또 하나는 ${w}이에요. ${s}.`
   ],
   [
-    (w, s) => `${w}, ${s}. 이 일은 특히 기억하고 있습니다.`,
-    (w, s) => `${w}도 있었습니다. ${s}.`
+    (w, s) => `${w}, ${s}. 이 일은 특히 기억하고 있어요.`,
+    (w, s) => `${w}도 있었어요. ${s}.`
   ],
   [
     (w, s) => `${w}, ${s}.`,
-    (w, s) => `${w}도 있습니다. ${s}.`
+    (w, s) => `${w}도 있어요. ${s}.`
   ]
 ];
 
 /* ---------------- 잇는 문단 ---------------- */
 const BRIDGE = {
   warm: [
-    '이렇게 모아 보니 올해 우리 사이에 있었던 일이 한두 개가 아니다. 다 기억하고 있다고 말하면 좀 부끄러우니까, 트리에 걸어두는 걸로 대신한다.',
-    '별일 아닌 것들인데, 막상 글로 쓰면 다르게 보인다. 그래서 이번엔 지우지 않고 남겨두기로 했다.',
-    '돌아보면 웃긴 일도 있고, 조금 미안한 일도 있다. 그런 것까지 다 담을 수는 없어서 몇 개만 골랐다.'
+    '아무튼 그런 날들이 모여서 올해가 됐다.',
+    '별일 아닌 것들인데, 막상 글로 쓰면 다르게 보인다.',
+    '돌아보면 웃긴 일도 있고, 조금 미안한 일도 있다. 다 담지는 못했다.'
   ],
   playful: [
-    '정리하자면, 나는 그런 날들을 꽤 기억하고 있다. 이런 거 쓰는 것도 처음이라 좀 어색하긴 하다.',
     '어쨌든 결론은 하나다. 올해도 재밌었다.',
     '더 쓰면 길어지니까 여기서 접는다. 나머지는 25일에.'
   ],
   plain: [
-    '적어놓고 보니 올해도 몇 번은 웃었다.',
     '이 정도면 정리가 된 것 같다.',
     '더 없다. 이게 올해다.'
   ],
   teacher: [
-    '이런 일들이 쌓여서 올해가 되었습니다. 한 번쯤 정리해두고 싶었습니다.',
-    '적어놓고 보니 지난 일이 꽤 선명합니다.'
+    '이런 일들이 쌓여서 올해가 됐어요. 한 번쯤 정리해두고 싶었어요.',
+    '적어놓고 보니 지난 일이 꽤 선명해요.'
   ]
 };
 
@@ -257,26 +258,9 @@ const CLOSE = {
     '별거 아니지만 받아둬. 올해도 수고했다.'
   ],
   teacher: [
-    '12월 25일에 열립니다. 따뜻한 연말 보내십시오.',
-    '부디 건강하게 연말 보내시고, 새해에도 좋은 일만 있으시길 바랍니다.'
+    '건강하게 연말 보내세요. 새해에도 찾아뵐게요.',
+    '연말에 시간 되면 잠깐 뵈러 갈게요.'
   ]
-};
-
-const PS = {
-  warm: [
-    'P.S. 트리에 장식을 하나씩 달면 재미있다. 25일에 다 열린다.',
-    'P.S. 퀴즈도 몇 개 넣어뒀다. 다 맞히면 내가 커피 사는 거다.'
-  ],
-  playful: [
-    'P.S. 퀴즈 틀리면 벌칙 있음. 각오해.',
-    'P.S. 이 편지 아무한테도 보여주지 마. 부끄러우니까.'
-  ],
-  plain: ['P.S. 퀴즈 있음.', 'P.S. 25일에 알림 온다.'],
-  teacher: ['P.S. 추억 퀴즈도 몇 문항 넣어두었습니다.', 'P.S. 늘 건강하시길 바랍니다.'],
-  mom: ['P.S. 퀴즈도 넣어뒀어. 재밌게 봐.'],
-  dad: ['P.S. 퀴즈 몇 개 있다.'],
-  lover: ['P.S. 퀴즈 다 맞히면 상 준다.'],
-  sibling: ['P.S. 퀴즈 틀리면 벌칙 있음.']
 };
 
 function normTone(t) { return ['warm', 'playful', 'plain'].includes(t) ? t : 'warm'; }
@@ -304,12 +288,6 @@ function closePool(tone, rel) {
   return CLOSE[tone] || CLOSE.warm;
 }
 
-function psPool(tone, rel) {
-  if (rel === 'teacher') return PS.teacher;
-  if (PS[rel]) return PS[rel];
-  return PS[tone] || PS.warm;
-}
-
 export function buildLetter(gift, { clean = true, nonce = 0 } = {}) {
   const g = gift;
   const rel = REL_INFO[g.rel] ? g.rel : 'other';
@@ -321,9 +299,14 @@ export function buildLetter(gift, { clean = true, nonce = 0 } = {}) {
   ]);
   const rnd = seeded(hashStr(seedKey) + nonce * 7919);
 
-  const n = nickOf(g);
+  const n = addressOf(g);
   const pool = openPool(tone, rel);
-  const paras = [pick(rnd, pool)(g, n)];
+  /* 첫 문장은 받는 사람을 부르는 말로 시작한다. 이미 부르고 있으면 그대로 둔다. */
+  let first = pick(rnd, pool)(g, n);
+  if (!first.trim().startsWith(n) && !first.includes(`${n},`) && !/^어이,/.test(first.trim())) {
+    first = `${n}, ${first}`;
+  }
+  const paras = [first];
 
   const eps = (g.episodes || []).filter(e => e.text && String(e.text).trim());
   const nowYear = new Date().getFullYear();
@@ -331,29 +314,29 @@ export function buildLetter(gift, { clean = true, nonce = 0 } = {}) {
     const d = parseDate(e.date);
     return d && d.getFullYear() !== nowYear;
   });
+  /* 기억은 한 문단에 모아 쓴다. 문장마다 문단을 나누면 시처럼 벌어져 AI 티가 난다. */
+  const memSentences = [];
   eps.slice(0, 4).forEach((ep, i) => {
     const w = whenOf(ep.date, withYear);
     const s = sceneOf(ep);
     if (!s) return;
     const frames = framePool(tone, rel, i);
-    paras.push(pick(rnd, frames)(w, s));
+    memSentences.push(pick(rnd, frames)(w, s));
   });
-
-  if (eps.length <= 2) {
-    const checkIn = honor
-      ? ['요즘 어떻게 지내시는지 궁금합니다. 연락이 뜸했는데, 잊은 것은 아닙니다.']
-      : tone === 'playful'
-        ? ['요즘 어떻게 지내는지 궁금하다. 연락 좀 해라.', '요즘 뭐 하고 지내는지 궁금하긴 하다. 안 물어봤지만.']
-        : tone === 'plain'
-          ? ['요즘 어떻게 지내는지 궁금하다.']
-          : ['요즘 어떻게 지내는지 궁금하다. 연락이 뜸했는데, 그렇다고 잊은 건 아니다.'];
-    paras.push(pick(rnd, checkIn));
-  }
   const br = honor ? BRIDGE.teacher : BRIDGE[tone] || BRIDGE.warm;
-  paras.push(pick(rnd, br));
+  if (memSentences.length) {
+    if (eps.length <= 2) {
+      memSentences.push(honor
+        ? '요즘 어떻게 지내시는지 궁금해요.'
+        : tone === 'playful'
+          ? '요즘 뭐 하고 지내는지 궁금하긴 하다. 연락 좀 해라.'
+          : '요즘 어떻게 지내는지 궁금하다.');
+    }
+    memSentences.push(pick(rnd, br));
+    paras.push(memSentences.join(' '));
+  }
   paras.push(pick(rnd, closePool(tone, rel)));
   paras.push(`— ${g.from || '나'}`);
-  paras.push(pick(rnd, psPool(tone, rel)));
 
   let text = paras.join('\n\n');
 
