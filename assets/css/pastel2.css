@@ -717,3 +717,14 @@ body > * { position: relative; z-index: 1; }
   .hero__stage { margin-top: 42px; }
   .hero__fine { margin-top: 16px; }
 }
+
+@media (min-width: 900px) {
+  .poster__stage .gstage { max-width: 660px; }
+  .gstage button.pullcord, .gstage .pullcord { right: 6px; height: 360px; }
+  .poster__stage .gstage__top { max-width: 660px; }
+}
+
+@media (min-width: 900px) {
+  .poster__stage .gstage, .poster__stage .gstage__top { max-width: 600px; }
+  .gstage button.pullcord, .gstage .pullcord { right: 2px; }
+}
