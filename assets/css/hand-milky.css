@@ -350,3 +350,6 @@ p, li, dd, dt, blockquote { font-size: 1.03em; }
   .h2 { font-size: 30px !important; }
   .env-pastel { max-width: 88vw; }
 }
+
+/* 짧은 영문 덩어리가 줄 끝에서 쪼개지지 않게 */
+.nowrap { white-space: nowrap; }
