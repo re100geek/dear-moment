@@ -71,7 +71,7 @@ function groupGuideHTML() {
     </li>
     <li class="grp-guide__row">
       <strong class="grp-guide__title">3개 만들면 다음 1개 0원</strong>
-      <span class="grp-guide__desc">3+1 스탬프. 30개를 만들면 7개는 무료 이용권으로 0원이에요.</span>
+      <span class="grp-guide__desc">3+1 스탬프. 한 사람이 30개를 만들면 7개는 무료 이용권으로 0원이에요.</span>
     </li>
   </ul>
   <p class="grp-guide__foot">할인권은 한 번에 한 장, 스탬프는 이 브라우저에 저장돼요.</p>
