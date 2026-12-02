@@ -35,13 +35,15 @@
   --line: #E7E5DF;
   --line-2: #D6D3CA;
 
-  /* 글꼴 */
-  --hand-body: 'KyoboHand', 'Gaegu', 'Pretendard Variable', sans-serif;
-  --hand-title: 'Gaegu', 'KyoboHand', 'Pretendard Variable', sans-serif;
+  /* 글꼴 — 화면의 모든 글자를 교보손글씨 2021 한 가지로 통일한다.
+     예전 제목 글꼴이던 개구체는 한글 글리프 좌우 여백이 들쭉날쭉하고 공백 글리프가 없어
+     '편지 는', '봉 인돼 있 어요', '선물하 기'처럼 단어 안이 벌어졌다. 그래서 뺐다. */
+  --hand-body: 'KyoboHand', 'Pretendard Variable', system-ui, sans-serif;
+  --hand-title: var(--hand-body);
   --sans: var(--hand-body);
   --serif: var(--hand-body);
-  --crayon: var(--hand-title);
-  --hand: var(--hand-title);
+  --crayon: var(--hand-body);
+  --hand: var(--hand-body);
   --latin: var(--hand-body);
   --mono: var(--hand-body);
 }
@@ -106,17 +108,10 @@ body *:not(svg):not(svg *) {
   font-family: var(--hand-body) !important;
 }
 
-/* 제목 안쪽 강조(em·strong·span)는 제목 글꼴을 그대로 잇는다.
-   전부 교보손글씨로 덮으면 제목 안에서 글꼴이 섞여 단어 간격이 벌어져 보인다. */
-h1 *, h2 *, h3 *, h4 *,
-.h1 *, .h2 *, .h3 *,
-.hero__note *,
-.step__t *, .sealcard__t *, .cine__t *, .poster__name *,
-.sheet-t *, .sec-head h2 *, .plans__t *, .faq__q *, .or__name * {
-  font-family: inherit !important;
-}
-
-/* 큰 제목은 개구체(굵은 손글씨)로 결을 준다 */
+/* ---------------- 제목 — 한 글꼴 · 한 결 ----------------
+   교보손글씨는 400 굵기 한 가지다. font-weight:700 을 주면 브라우저가 획을 겹쳐 그려
+   작은 글자에서 ㅁ/ㅂ 이 뭉개지고(예: '본문'이 '봉문'처럼) 글자가 번져 보인다.
+   그래서 굵기는 크기와 아주 얇은 획 보정으로만 주고, 공백은 건드리지 않는다. */
 h1, h2, h3, h4,
 .h1, .h2, .h3,
 .hero__note,
@@ -126,33 +121,36 @@ h1, h2, h3, h4,
 .poster__name,
 .sheet-t,
 .sec-head h2,
-.plans__t,
-.faq__q,
-.or__name {
-  font-family: var(--hand-title) !important;
-  letter-spacing: -.005em !important;
-  font-weight: 700 !important;
-}
-
-/* 개구체(제목)에는 공백 글리프가 없어 대체 글꼴의 넓은 공백(약 .46em)이 들어간다.
-   개구체로 그리는 제목에만 그 차이만큼 조여 자연스러운 띄어쓰기 폭(.24em)으로 맞춘다.
-   교보손글씨로 그리는 작은 제목(.lockcard__t·.sec-mini__t·.reply__t 등)은 공백이 이미 좁아 건드리지 않는다. */
-.h1, .h2, .h3,
-.hero__note,
-.step__t,
-.sealcard__t,
-.cine__t,
-.poster__name,
-.sheet-t,
+.sec-mini__t,
 .plans__t,
 .faq__q,
 .or__name,
-.brand__name,
-.sec-head h2 {
-  word-spacing: -.22em;
+.pcard__name,
+.reply__t,
+.wiz__h,
+.lockcard__t {
+  font-family: var(--hand-body) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  word-spacing: normal !important;
+  -webkit-text-stroke: .28px currentColor;
+}
+h1, h2, h3, .h2, .h3,
+.cine__t, .poster__name, .wiz__h { line-height: 1.36 !important; }
+.hero__note { line-height: 1.5 !important; }
+
+/* 워드마크(영문 DEAR / MOMENT)는 손글씨 통일에서 뺀다.
+   처음 버전의 크레용 디스플레이 서체(Archivo Black + 크레용 필터) 그대로 둔다. */
+.wordmark,
+.wordmark__row,
+.wordmark__row::after {
+  font-family: var(--display) !important;
+  -webkit-text-stroke: 0 !important;
+  letter-spacing: .002em !important;
+  word-spacing: normal !important;
 }
 
-/* 숫자·라벨·작은 영문 라벨도 손글씨로 */
+/* 숫자·라벨·작은 영문 라벨도 같은 글꼴 */
 .label-no,
 .eyebrow,
 .postmark,
@@ -167,13 +165,19 @@ h1, h2, h3, h4,
 .info__p s,
 .vletter__stamp,
 .vletter__mark {
-  font-family: var(--hand-title) !important;
+  font-family: var(--hand-body) !important;
+  font-weight: 400 !important;
   letter-spacing: .01em !important;
+  word-spacing: normal !important;
 }
 
-/* 자간 — 손글씨는 자간을 좁히면 뭉친다 */
-body { letter-spacing: 0 !important; word-break: keep-all; font-size: 17px; }
-h1, h2, h3, .h2 { line-height: 1.3 !important; }
+/* 자간·공백 — 손글씨는 자간을 좁히면 뭉치고, 공백을 음수로 조이면 단어가 붙는다 */
+body {
+  letter-spacing: 0 !important;
+  word-spacing: normal !important;
+  word-break: keep-all;
+  font-size: 17px;
+}
 
 /* 본문 가독성 — 교보손글씨는 작게 쓰면 얇아 보인다 */
 p, li, dd, dt, blockquote { font-size: 1.03em; }
@@ -195,12 +199,27 @@ p, li, dd, dt, blockquote { font-size: 1.03em; }
 .eyebrow, .label-no { font-size: 13px !important; }
 
 /* 브랜드 */
-.brand__name { font-family: var(--hand-title) !important; font-weight: 700 !important; font-size: 18px !important; letter-spacing: .02em !important; }
-.brand__latin { font-family: var(--hand-title) !important; font-size: 10px !important; letter-spacing: .18em !important; opacity: .55; }
+/* 브랜드 — 맨 윗줄 '디어모먼트'는 두 배로 키운다(18 → 36px) */
+.brand__name {
+  font-family: var(--hand-body) !important;
+  font-weight: 400 !important;
+  font-size: clamp(28px, 8vw, 36px) !important;
+  line-height: 1.16 !important;
+  letter-spacing: 0 !important;
+  -webkit-text-stroke: .3px currentColor;
+}
+/* 영문 표기는 원래의 모노 라틴 그대로 */
+.brand__latin {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-weight: 500 !important;
+  font-size: 10.5px !important;
+  letter-spacing: .18em !important;
+  opacity: .55;
+}
 .nav__links a { font-size: 16px !important; }
 
 /* 숫자·가격 */
-.info__p b, .pcard__price b, .countdown b { font-family: var(--hand-title) !important; font-weight: 700 !important; }
+.info__p b, .pcard__price b, .countdown b { font-family: var(--hand-body) !important; font-weight: 400 !important; -webkit-text-stroke: .28px currentColor; }
 .info__p s { font-family: var(--hand-body) !important; }
 
 /* ---------------- 버튼·입력 ---------------- */
@@ -211,10 +230,12 @@ p, li, dd, dt, blockquote { font-size: 1.03em; }
 .link-btn,
 .tab,
 .sheet-x {
-  font-family: var(--hand-title) !important;
+  font-family: var(--hand-body) !important;
+  font-weight: 400 !important;
   letter-spacing: .005em !important;
+  word-spacing: normal !important;
 }
-.btn { font-size: 16.5px !important; }
+.btn { font-size: 16.5px !important; -webkit-text-stroke: .18px currentColor; }
 .btn--ink { background: #1D1B16 !important; color: #FFFDF6 !important; }
 .btn--paper { background: #FFFFFF !important; }
 .input, .textarea, .select, .datefield, .q-input, .lock-input {
@@ -353,3 +374,165 @@ p, li, dd, dt, blockquote { font-size: 1.03em; }
 
 /* 짧은 영문 덩어리가 줄 끝에서 쪼개지지 않게 */
 .nowrap { white-space: nowrap; }
+
+/* ================================================================
+   기억마다 남기는 '그때 내 마음' — 입력과 타임라인 표시
+   ================================================================ */
+.ep__heart {
+  display: block !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin-top: 10px !important;
+  background: #FDFCF8 !important;
+  border-style: dashed !important;
+  border-color: #DED9CC !important;
+  font-size: 15.5px !important;
+  line-height: 1.5 !important;
+  color: var(--ink) !important;
+}
+.ep__heart::placeholder { color: #B0A99C !important; }
+.ep__heart-label {
+  display: block;
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--ink-3);
+  letter-spacing: 0;
+}
+.ep__heart-label b { font-weight: 400; color: var(--crayon-red, #C0392B); }
+
+.tl__heart {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid rgba(192, 57, 43, .45);
+  border-radius: 0 8px 8px 0;
+  background: #FBF9F4;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #6A5344;
+}
+.tl__heart::before {
+  content: '그때 내 마음 · ';
+  font-size: 12px;
+  letter-spacing: .02em;
+  color: #A5948A;
+}
+
+/* ================================================================
+   반응형 — 모바일 390 · 태블릿 768 · 데스크톱 1440 / 1920
+   ================================================================ */
+/* 공통 — 화면 폭에 따라 여백이 따라 움직인다 */
+.wrap {
+  max-width: 1240px;
+  padding-left: clamp(18px, 4.2vw, 44px);
+  padding-right: clamp(18px, 4.2vw, 44px);
+}
+.wrap--narrow { max-width: 780px; }
+
+/* 히어로 — 한 칸씩 쌓이다가 900px 부터 텍스트 / 트리 2단 */
+.hero .hero__in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.hero__in > .wordmark,
+.hero__in > .hero__note,
+.hero__in > .hero__cta,
+.hero__in > .hero__fine { grid-column: 1; }
+.hero__in > .hero__stage { grid-column: 1; }
+
+@media (min-width: 900px) {
+  .hero { padding: 26px 0 96px; }
+  .hero .hero__in {
+    max-width: 1240px;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+    column-gap: clamp(28px, 4.5vw, 72px);
+    align-items: center;
+  }
+  .hero__in > .wordmark { grid-column: 1; grid-row: 1; align-self: end; }
+  .hero__in > .hero__note { grid-column: 1; grid-row: 2; }
+  .hero__in > .hero__cta { grid-column: 1; grid-row: 3; }
+  .hero__in > .hero__fine { grid-column: 1; grid-row: 4; align-self: start; }
+  .hero__in > .hero__stage {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    margin-top: 0;
+    align-self: center;
+  }
+  .hero__tree .tree-svg { max-height: min(640px, 68vh); }
+  .hero__info { max-width: 460px; }
+}
+
+@media (min-width: 1600px) {
+  .wrap { max-width: 1340px; }
+  .hero .hero__in { max-width: 1340px; }
+  .hero__tree .tree-svg { max-height: min(720px, 70vh); }
+  .wordmark__row { font-size: clamp(96px, 11vw, 190px); }
+  .wordmark__row + .wordmark__row { font-size: clamp(62px, 7.2vw, 132px); }
+}
+
+/* 태블릿 — 카드 두 칸, 단계 3열 유지 */
+@media (min-width: 680px) and (max-width: 1023px) {
+  .price-grid, .price-grid--pair { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .steps > li:last-child { grid-column: 1 / -1; }
+  .hero__note { max-width: 22em; }
+}
+
+/* 좁은 폭 — 버튼은 한 줄에 하나씩, 카드 한 칸 */
+@media (max-width: 679px) {
+  .price-grid, .price-grid--pair { grid-template-columns: minmax(0, 1fr) !important; }
+  .steps { grid-template-columns: minmax(0, 1fr) !important; }
+  .hero__cta { flex-direction: column; }
+  .hero__cta .btn { width: 100%; }
+  .hero__note { font-size: clamp(21px, 6vw, 27px) !important; }
+  .foot__in, .gfoot__in { flex-direction: column; align-items: flex-start; gap: 16px; }
+}
+
+/* 아주 큰 화면 — 가운데 좁게 몰리지 않게 */
+@media (min-width: 1920px) {
+  body { font-size: 18px; }
+  .hero__note { font-size: clamp(28px, 1.9vw, 38px) !important; }
+  .lead, .step__d, .info__d, .sec-head p { font-size: 17px !important; }
+}
+
+/* 만들기·선물 페이지 폭 보정 */
+@media (min-width: 1024px) {
+  .wizhead__steps, .panels, .wizard, .wizbody { max-width: 860px; margin-left: auto; margin-right: auto; }
+  .letter-paper, .vletter { max-width: 760px; margin-left: auto; margin-right: auto; }
+  .opened__wrap { max-width: 980px; }
+}
+
+/* ================================================================
+   운영자 전용 페이지 (admin.html) — 일반 페이지에는 나오지 않는다
+   ================================================================ */
+body.page-admin { background: #FCFCFA !important; }
+.admin-wrap { max-width: 960px; padding: 40px 20px 80px; }
+.admin-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.admin-head h1 { font-size: clamp(24px, 4vw, 32px); margin: 0; }
+.admin-back { font-size: 15px; color: var(--ink-3); }
+.admin-empty { font-size: 16px; color: var(--ink-3); }
+
+/* 히어로 문구·설명 크기 — 1440/1920 에서도 존재감 있게 */
+.hero__fine {
+  font-size: 16.5px !important;
+  line-height: 1.6 !important;
+  color: var(--ink-2, #2C2A25) !important;
+  margin-top: 14px !important;
+  -webkit-text-stroke: .3px currentColor;
+}
+@media (min-width: 900px) {
+  .hero__note { font-size: clamp(28px, 2.9vw, 44px) !important; }
+}
+
+/* 꼬리말 링크 — 좁은 화면에서 한 줄에 뭉치지 않게 */
+.foot__links, .gfoot__links { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.foot__links a, .foot__links button, .gfoot__links a, .gfoot__links button { font-size: 14.5px; }
+@media (max-width: 679px) {
+  .foot__links, .gfoot__links { gap: 8px 14px; }
+  .brand__name { font-size: clamp(26px, 7.4vw, 32px) !important; }
+}
+
+/* 좁은 폭을 쓰는 화면은 그대로 좁게 — .wrap 확장에 먹히지 않게 */
+.wiz__wrap { max-width: 820px !important; }
+.wrap--narrow { max-width: 780px !important; }
+.letter-paper, .vletter { max-width: 760px; }

@@ -322,6 +322,13 @@ function memPhrase(text) {
   return cleanText(text).replace(/\s*(했|였|았|었)던\s*날$/, '던 날').trim();
 }
 
+/* 기억 카드에 적힌 '그때 내 마음' — 사용자가 적은 말을 그대로 살린다.
+   입력에 없는 감정을 만들지 않고, 끝 문장부호만 맞춘다(STT로 들어온 마침표 중복 방지). */
+function heartPhrase(text) {
+  const t = cleanText(String(text || '')).replace(/[.!?…~]+$/, '').trim();
+  return t ? `${t}.` : '';
+}
+
 /* 손글씨 편지다운 마무리 정리 — 호격 뒤 쉼표, 중복 공백, 문장부호 겹침을 없앤다. */
 function tidyLetter(text) {
   return String(text)
@@ -373,6 +380,9 @@ export function buildLetter(gift, { clean = true, nonce = 0 } = {}) {
     if (!s) return;
     const frames = framePool(tone, rel, i);
     memSentences.push(pick(rnd, frames)(w, s));
+    /* 그 기억에 남긴 마음이 있으면 바로 뒤에 한 문장으로 둔다 */
+    const heart = heartPhrase(ep.heart);
+    if (heart) memSentences.push(heart);
   });
   const br = REL_INFO[rel].honor ? BRIDGE.teacher : BRIDGE[tone] || BRIDGE.warm;
   if (memSentences.length) {

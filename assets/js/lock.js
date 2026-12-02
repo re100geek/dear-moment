@@ -70,7 +70,7 @@ export async function seal(gift, opts) {
   const payload = JSON.stringify({
     letter: String(gift.letter || ''),
     episodes: (gift.episodes || []).map(e => ({
-      date: e.date, text: e.text, photo: e.photo || '', place: e.place || ''
+      date: e.date, text: e.text, photo: e.photo || '', place: e.place || '', heart: e.heart || ''
     }))
   });
   const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aes, enc(payload));

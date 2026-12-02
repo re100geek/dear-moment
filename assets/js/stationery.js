@@ -155,7 +155,7 @@ export function envelopeSVG({ to = '', width = 420, id = 'env', seal = true, ton
       </g>` : ''}
     </g>
 
-    ${name ? `<text x="${X0 + 26}" y="${Y1 - 30}" fill="#8A6A45" font-family="'Gaegu', 'Gowun Batang', serif" font-size="17" letter-spacing="0" transform="rotate(-1 ${X0 + 26} ${Y1 - 30})">${name}</text>` : ''}
+    ${name ? `<text x="${X0 + 26}" y="${Y1 - 30}" fill="#8A6A45" font-family="'KyoboHand', 'Gowun Batang', serif" font-size="17" letter-spacing="0" transform="rotate(-1 ${X0 + 26} ${Y1 - 30})">${name}</text>` : ''}
   </g>
 </svg>`;
 }

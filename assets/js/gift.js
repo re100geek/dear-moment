@@ -226,7 +226,8 @@ function sanitizeGift(g) {
     date: /^\d{4}-\d{2}-\d{2}$/.test((e && e.date) || '') ? e.date : '',
     text: String((e && e.text) || '').slice(0, 400),
     place: String((e && e.place) || '').slice(0, 60),
-    photo: isPhoto(e && e.photo)
+    photo: isPhoto(e && e.photo),
+    heart: String((e && e.heart) || '').slice(0, 60)
   })) : [];
   return {
     ...base,
@@ -546,6 +547,14 @@ function showOpened({ animate = true } = {}) {
     text.className = 'tl__text';
     text.textContent = e.text;
     card.appendChild(text);
+    /* 그 기억에 적어 둔 '그때 내 마음' — 있을 때만 한 줄 */
+    const heart = String(e.heart || '').trim();
+    if (heart) {
+      const h = document.createElement('p');
+      h.className = 'tl__heart';
+      h.textContent = heart;
+      card.appendChild(h);
+    }
     li.appendChild(dot); li.appendChild(date); li.appendChild(card);
     tl.appendChild(li);
   });

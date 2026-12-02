@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>디어모먼트 · 운영자 대시보드</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F6F2'/%3E%3Cpath d='M16 5l6.4 10.4h-4.2L24 27H8l5.8-11.6H9.6z' fill='%232F7A4E'/%3E%3Ccircle cx='16' cy='4.6' r='1.9' fill='%23DE3B22'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/base.css?v=20261203h">
+<link rel="stylesheet" href="assets/css/extras.css?v=20261203h">
+<link rel="stylesheet" href="assets/css/hand-milky.css?v=20261203h">
+</head>
+<body class="page-admin">
+<main class="wrap admin-wrap">
+  <div class="admin-head">
+    <h1>운영자 대시보드</h1>
+    <a class="admin-back" href="./">← 사이트로</a>
+  </div>
+  <p class="admin-empty">방문·완성·공유 퍼널은 이 브라우저 기준으로 집계되고, 선물 생성·열람 같은 서버 지표는 아래 대시보드에서 함께 볼 수 있어요. 개인정보와 편지 본문은 저장하지 않습니다.</p>
+  <p style="margin-top:18px"><button type="button" class="btn btn--ink" id="openAdminBtn">성장 대시보드 열기</button></p>
+</main>
+<script type="module">
+import { openAdmin } from './assets/js/analytics.js';
+document.getElementById('openAdminBtn').addEventListener('click', openAdmin);
+setTimeout(openAdmin, 150);
+</script>
+</body>
+</html>

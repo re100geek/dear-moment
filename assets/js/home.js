@@ -223,8 +223,3 @@ function demoSessionSet(v) {
 
 /* ---------- analytics ---------- */
 track('visit');
-if (query('admin') === '1') {
-  const s2 = seasonNow();
-  setTimeout(() => openAdmin(), 400);
-  console.info('[디어모먼트] admin panel · season =', s2);
-}

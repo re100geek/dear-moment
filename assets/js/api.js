@@ -134,7 +134,7 @@ export async function aiLetter({ recipient, sender, relation, nickname, tone, me
       relation: relation || 'friend',
       nickname: String(nickname || '').slice(0, 40),
       tone: tone || 'warm',
-      memories: (memories || []).slice(0, 8).map(m => ({ date: m.date || '', text: String(m.text || '').slice(0, 300) })),
+      memories: (memories || []).slice(0, 8).map(m => ({ date: m.date || '', text: String(m.text || '').slice(0, 300), heart: String(m.heart || '').slice(0, 60) })),
       aiStyleFilter: true
     },
     timeout: 60000

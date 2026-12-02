@@ -48,7 +48,7 @@ export async function generateLetter({ gift, onDelta } = {}) {
 
   const memories = (gift.episodes || [])
     .filter(e => e.text && String(e.text).trim())
-    .map(e => ({ date: e.date || '', text: String(e.text).trim() }));
+    .map(e => ({ date: e.date || '', text: String(e.text).trim(), heart: String(e.heart || '').trim() }));
 
   /* 1) 서버 — Workers AI 가 쓰고, 실패하면 서버 로컬 엔진이 받아 준다 */
   const now = Date.now();

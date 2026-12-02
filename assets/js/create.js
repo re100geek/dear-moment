@@ -15,7 +15,7 @@ import { ringCounter } from './ring.js';
 import { downloadOpenIcs } from './ics.js';
 
 /* ---------------- state ---------------- */
-function blankEp() { return { date: '', text: '', photo: '', place: '' }; }
+function blankEp() { return { date: '', text: '', photo: '', place: '', heart: '' }; }
 function fresh(plan = 'free') {
   return {
     v: 1, plan, to: '', from: '', rel: 'friend', nick: { to: '', from: '' },
@@ -193,7 +193,17 @@ function epCard(ep, i) {
   ta.setAttribute('aria-label', `기억 ${i + 1} 내용`);
   ta.value = ep.text || '';
 
-  left.appendChild(dateWrap); left.appendChild(ta);
+  /* 기억마다 그때 느낀 마음을 한 줄 — 선택. 편지에 자연스럽게 녹아 들어간다. */
+  const heart = document.createElement('input');
+  heart.className = 'input ep__heart';
+  heart.type = 'text';
+  heart.maxLength = 60;
+  heart.dataset.f = 'heart';
+  heart.placeholder = '그때 내 마음은? (선택)';
+  heart.setAttribute('aria-label', `기억 ${i + 1} 그때 내 마음`);
+  heart.value = ep.heart || '';
+
+  left.appendChild(dateWrap); left.appendChild(ta); left.appendChild(heart);
 
   const photoWrap = document.createElement('div');
   photoWrap.className = 'ep__photo';
