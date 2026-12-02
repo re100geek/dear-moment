@@ -2,5 +2,7 @@ User-agent: *
 Allow: /
 # 개인 선물 페이지는 검색에 남기지 않는다 (메타 noindex 와 함께 막아 둔다)
 Disallow: /gift.html
+# 운영자 전용 화면은 검색에 남기지 않는다 (admin.html 메타 noindex 와 함께)
+Disallow: /admin.html
 
 Sitemap: https://dearmoment-web.dearmoment.workers.dev/sitemap.xml
