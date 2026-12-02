@@ -200,3 +200,57 @@
 .price-chip s { color: var(--ink-4); font-weight: 500; }
 .price-chip .arrow { color: var(--ink-4); margin: 0 1px; }
 .price-chip b { font-variant-numeric: tabular-nums; }
+
+/* ---------------- 학급 · 모임 단체 안내 ---------------- */
+.grp-guide {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--bg-softer);
+}
+.grp-guide__k {
+  margin: 0 0 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.grp-guide__t {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.grp-guide__list { list-style: none; padding: 0; margin: 0 0 0; }
+.grp-guide__row { padding: 12px 0; }
+.grp-guide__row:not(:first-child) { border-top: 1px solid var(--line); }
+.grp-guide__row:first-child { padding-top: 0; }
+.grp-guide__row:last-child { padding-bottom: 0; }
+.grp-guide__title {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.grp-guide__desc {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+.grp-guide__foot {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 10.5px;
+  color: var(--ink-4);
+}
+@media (max-width: 390px) {
+  .grp-guide { padding: 14px; }
+  .grp-guide__row { padding: 10px 0; }
+  .grp-guide__t { margin-bottom: 10px; }
+}

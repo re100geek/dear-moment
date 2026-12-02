@@ -364,6 +364,10 @@ function paintLetterMeta() {
   }
   $('#letterCount').textContent = `${ta.value.replace(/\s/g, '').length}자`;
   paintLetterTo();
+
+  /* 적어 주신 기억만 썼다는 신뢰 문구 — 편지가 있을 때만 보인다 */
+  const trust = $('.letter-trust');
+  if (trust) trust.hidden = !ta.value.trim();
 }
 
 $('#regen').addEventListener('click', () => {
@@ -443,6 +447,8 @@ async function runGenerate({ regenerate = false } = {}) {
   genStatus.textContent = '적어주신 기억을 읽고 있어요…';
   ta.value = '';
   autosize();
+  const trustEl = $('.letter-trust');
+  if (trustEl) trustEl.hidden = true;
 
   let res = { ok: false };
   try {
@@ -660,6 +666,21 @@ function openShare(url, gift, meta = {}) {
   const short = !!meta.shortId;
   const kb = Math.round(url.length / 1024);
   const weight = kb < 8 ? '가벼움' : kb < 40 ? '보통' : '무거움';
+
+  /* 무료/유료 차이 한 줄 — 요금제에 적힌 조건과 같은 말로 적는다 */
+  const paidPrice = won(priceOf('single').now);
+  const planLine = gift.plan === 'free'
+    ? `
+      <p class="share-plan">
+        <b>무료 체험</b>
+        <span>사진 2장·기억 5줄까지 · 유료 ${esc(paidPrice)}이면 사진·기억 무제한, 퀴즈·BGM까지</span>
+      </p>`
+    : `
+      <p class="share-plan">
+        <b>${esc(PLANS[gift.plan] ? PLANS[gift.plan].name : gift.plan)}</b>
+        <span>사진·기억 무제한 · 추억 퀴즈·BGM 포함</span>
+      </p>`;
+
   const s = sheet({
     title: short ? '선물 링크 · 짧은 주소' : '선물 링크',
     body: `
@@ -669,6 +690,7 @@ function openShare(url, gift, meta = {}) {
       </div>
       <div class="share-url" id="shareUrl">${esc(url)}</div>
       <div class="share-meta"><span>${short ? '짧은 링크 · 서버 저장됨' : `링크 무게 · ${weight} (${kb}KB)`}</span><span>사진 ${photoCount()}장</span></div>
+      ${planLine}
       <div class="share-actions">
         <button type="button" class="btn btn--ink" id="copyLink">링크 복사</button>
         <button type="button" class="btn btn--paper" id="nativeShare">공유하기</button>

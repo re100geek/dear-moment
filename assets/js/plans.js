@@ -1,7 +1,7 @@
 /* 디어모먼트 — plan / checkout sheet + stamp widget */
 
 import { sheet, toast, esc, $ } from './core.js';
-import { PLANS, priceOf, calcTotal, won, promo, savePromo, useTicket, ticketReady, STAMP_GOAL, FLOOR } from './promos.js';
+import { PLANS, priceOf, calcTotal, won, promo, savePromo, useTicket, ticketReady, STAMP_GOAL, FLOOR, COUPON } from './promos.js';
 import { track, trackStamp } from './analytics.js';
 
 const GIFT_AMOUNTS = [3000, 5000, 10000];
@@ -50,6 +50,32 @@ export function stampHTML(compact = false) {
       </div>
       <p class="stamp-hint">${ready ? '무료 이용권이 준비됐어요' : '유료 선물 3번이면 다음 1번은 0원'}</p>
     </div>`;
+}
+
+function groupGuideHTML() {
+  const groupNow = won(priceOf('group').now);
+  const singleNow = won(priceOf('single').now);
+  const withCoupon = won(Math.max(FLOOR, priceOf('single').now - COUPON));
+  return `
+<section class="grp-guide" aria-labelledby="grpGuideT">
+  <p class="grp-guide__k">학급 · 모임</p>
+  <h4 id="grpGuideT" class="grp-guide__t">여러 개 만들면 이렇게 할인돼요</h4>
+  <ul class="grp-guide__list">
+    <li class="grp-guide__row">
+      <strong class="grp-guide__title">한 트리에 다 같이</strong>
+      <span class="grp-guide__desc">시즌·단체 트리 ${groupNow}. 친구들이 각자 오너먼트를 달아요.</span>
+    </li>
+    <li class="grp-guide__row">
+      <strong class="grp-guide__title">각자 하나씩</strong>
+      <span class="grp-guide__desc">한 사람당 ${singleNow}. 앞 선물의 링크를 공유하면 다음 선물에 1,000원 할인권을 써서 ${withCoupon}에 만들 수 있어요.</span>
+    </li>
+    <li class="grp-guide__row">
+      <strong class="grp-guide__title">3개 만들면 다음 1개 0원</strong>
+      <span class="grp-guide__desc">3+1 스탬프. 30개를 만들면 7개는 무료 이용권으로 0원이에요.</span>
+    </li>
+  </ul>
+  <p class="grp-guide__foot">할인권은 한 번에 한 장, 스탬프는 이 브라우저에 저장돼요.</p>
+</section>`;
 }
 
 export function openPlans({ selected = 'single', onConfirm, reason = '' } = {}) {
@@ -101,6 +127,7 @@ export function openPlans({ selected = 'single', onConfirm, reason = '' } = {}) 
     </div>
 
     ${stampHTML()}
+    ${groupGuideHTML()}
     <label class="check check--free" hidden>
       <input type="checkbox" data-ticket>
       <span class="check-box" aria-hidden="true"></span>
