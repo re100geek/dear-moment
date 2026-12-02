@@ -728,3 +728,25 @@ body > * { position: relative; z-index: 1; }
   .poster__stage .gstage, .poster__stage .gstage__top { max-width: 600px; }
   .gstage button.pullcord, .gstage .pullcord { right: 2px; }
 }
+
+/* 잠금 — 질문형은 글자 그대로 */
+.lock-input--text {
+  font-family: var(--sans);
+  font-size: 16px;
+  letter-spacing: 0;
+  text-align: left;
+  padding: 0 16px;
+}
+.lock-input--text::placeholder { letter-spacing: 0; color: var(--pencil-3); }
+
+/* 조명 꺼짐 — 상자 테두리 없이 종이가 어두워지듯 */
+.gstage.is-lights-off::after {
+  border-radius: 0;
+  background: radial-gradient(72% 62% at 50% 42%,
+    rgba(46, 34, 22, .04) 0%,
+    rgba(46, 34, 22, .22) 58%,
+    rgba(250, 244, 231, .38) 100%);
+}
+.gstage.is-lights-off .tree-svg {
+  filter: brightness(.8) sepia(.1) saturate(.9) drop-shadow(0 20px 18px rgba(80, 60, 36, .2));
+}
