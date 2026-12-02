@@ -1,51 +1,57 @@
-/* 디어모먼트 — tree renderer (오일파스텔 · 크레용 질감, pure SVG, deterministic)
-   파스텔 전나무 · 크레용 레터링과 같은 손그림 언어로 그린다.
-   오너먼트는 art.js 의 펜선 장식을 그대로 얹어 트리 위에 매단다. */
+/* 디어모먼트 — 크리스마스 트리 (오일파스텔 · 크레용, pure SVG, deterministic)
+   가지마다 방향이 다른 크레용 획, 삐뚤한 테두리, 분필 같은 하이라이트.
+   장식은 art.js 의 크레용 장식을 트리 실루엣 위에 매단다. */
 
 import { seeded, hashStr, esc } from './core.js';
 import { ornamentArt, ORNAMENT_KINDS, INK } from './art.js';
+import { crayonPath, strokes, curve, blob, castShadow, uid } from './crayon.js';
 
 export const ORNAMENT_TYPES = ['bauble', 'bell', 'sock', 'ribbon', 'star', 'gift', 'snow', 'candy', 'pinecone'];
 
 export const ORNAMENT_META = {
-  bauble: { name: '방울', tint: '#DE3B22' },
-  bell: { name: '종', tint: '#E8B03C' },
-  sock: { name: '양말', tint: '#DE3B22' },
-  ribbon: { name: '리본', tint: '#DE3B22' },
-  star: { name: '별', tint: '#E8B03C' },
+  bauble: { name: '방울', tint: '#D8341F' },
+  bell: { name: '종', tint: '#EFB63F' },
+  sock: { name: '양말', tint: '#D8341F' },
+  ribbon: { name: '리본', tint: '#D8341F' },
+  star: { name: '별', tint: '#EFB63F' },
   gift: { name: '선물상자', tint: '#E8763A' },
-  snow: { name: '눈송이', tint: '#3F6BA8' },
-  candy: { name: '캔디', tint: '#DE3B22' },
-  pinecone: { name: '솔방울', tint: '#6B3F2A' }
+  snow: { name: '눈송이', tint: '#2E5FA3' },
+  candy: { name: '캔디', tint: '#D8341F' },
+  pinecone: { name: '솔방울', tint: '#7A4A2C' }
 };
 
 /* 파스텔 팔레트 */
 const P = {
-  green: '#2F7A4E',
-  greenDark: '#1E5738',
-  greenDeep: '#17452C',
-  brown: '#6B3F2A',
-  brownDark: '#4F2C1D',
-  red: '#DE3B22',
+  green: '#2C7047',
+  greenMid: '#3B8756',
+  greenLight: '#69A96D',
+  greenDark: '#1E4E33',
+  greenDeep: '#143A26',
+  brown: '#7A4A2C',
+  brownDark: '#4E2C1A',
+  red: '#D8341F',
+  redDark: '#A8220F',
   orange: '#E8763A',
-  blue: '#3F6BA8',
-  yellow: '#E8B03C',
-  paper: '#F7F6F2'
+  blue: '#2E5FA3',
+  yellow: '#EFB63F',
+  cream: '#FBF3DE',
+  paper: '#FBF7EE'
 };
 
 const N = 6;
 const CX = 320;
-const TIP = 108;
+const TIP = 96;
 const BASE = 726;
 const STEP = (BASE - TIP) / N;
 
 const r = (v) => Math.round(v * 100) / 100;
+const lerp = (a, b, t) => a + (b - a) * t;
 
 function tierGeom(i) {
-  return { yTop: TIP + i * STEP, h: STEP * 1.62, halfW: 62 + i * 37 };
+  return { yTop: TIP + i * STEP, h: STEP * 1.42, halfW: 58 + i * 40.5 };
 }
 
-/* ---------- slots (ornament hang points) ---------- */
+/* ---------- 장식을 매다는 자리 ---------- */
 let SLOTS = null;
 function buildSlots() {
   if (SLOTS) return SLOTS;
@@ -53,202 +59,259 @@ function buildSlots() {
   const out = [];
   for (let i = N - 1; i >= 1; i--) {
     const g = tierGeom(i);
-    const hemY = g.yTop + g.h * 0.9;
-    const fracs = i >= 4 ? [-0.66, 0, 0.66] : i >= 2 ? [-0.52, 0.52] : [0];
+    const hemY = g.yTop + g.h * 0.82;
+    const fracs = i >= 4 ? [-0.62, 0.02, 0.62] : i >= 2 ? [-0.46, 0.5] : [-0.16];
     fracs.forEach((f, k) => {
       out.push({
-        x: CX + f * g.halfW * 0.86 + (rnd() - 0.5) * 12,
-        y: hemY - 18 + (rnd() - 0.5) * 10,
-        scale: 0.96 + (i / N) * 0.26 + rnd() * 0.04,
-        rot: (rnd() - 0.5) * 12,
+        x: CX + f * g.halfW * 0.92 + (rnd() - 0.5) * 10,
+        y: hemY - 20 + (rnd() - 0.5) * 12,
+        scale: 0.98 + (i / N) * 0.22 + rnd() * 0.05,
+        rot: (rnd() - 0.5) * 10,
         tier: i,
         key: `${i}-${k}`
       });
     });
   }
-  /* 아래에서 위로, 가운데에서 바깥으로 채워지도록 정렬 */
   out.sort((a, b) => (b.tier - a.tier) || (Math.abs(a.x - CX) - Math.abs(b.x - CX)));
   SLOTS = out;
   return out;
 }
 export function slotCount() { return buildSlots().length; }
 
-/* ---------- one crayon bough ---------- */
-function tierPath(g, rnd) {
+/* ---------- 한 겹의 가지 ---------- */
+function tierPath(g, rnd, idx) {
   const { yTop, h } = g;
-  const halfL = g.halfW * (0.94 + rnd() * 0.1);
-  const halfR = g.halfW * (0.94 + rnd() * 0.1);
-  const cx = CX + (rnd() - 0.5) * 8;
-  const apexY = yTop + (rnd() - 0.5) * 6;
-  const yL = yTop + h * 0.98 + (rnd() - 0.5) * 8;
+  const halfL = g.halfW * (0.95 + rnd() * 0.09);
+  const halfR = g.halfW * (0.95 + rnd() * 0.09);
+  const cx = CX + (rnd() - 0.5) * 6;
+  const apexY = yTop + STEP * 0.18 + (rnd() - 0.5) * 4;
+  const yL = yTop + h * 0.99 + (rnd() - 0.5) * 5;
   const pts = [[cx, apexY]];
-  pts.push([cx - halfL * 0.42, yTop + h * 0.58]);
-  pts.push([cx - halfL * 0.76, yTop + h * 0.82]);
+  /* 왼쪽 위에서 아래로 — 바늘잎이 살짝 튀어나오게 */
+  pts.push([cx - halfL * 0.3, yTop + h * 0.48]);
+  pts.push([cx - halfL * 0.62, yTop + h * 0.72]);
+  pts.push([cx - halfL * 0.86, yTop + h * 0.86]);
   pts.push([cx - halfL, yL]);
-
-  const lobes = 3;
+  /* 아래 가장자리 — 둥글게 늘어진 스커트 */
+  const lobes = idx % 2 === 0 ? 5 : 4;
   for (let k = 0; k < lobes; k++) {
-    const tDip = (k + 0.5) / lobes;
-    const tUp = (k + 1) / lobes;
-    pts.push([cx - halfL + tDip * (halfL + halfR), yL + 14 + rnd() * 10]);
-    if (k < lobes - 1) pts.push([cx - halfL + tUp * (halfL + halfR), yL - 6 - rnd() * 4]);
+    const t0 = (k + 0.5) / lobes;
+    const t1 = (k + 1) / lobes;
+    const xm = cx - halfL + t0 * (halfL + halfR);
+    const ym = yL + 16 + rnd() * 14;
+    pts.push([xm, ym]);
+    if (k < lobes - 1) {
+      const xu = cx - halfL + t1 * (halfL + halfR);
+      pts.push([xu, yL - 4 - rnd() * 7]);
+    }
   }
-
   pts.push([cx + halfR, yL]);
-  pts.push([cx + halfR * 0.76, yTop + h * 0.82]);
-  pts.push([cx + halfR * 0.42, yTop + h * 0.58]);
-  return pts;
+  pts.push([cx + halfR * 0.86, yTop + h * 0.86]);
+  pts.push([cx + halfR * 0.62, yTop + h * 0.72]);
+  pts.push([cx + halfR * 0.3, yTop + h * 0.48]);
+  return curve(pts, true);
 }
 
-function curvePath(pts) {
-  const n = pts.length;
-  const get = (i) => pts[((i % n) + n) % n];
-  let d = `M${r(pts[0][0])},${r(pts[0][1])}`;
-  for (let i = 0; i < n; i++) {
-    const p0 = get(i - 1), p1 = get(i), p2 = get(i + 1), p3 = get(i + 2);
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += `C${r(c1[0])},${r(c1[1])} ${r(c2[0])},${r(c2[1])} ${r(p2[0])},${r(p2[1])}`;
+/* 바늘잎 결 — 가지 아래로 짧게 뻗는 획 */
+function needles(g, rnd) {
+  const { yTop, h } = g;
+  let out = '';
+  const rows = 4;
+  for (let row = 0; row < rows; row++) {
+    const t = 0.55 + row * 0.13;
+    const y = yTop + h * t;
+    const half = g.halfW * (0.35 + row * 0.2);
+    const n = 7 + row * 3;
+    for (let i = 0; i < n; i++) {
+      const x = CX - half + (i / (n - 1)) * half * 2 + (rnd() - 0.5) * 8;
+      const len = 9 + rnd() * 11;
+      const dx = (rnd() - 0.5) * 6;
+      out += `<path d="M${r(x)},${r(y)}l${r(dx)},${r(len)}" stroke="${rnd() > 0.5 ? P.greenDark : P.greenMid}" stroke-width="${r(1.6 + rnd() * 1.4)}" opacity="${r(0.3 + rnd() * 0.3)}" stroke-linecap="round"/>`;
+    }
   }
-  return `${d}Z`;
+  return out;
 }
 
-/* ---------- the tree ---------- */
+/* ---------- 트리 ---------- */
 export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = true } = {}) {
   const rnd = seeded(hashStr(seed));
   const slots = buildSlots();
 
-  /* tiers bottom→top so upper boughs overlap lower ones */
+  /* 받침 그림자 */
+  const shadow = castShadow(CX + 8, BASE + 64, 250, 30, { opacity: 0.24 });
+
+  /* 가지 — 아래에서 위로 */
   let tiers = '';
   for (let i = N - 1; i >= 0; i--) {
     const g = tierGeom(i);
-    const d = curvePath(tierPath(g, rnd));
-    const tilt = (rnd() - 0.5) * 1.6;
-    const tone = i % 2 === 0 ? P.green : '#337F52';
-    const rimPaths = [
-      `M${r(CX - g.halfW * 0.66)},${r(g.yTop + g.h * 0.72)}Q${r(CX - g.halfW * 0.2)},${r(g.yTop + g.h * 0.86)} ${r(CX + g.halfW * 0.16)},${r(g.yTop + g.h * 0.8)}`,
-      `M${r(CX - g.halfW * 0.3)},${r(g.yTop + g.h * 0.4)}Q${r(CX + g.halfW * 0.1)},${r(g.yTop + g.h * 0.55)} ${r(CX + g.halfW * 0.52)},${r(g.yTop + g.h * 0.5)}`
-    ];
+    const d = tierPath(g, rnd, i);
+    const tilt = (rnd() - 0.5) * 1.2;
+    const box = { x: CX - g.halfW - 10, y: g.yTop, w: g.halfW * 2 + 20, h: g.h * 1.1 };
+    const tone = [P.green, P.greenMid][i % 2];
+    const shades = i % 2
+      ? [P.greenDark, P.green, P.greenMid, P.greenLight, P.greenLight]
+      : [P.greenDeep, P.greenDark, P.greenMid, P.green];
+    /* 왼쪽 위에서 들어오는 빛 — 크림색 분필 획 */
+    const hi = `<path d="M${r(CX - g.halfW * 0.74)},${r(g.yTop + g.h * 0.55)}Q${r(CX - g.halfW * 0.42)},${r(g.yTop + g.h * 0.82)} ${r(CX - g.halfW * 0.2)},${r(g.yTop + g.h * 0.9)}"
+        fill="none" stroke="${P.cream}" stroke-width="7" opacity=".5" stroke-linecap="round"/>
+      <path d="M${r(CX - g.halfW * 0.5)},${r(g.yTop + g.h * 0.34)}Q${r(CX - g.halfW * 0.26)},${r(g.yTop + g.h * 0.55)} ${r(CX - g.halfW * 0.06)},${r(g.yTop + g.h * 0.62)}"
+        fill="none" stroke="${P.cream}" stroke-width="4.5" opacity=".35" stroke-linecap="round"/>`;
+    /* 오른쪽 아래 그늘 */
+    const sh = `<path d="M${r(CX + g.halfW * 0.3)},${r(g.yTop + g.h * 0.6)}Q${r(CX + g.halfW * 0.6)},${r(g.yTop + g.h * 0.82)} ${r(CX + g.halfW * 0.92)},${r(g.yTop + g.h * 0.9)}"
+        fill="none" stroke="${P.greenDeep}" stroke-width="9" opacity=".4" stroke-linecap="round"/>`;
+
     tiers += `<g class="tier-g" transform="rotate(${r(tilt)} ${CX} ${r(g.yTop + g.h * 0.6)})">
-      <path class="tier" d="${d}" fill="${tone}" stroke="${P.greenDark}" stroke-width="3" stroke-linejoin="round"/>
-      <path d="${d}" fill="url(#treeHatch)" opacity=".9"/>
-      <path d="${d}" fill="none" stroke="${P.greenDark}" stroke-width="1.6" opacity=".55"/>
-      ${rimPaths.map(p => `<path d="${p}" fill="none" stroke="${P.greenDeep}" stroke-width="1.6" opacity=".28" stroke-linecap="round"/>`).join('')}
+      ${crayonPath(d, box, rnd, {
+        fill: tone, shades, angle: -50 + i * 5, gap: 7.6, outline: P.greenDeep,
+        outlineW: 4.4, highlight: hi, shadow: sh, grainOp: 0.22,
+        opacity: [0.45, 0.85]
+      })}
+      <g class="needles">${needles(g, rnd)}</g>
+      ${snowOnTier(g, rnd)}
     </g>`;
   }
 
-  /* 전구 줄 — tier 경계를 따라 은은한 전구가 걸린다 (조명 줄 당기기와 연결) */
+  /* 전구 줄 — 처진 줄에 큰 전구가 성기게 */
   const lightStrings = (() => {
     let out = '';
     const rows = [
-      { y: TIP + STEP * 2.15, half: 178, n: 13, sag: 10 },
-      { y: TIP + STEP * 3.35, half: 238, n: 15, sag: 12 },
-      { y: TIP + STEP * 4.55, half: 296, n: 17, sag: 14 }
+      { y: TIP + STEP * 1.98, half: 118, n: 6, sag: 12, r: 6.2 },
+      { y: TIP + STEP * 3.2, half: 178, n: 7, sag: 14, r: 6.8 },
+      { y: TIP + STEP * 4.4, half: 246, n: 8, sag: 16, r: 7.4 }
     ];
     rows.forEach((row, ri) => {
       const x0 = CX - row.half, x1 = CX + row.half;
-      let d = `M${r(x0)},${r(row.y)}`;
-      d += ` Q${r(CX)},${r(row.y + row.sag * 2.2)} ${r(x1)},${r(row.y)}`;
-      out += `<path d="${d}" fill="none" stroke="#B08A3E" stroke-width="1.1" opacity=".28"/>`;
+      out += `<path d="M${r(x0)},${r(row.y)} Q${r(CX)},${r(row.y + row.sag * 2.4)} ${r(x1)},${r(row.y)}"
+        fill="none" stroke="#A9713B" stroke-width="2.4" opacity=".55" stroke-linecap="round"/>`;
       for (let i = 0; i < row.n; i++) {
         const t = (i + 0.5) / row.n;
         const x = x0 + (x1 - x0) * t;
-        const y = row.y + Math.sin(Math.PI * t) * row.sag * 1.05;
+        const y = row.y + Math.sin(Math.PI * t) * row.sag * 1.2;
         const ld = ((i * 7 + ri * 11) % 23) / 10;
-        out += `<circle class="xmas-light halo" cx="${r(x)}" cy="${r(y)}" r="6.4" style="--ld:${ld}s"/>`;
-        out += `<circle class="xmas-light" cx="${r(x)}" cy="${r(y)}" r="2.4" style="--ld:${ld}s"/>`;
+        const rr = row.r * (0.9 + ((i * 5 + ri) % 3) * 0.08);
+        out += `<g class="xmas-light bulb" style="--ld:${ld}s">
+          <circle cx="${r(x)}" cy="${r(y + 7)}" r="${r(rr * 3.2)}" fill="url(#crayonGlow)" class="halo"/>
+          <path d="M${r(x)},${r(y - 4)}v4" stroke="#B98A4A" stroke-width="1.8" opacity=".75"/>
+          <path d="${blob(x, y + 6, rr, rr * 1.16, rnd, { lobes: 8, amp: 0.1 })}" fill="${i % 3 === 1 ? '#FFE9B2' : '#FFD07A'}" stroke="#D89A34" stroke-width="1.6"/>
+          <path d="M${r(x - rr * 0.45)},${r(y + 2.4)} q${r(rr * 0.5)},${r(-rr * 0.45)} ${r(rr * 0.95)},${r(-rr * 0.1)}" fill="none" stroke="#FFF8E2" stroke-width="2" opacity=".95" stroke-linecap="round"/>
+          <circle cx="${r(x + rr * 0.2)}" cy="${r(y + rr * 1.28)}" r="${r(rr * 0.24)}" fill="#FFB44A" opacity=".85"/>
+        </g>`;
       }
     });
     return `<g class="lights" aria-hidden="true">${out}</g>`;
   })();
 
-  /* trunk */
+  /* 줄기 */
   const trunk = `<g class="trunk">
-    <path d="M${CX - 22},${BASE - 46} L${CX + 22},${BASE - 46} L${CX + 27},${BASE + 30} L${CX - 27},${BASE + 30} Z" fill="${P.brown}" stroke="${P.brownDark}" stroke-width="2.4" stroke-linejoin="round"/>
-    <path d="M${CX - 9},${BASE - 30}c2,20 1,38 -2,52M${CX + 9},${BASE - 32}c2,18 2,34 0,50" fill="none" stroke="${P.brownDark}" stroke-width="1.6" opacity=".45"/>
+    <path d="M${CX - 26},${BASE - 54} Q${CX},${BASE - 60} ${CX + 26},${BASE - 54} L${CX + 31},${BASE + 30} Q${CX},${BASE + 38} ${CX - 31},${BASE + 30} Z"
+      fill="${P.brown}" stroke="${P.brownDark}" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M${CX - 12},${BASE - 40}c2,22 1,40 -2,56M${CX + 10},${BASE - 42}c2,20 2,36 0,54" fill="none" stroke="${P.brownDark}" stroke-width="2" opacity=".45" stroke-linecap="round"/>
   </g>`;
 
-  /* ground — 두 줄의 크레용 밑줄 */
+  /* 바닥 — 크레용 낙서 */
   const ground = `<g class="ground">
-    <path d="M18,${BASE + 58} C96,${BASE + 44} 168,${BASE + 66} 244,${BASE + 52} C304,${BASE + 42} 352,${BASE + 62} 386,${BASE + 56} C470,${BASE + 44} 546,${BASE + 66} 622,${BASE + 56}"
-      fill="none" stroke="${P.brown}" stroke-width="5.5" stroke-linecap="round" opacity=".82"/>
-    <path d="M34,${BASE + 76} C110,${BASE + 66} 182,${BASE + 86} 258,${BASE + 72} C318,${BASE + 62} 366,${BASE + 80} 400,${BASE + 74} C482,${BASE + 64} 556,${BASE + 84} 606,${BASE + 74}"
-      fill="none" stroke="${P.brown}" stroke-width="2.6" stroke-linecap="round" opacity=".42"/>
+    <path d="M14,${BASE + 52} C92,${BASE + 38} 168,${BASE + 60} 246,${BASE + 46} C306,${BASE + 36} 352,${BASE + 56} 388,${BASE + 50} C472,${BASE + 38} 548,${BASE + 60} 626,${BASE + 50}"
+      fill="none" stroke="${P.brown}" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+    <path d="M30,${BASE + 70} C108,${BASE + 60} 184,${BASE + 80} 260,${BASE + 66} C318,${BASE + 56} 366,${BASE + 74} 402,${BASE + 68} C484,${BASE + 58} 558,${BASE + 78} 610,${BASE + 68}"
+      fill="none" stroke="${P.brown}" stroke-width="2.8" stroke-linecap="round" opacity=".4"/>
   </g>`;
 
-  /* gold star */
-  const star = `<g class="star-topper" transform="translate(${CX},${TIP - 46}) rotate(-6)">
-    <path d="M0,-40 L12.6,-12.4 43,-8.4 20.6,11.6 26.4,41 0,26 -26.4,41 -20.6,11.6 -43,-8.4 -12.6,-12.4 Z"
-      fill="${P.yellow}" stroke="#C08A22" stroke-width="2.6" stroke-linejoin="round"/>
-    <path d="M0,-26 L7.6,-7.6 26,-4.6 12.2,7.4 15.6,25.4 0,16 -15.6,25.4 -12.2,7.4 -26,-4.6 -7.6,-7.6 Z"
-      fill="#F2C766" opacity=".55"/>
-    <path d="M0,-40 v-10" stroke="#C08A22" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  /* 꼭대기 별 */
+  const star = `<g class="star-topper" transform="translate(${CX},${TIP - 40}) rotate(-7)">
+    <circle cx="0" cy="0" r="52" fill="url(#crayonGlow)" opacity=".7"/>
+    <path d="M0,-42 L12.4,-13.4 43,-9.6 20.4,11.8 26.6,42 0,27.2 -26.6,42 -20.4,11.8 -43,-9.6 -12.4,-13.4 Z"
+      fill="${P.yellow}" stroke="#C08A22" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M0,-30 L8,-9.6 27,-6.8 12.8,6.6 16.4,27 0,17.4 -16.4,27 -12.8,6.6 -27,-6.8 -8,-9.6 Z"
+      fill="#F7D06A" opacity=".75"/>
+    <path d="M-6,-24 L-2,-12" stroke="#FFF6D8" stroke-width="4" opacity=".7" stroke-linecap="round"/>
+    <path d="M0,-42 v-12" stroke="#C08A22" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+    <g stroke="#EFB63F" stroke-width="3.4" stroke-linecap="round" opacity=".85">
+      <path d="M-52,-18 l-11,-6"/><path d="M52,-18 l11,-6"/>
+      <path d="M-58,12 l-13,2"/><path d="M58,12 l13,2"/>
+    </g>
   </g>`;
 
-  /* hanging baubles */
-  const baubleSpots = [
-    { x: CX - 118, y: 372, rr: 13, c: P.red },
-    { x: CX + 96, y: 430, rr: 12, c: P.blue },
-    { x: CX - 156, y: 486, rr: 11, c: P.yellow },
-    { x: CX + 168, y: 556, rr: 12, c: P.red },
-    { x: CX - 84, y: 596, rr: 12, c: P.blue },
-    { x: CX + 62, y: 640, rr: 11, c: P.yellow }
+  /* 달아 둔 방울 — 가지 끝에 자연스럽게 */
+  const baubleCols = [
+    [P.red, P.redDark], [P.blue, '#1E4173'], [P.yellow, '#C08A22']
   ];
-  const baubles = baubleSpots.map((b, i) => `
+  const baubleSpots = [];
+  [1, 2, 3, 4].forEach((tier, k) => {
+    const g = tierGeom(tier);
+    const hem = g.yTop + g.h * 0.99;
+    const sides = k % 2 ? [-0.58, 0.62] : [0.55, -0.6];
+    sides.forEach((f, j) => {
+      baubleSpots.push({
+        x: CX + f * g.halfW * 0.9,
+        y: hem - 16 - ((k + j) % 3) * 9,
+        rr: 14 + ((k + j) % 3) * 1.6,
+        c: baubleCols[(k + j + tier) % baubleCols.length][0],
+        edge: baubleCols[(k + j + tier) % baubleCols.length][1]
+      });
+    });
+  });
+  const baubles = baubleSpots.slice(0, 6).map((b, i) => `
     <g class="bulb" style="--d:${r(i * 0.6)}s">
-      <path d="M${b.x},${b.y - b.rr - 14} v10" stroke="#B08A3E" stroke-width="1.4" opacity=".6"/>
-      <circle cx="${b.x}" cy="${b.y}" r="${b.rr}" fill="${b.c}" stroke="${b.c === P.yellow ? '#C08A22' : '#B32C17'}" stroke-width="1.8"/>
-      <circle cx="${b.x - b.rr * 0.32}" cy="${b.y - b.rr * 0.34}" r="${r(b.rr * 0.3)}" fill="#fff" opacity=".55"/>
+      <path d="M${r(b.x)},${r(b.y - b.rr - 18)} q-2,10 0,18" stroke="#A9713B" stroke-width="2" fill="none" opacity=".8"/>
+      <circle cx="${r(b.x)}" cy="${r(b.y)}" r="${b.rr}" fill="${b.c}" stroke="${b.edge}" stroke-width="3.2"/>
+      <path d="M${r(b.x - b.rr * 0.6)},${r(b.y + b.rr * 0.24)} a${r(b.rr * 0.74)},${r(b.rr * 0.74)} 0 0 0 ${r(b.rr * 0.92)},${r(b.rr * 0.48)}" fill="none" stroke="${b.edge}" stroke-width="3" opacity=".5"/>
+      <ellipse cx="${r(b.x - b.rr * 0.34)}" cy="${r(b.y - b.rr * 0.38)}" rx="${r(b.rr * 0.31)}" ry="${r(b.rr * 0.25)}" fill="#FFF8E8" opacity=".85" transform="rotate(-28 ${r(b.x - b.rr * 0.34)} ${r(b.y - b.rr * 0.38)})"/>
+      <rect x="${r(b.x - 3.6)}" y="${r(b.y - b.rr - 6)}" width="7.2" height="5.4" rx="1.8" fill="#C99A4E" stroke="#8A6329" stroke-width="1.3"/>
     </g>`).join('');
 
-  /* gifts at the base */
+  /* 밑동 선물 */
   const gifts = `<g class="base-gifts">
-    <g transform="translate(${CX - 196},${BASE + 26}) rotate(-3)">
-      <path d="M-34,-26h68v52h-68Z" fill="${P.red}" stroke="${P.brownDark}" stroke-width="2.2" stroke-linejoin="round"/>
-      <path d="M-4,-26h8v52h-8Z" fill="${P.paper}"/>
-      <path d="M-34,0h68" stroke="${P.paper}" stroke-width="7"/>
+    <g transform="translate(${CX - 202},${BASE + 18}) rotate(-4)">
+      <path d="${curve([[ -36, -28 ], [ 6, -32 ], [ 36, -27 ], [ 38, 26 ], [ 0, 30 ], [ -34, 26 ]], true)}" fill="${P.red}" stroke="${P.brownDark}" stroke-width="3.4" stroke-linejoin="round"/>
+      <path d="M-5,-30v58" stroke="${P.cream}" stroke-width="7"/>
+      <path d="M-36,0h74" stroke="${P.cream}" stroke-width="7"/>
+      <path d="M-5,-30c-14,-16 -24,-4 -12,4 8,6 14,0 17,-4" fill="${P.cream}" stroke="${P.brownDark}" stroke-width="2.4"/>
+      <path d="M-5,-30c14,-16 24,-4 12,4 -8,6 -14,0 -17,-4" fill="${P.cream}" stroke="${P.brownDark}" stroke-width="2.4"/>
+      <path d="M-30,10 l60,0" stroke="${P.redDark}" stroke-width="3" opacity=".4"/>
     </g>
-    <g transform="translate(${CX + 6},${BASE + 34}) scale(.9)">
-      <path d="M-26,-22h52v44h-52Z" fill="${P.brown}" stroke="${P.brownDark}" stroke-width="2.2" stroke-linejoin="round"/>
-      <path d="M-26,-10h52" stroke="${P.paper}" stroke-width="5" opacity=".9"/>
+    <g transform="translate(${CX + 6},${BASE + 30}) scale(.92)">
+      <path d="${curve([[ -28, -24 ], [ 4, -27 ], [ 28, -24 ], [ 30, 22 ], [ 0, 25 ], [ -28, 22 ]], true)}" fill="${P.brown}" stroke="${P.brownDark}" stroke-width="3.2"/>
+      <path d="M-28,-8h58" stroke="${P.cream}" stroke-width="5.4" opacity=".9"/>
+      <path d="M-6,-26v48" stroke="${P.orange}" stroke-width="5.4" opacity=".85"/>
     </g>
-    <g transform="translate(${CX + 158},${BASE + 14}) rotate(2)">
-      <path d="M-44,-34h88v62h-88Z" fill="${P.orange}" stroke="${P.brownDark}" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M-44,-22h88" stroke="#D9622A" stroke-width="9"/>
-      <path d="M0,-34v62" stroke="${P.paper}" stroke-width="8"/>
-      <path d="M0,-34c-14,-19-27,-8-18,4" fill="none" stroke="${P.red}" stroke-width="4" stroke-linecap="round"/>
-      <path d="M0,-34c14,-19 27,-8 18,4" fill="none" stroke="${P.red}" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(${CX + 168},${BASE + 8}) rotate(2)">
+      <path d="${curve([[ -46, -36 ], [ 8, -41 ], [ 46, -35 ], [ 48, 30 ], [ 0, 34 ], [ -45, 30 ]], true)}" fill="${P.orange}" stroke="${P.brownDark}" stroke-width="3.6" stroke-linejoin="round"/>
+      <path d="M-46,-24h94" stroke="#C9561F" stroke-width="9"/>
+      <path d="M0,-38v72" stroke="${P.cream}" stroke-width="8"/>
+      <path d="M0,-38c-16,-20 -30,-8 -20,5" fill="none" stroke="${P.red}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M0,-38c16,-20 30,-8 20,5" fill="none" stroke="${P.red}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M-14,8 h28" stroke="#FFD9B8" stroke-width="3" opacity=".5" stroke-linecap="round"/>
     </g>
   </g>`;
 
-  /* crayon crumbs — 눈과 스파클 대신 파스텔 부스러기 */
+  /* 크레용 부스러기 */
   const crumbs = (() => {
     let s = '';
-    const cols = [P.blue, P.blue, P.red, P.yellow];
-    for (let i = 0; i < 16; i++) {
-      const x = 40 + rnd() * 560;
-      const y = 150 + rnd() * 590;
+    const cols = [P.blue, P.red, P.yellow, P.greenLight, P.orange];
+    for (let i = 0; i < 18; i++) {
+      const x = 46 + rnd() * 548;
+      const y = 140 + rnd() * 590;
       const c = cols[Math.floor(rnd() * cols.length)];
-      s += `<circle cx="${r(x)}" cy="${r(y)}" r="${r(1.8 + rnd() * 1.8)}" fill="${c}" opacity="${r(0.45 + rnd() * 0.3)}"/>`;
+      s += `<circle cx="${r(x)}" cy="${r(y)}" r="${r(1.6 + rnd() * 2.2)}" fill="${c}" opacity="${r(0.4 + rnd() * 0.35)}"/>`;
     }
     return `<g class="crumbs">${s}</g>`;
   })();
 
-  /* empty-state — 장식이 없을 때 점선 자리 3개 */
+  /* 빈 자리 안내 */
   const emptyHints = (() => {
     if (ornaments.length) return '';
     let out = '';
     const picks = slots.filter((s0) => s0.tier >= 2 && s0.tier <= 4).slice(0, 3);
     picks.forEach((s0) => {
       out += `<g class="orn-hint-wrap" transform="translate(${r(s0.x)},${r(s0.y - 6)}) rotate(${r(s0.rot)})" aria-hidden="true">
-        <circle class="orn-hint" cx="0" cy="0" r="20"/>
-        <path class="orn-hint-mark" d="M0,-8V8M-8,0H8" stroke-linecap="round"/>
+        <circle class="orn-hint" cx="0" cy="0" r="19"/>
+        <path class="orn-hint-mark" d="M0,-7V7M-7,0H7" stroke-linecap="round"/>
       </g>`;
     });
     return `<g class="orn-hints">${out}</g>`;
   })();
 
-  /* ornaments */
+  /* 장식 */
   const list = ornaments.slice(0, 40);
   let ornMarkup = '';
   list.forEach((o, idx) => {
@@ -257,28 +320,18 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
     const x = s.x + ring * 12 * (idx % 2 ? 1 : -1);
     const y = s.y + ring * 10;
     const delay = animate ? (idx < 16 ? idx * 0.07 : 0) : 0;
-    ornMarkup += `<g class="orn-wrap${o.photo ? ' has-photo' : ''}" data-orn="${idx}" style="--delay:${delay.toFixed(2)}s" transform="translate(${r(x)},${r(y)}) rotate(${r(s.rot)}) scale(${r(s.scale * 0.92)})">
+    ornMarkup += `<g class="orn-wrap${o.photo ? ' has-photo' : ''}" data-orn="${idx}" style="--delay:${delay.toFixed(2)}s" transform="translate(${r(x)},${r(y)}) rotate(${r(s.rot)}) scale(${r(s.scale * 0.94)})">
         <title>${esc((o.by || '친구') + ' · ' + (ORNAMENT_META[o.type] || ORNAMENT_META.bauble).name)}</title>
-        <path d="M0,-24V-8" stroke="#B08A3E" stroke-width="1.4" opacity=".65"/>
+        <path d="M0,-24V-8" stroke="#A9713B" stroke-width="1.8" opacity=".7"/>
         <g class="orn">${ornamentArt(o.type, idx)}</g>
       </g>`;
   });
 
   return `
   <svg class="tree-svg ${open ? 'is-open' : ''}" viewBox="0 0 640 860" role="img" aria-label="크리스마스 트리">
-    <defs>
-      <filter id="crayonTree" x="-10%" y="-10%" width="120%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="7" result="w"/>
-        <feDisplacementMap in="SourceGraphic" in2="w" scale="6" xChannelSelector="R" yChannelSelector="G" result="d"/>
-        <feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="2" seed="3" result="f"/>
-        <feDisplacementMap in="d" in2="f" scale="1.4" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-      <pattern id="treeHatch" width="9" height="9" patternTransform="rotate(-38)" patternUnits="userSpaceOnUse">
-        <line x1="0" y1="0" x2="0" y2="9" stroke="#ffffff" stroke-width="2.6" opacity=".2"/>
-      </pattern>
-    </defs>
-
-    <g filter="url(#crayonTree)">
+    ${crayonTreeDefs()}
+    <g class="tree-art" filter="url(#treeWobble)">
+      ${shadow}
       ${ground}
       ${trunk}
       <g class="foliage">${tiers}</g>
@@ -290,6 +343,42 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
       <g class="ornaments">${ornMarkup}${emptyHints}</g>
     </g>
   </svg>`;
+}
+
+/* 가지 위 눈 — 위쪽 표면에만 짧게 */
+function snowOnTier(g, rnd) {
+  let s = '';
+  const n = 7;
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n;
+    const x = CX - g.halfW * 0.55 + t * g.halfW * 1.1 + (rnd() - 0.5) * 14;
+    const y = g.yTop + g.h * (0.42 + Math.abs(t - 0.5) * 0.9) + (rnd() - 0.5) * 6;
+    s += `<path d="M${r(x)},${r(y)}q${r(4 + rnd() * 5)},${r(-2 - rnd() * 2)} ${r(11 + rnd() * 8)},${r(-1 - rnd() * 2)}" fill="none" stroke="${P.cream}" stroke-width="${r(2.6 + rnd() * 2.4)}" opacity="${r(0.28 + rnd() * 0.22)}" stroke-linecap="round"/>`;
+  }
+  return `<g class="snow-dust">${s}</g>`;
+}
+
+function crayonTreeDefs() {
+  return `<defs>
+    <filter id="treeWobble" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency=".02 .028" numOctaves="3" seed="7" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="4.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="crayonGrain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" seed="8" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".85" intercept="-.1"/></feComponentTransfer>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="crayonBlur" x="-30%" y="-60%" width="160%" height="220%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+    <radialGradient id="crayonGlow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFE7A8" stop-opacity=".95"/>
+      <stop offset=".45" stop-color="#FFD37E" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#FFC96B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>`;
 }
 
 export function mountTree(node, opts) {

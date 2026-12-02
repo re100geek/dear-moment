@@ -744,82 +744,99 @@ export function envelopeSceneSVG({ p = 'ev' } = {}) {
 }
 
 /* ---------------------------------------------------------------- 장식 */
-/* 장식(오너먼트) — 트리와 목록에서 함께 사용. 원점이 중심, 약 44x52 */
+/* 크레용 장식 — 원점이 중심, 약 46x54. 두꺼운 외곽선 + 분필 하이라이트. */
+const OL = '#2A2622';
+const CREAM = '#FFF6E2';
+
 const ORN = {
-  bauble(tint = '#c0492e', tint2 = '#8e3138') {
+  bauble(tint = '#D8341F', tint2 = '#8E2114') {
     return `
-      <path d="M-3.4,-22h6.8v4.6h-6.8z" fill="#c8973c" stroke="${INK}" stroke-width="0.8"/>
-      <path d="M0,-17.6c-2.6,0 -3.4,2 -3.4,3.4" fill="none" stroke="${INK}" stroke-width="1.2" opacity="0.7"/>
-      <circle cx="0" cy="2" r="15.8" fill="${tint}"/>
-      <path d="M-13.4,7.4A15.8,15.8 0 0 0 13.4,7.4A15.8,15.8 0 0 1 -13.4,7.4Z" fill="${tint2}" opacity="0.75"/>
-      <circle cx="-5" cy="-3.4" r="3.9" fill="#fffaf0" opacity="0.55"/>
-      <path d="M-15.8,2a15.8,15.8 0 0 0 31.6,0" fill="none" stroke="#f7e6c0" stroke-width="1" opacity="0.55"/>
-      <path d="M-6,10.6c3.4,2.4 8.6,2.4 12,0" fill="none" stroke="#f7e6c0" stroke-width="1" opacity="0.4"/>
-      <circle cx="0" cy="2" r="15.8" fill="none" stroke="${INK}" stroke-width="1.3" opacity="0.65"/>`;
+      <path d="M-2.6,-22.6h5.2v3.4h-5.2z" fill="#C99A4E" stroke="${OL}" stroke-width="1.4"/>
+      <path d="M0,-19.2c-2.4,0-3,1.6-3,3" fill="none" stroke="${OL}" stroke-width="1.6" opacity=".65"/>
+      <path d="M0,-16.4c-8.8,0-15.4,6.6-15.4,15.2C-15.4,7.6-8.8,14.4 0,14.4s15.4-6.8 15.4-15.6C15.4,-9.8,8.8,-16.4,0,-16.4Z"
+        fill="${tint}" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M13.4,-7.2c2,5.2 -.4,12.4 -7.6,17.6C-2.6,15.6 -8.8,15 -12,11.4 6.4,12.4 13.4,4.2 13.4,-7.2Z"
+        fill="${tint2}" opacity=".55"/>
+      <path d="M-9.8,-8.2C-7.6,-11.6 -4,-13.6 0,-13.8" fill="none" stroke="${CREAM}" stroke-width="3.4" stroke-linecap="round" opacity=".85"/>
+      <path d="M-6.6,-2.6c1.6,-2.4 4.4,-3.6 7.2,-3.4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>`;
   },
   bell() {
     return `
-      <path d="M-2.8,-21.4h5.6v3.6h-5.6z" fill="#c8973c" stroke="${INK}" stroke-width="0.8"/>
-      <path d="M0,-17.6c9.4,0 13.4,7.8 14.4,17.2.3,2.9 1.8,4.6 3.4,5.8H-17.8c1.6,-1.2 3.1,-2.9 3.4,-5.8 1,-9.4 5,-17.2 14.4,-17.2Z" fill="#e2b45c" stroke="${INK}" stroke-width="1.4"/>
-      <path d="M-10.6,-4.6c1.8,-6.6 5.4,-11.2 10.6,-11.6" fill="none" stroke="#fff6d8" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
-      <path d="M-19.6,5.8h39.2v4.6h-39.2z" fill="#c8973c" stroke="${INK}" stroke-width="1.2"/>
-      <circle cx="0" cy="13.4" r="4" fill="#b8862f" stroke="${INK}" stroke-width="1.2"/>`;
+      <path d="M-2.4,-22h4.8v3.2h-4.8z" fill="#C99A4E" stroke="${OL}" stroke-width="1.4"/>
+      <path d="M0,-18.4c8.6,0 12.4,7 13.6,16.2 .4,3 1.8,4.6 3.4,5.8H-17c1.6,-1.2 3,-2.8 3.4,-5.8 1.2,-9.2 5,-16.2 13.6,-16.2Z"
+        fill="#EFB63F" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M-14.6,2.4c1.4,-2 2.2,-4.6 2.6,-8.4 .8,-6.6 3.6,-10.4 7.6,-11.6" fill="none" stroke="${CREAM}" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+      <path d="M-20,3.4c2,-2.2 3.4,-4.4 5,-4.4H15c1.6,0 3,2.2 5,4.4 -2.6,2.4 -5.4,3.4 -8.6,3.4H-11.6c-3.2,0 -6,-1 -8.4,-3.4Z"
+        fill="#D89A34" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="0" cy="9.4" r="4.2" fill="#8A5A2C" stroke="${OL}" stroke-width="1.8"/>
+      <path d="M-9.4,-6.4c1,-3.4 3.4,-5.8 6.4,-6.4" fill="none" stroke="#FFF1C8" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>`;
   },
   sock() {
     return `
-      <path d="M-11,-21h17.6v7.8H-11z" fill="#f5e8d2" stroke="${INK}" stroke-width="1.2"/>
-      <path d="M-11,-13.2h17.6" stroke="#f5e8d2" stroke-width="7.8"/>
-      <path d="M-11,-13.2h17.6M-11,-17.1h17.6" stroke="#b4402f" stroke-width="2" opacity="0.9"/>
-      <path d="M-10.2,-13.2h15.8v16.4c0,6.2 3.6,9.8 9,9.8h3.4v7.8h-7.4c-11.4,0 -20.8,-6.6 -20.8,-15.6Z" fill="#b4483b" stroke="${INK}" stroke-width="1.4"/>
-      <path d="M12.6,13h5v7.8h-5z" fill="#f5e8d2" stroke="${INK}" stroke-width="1.1"/>
-      <path d="M-6.6,-9.4c-.6,9.8 1,15.6 4.2,19.8" fill="none" stroke="#efb3a2" stroke-width="1.3" opacity="0.55"/>
-      <path d="M-3.2,-13.2v11.4M2.8,-13.2v8" stroke="${INK}" stroke-width="1.1" opacity="0.35"/>`;
+      <path d="M-11.4,-21.6h18.6v8.4h-18.6z" fill="${CREAM}" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M-11.4,-17.4h18.6M-11.4,-13.6h18.6" stroke="#E0C9A4" stroke-width="1.6"/>
+      <path d="M-10.6,-13.2h16.2v15.8c0,6.4 4,10.4 9.6,10.4h3.6v8.4h-7c-12,0-22.4-7.2-22.4-16.8Z"
+        fill="#D8341F" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M13.4,12.4h5.6v8.6h-5.6z" fill="${CREAM}" stroke="${OL}" stroke-width="1.8"/>
+      <path d="M-6.8,-9.6c-.6,9.4 1.2,15 4.6,19" fill="none" stroke="#F6B7A2" stroke-width="1.8" opacity=".6" stroke-linecap="round"/>
+      <path d="M-3,-13.2v11M2.6,-13.2v7.6" stroke="${OL}" stroke-width="1.2" opacity=".3"/>
+      <path d="M-9,-21.6h14" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".55"/>`;
   },
   ribbon() {
     return `
-      <path d="M-3.6,-6.6 -12.6,18.4l6.8,-1.6 4.4,5.6 5.4,-25.6Z" fill="#b4483b" stroke="${INK}" stroke-width="1.3"/>
-      <path d="M3.6,-6.6 12.6,18.4l-6.8,-1.6 -4.4,5.6 -5.4,-25.6Z" fill="#c05144" stroke="${INK}" stroke-width="1.3"/>
-      <path d="M-2.6,-7.4C-11.2,-16.2 -21.4,-17 -22,-8.8c-.6,8.8 10,10.8 19.4,1.4Z" fill="#bd5040" stroke="${INK}" stroke-width="1.4"/>
-      <path d="M2.6,-7.4C11.2,-16.2 21.4,-17 22,-8.8c.6,8.8 -10,10.8 -19.4,1.4Z" fill="#bd5040" stroke="${INK}" stroke-width="1.4"/>
-      <path d="M-17.4,-9.4c-1.5,2 -1.2,4.4.6,5.7M17.4,-9.4c1.5,2 1.2,4.4-.6,5.7" fill="none" stroke="#f3c9bd" stroke-width="1.4" opacity="0.6" stroke-linecap="round"/>
-      <ellipse cx="0" cy="-7" rx="5.2" ry="6" fill="#9c3833" stroke="${INK}" stroke-width="1.2"/>
-      <ellipse cx="-1.4" cy="-9" rx="1.6" ry="2.1" fill="#f3c9bd" opacity="0.45"/>`;
+      <path d="M-3.2,-5.4 -11.6,18.6l6.2,-1.6 4,5.4 4.6,-24.6Z" fill="#C0492E" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M3.2,-5.4 11.6,18.6l-6.2,-1.6 -4,5.4 -4.6,-24.6Z" fill="#D8341F" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M-2.6,-7.2C-10.4,-16.4 -20.6,-17 -21,-8.4c-.4,8 9.6,9.8 18.4,1.2Z" fill="#D8341F" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M2.6,-7.2C10.4,-16.4 20.6,-17 21,-8.4c.4,8 -9.6,9.8 -18.4,1.2Z" fill="#D8341F" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M-15.4,-10c-1.2,1.8 -.8,4 .8,5.2M15.4,-10c1.2,1.8 .8,4 -.8,5.2" fill="none" stroke="${CREAM}" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+      <ellipse cx="0" cy="-6.6" rx="5" ry="6" fill="#A8220F" stroke="${OL}" stroke-width="2"/>
+      <ellipse cx="-1.4" cy="-8.4" rx="1.6" ry="2" fill="${CREAM}" opacity=".5"/>`;
   },
   star() {
     return `
-      <path d="M0,-19l5.4,11.6 12.6,1.4-9.4,8.8 2.6,12.4L0,9.4 -11.2,15.2l2.6,-12.4L-18,14l-12.6,-1.4z" fill="#e6b95e" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>
-      <path d="M0,-11l3.2,6.8 7.4.8-5.6,5.2 1.6,7.4L0,5.4l-6.6,3.4 1.6,-7.4L-10.6,-3.4l7.4,-.8Z" fill="#f8e6b6" opacity="0.6"/>`;
+      <path d="M0,-19.4 5.6,-6.6 18.8,-5.2 8.8,3.8 11.8,17 0,10 -11.8,17 -8.8,3.8 -18.8,-5.2 -5.6,-6.6Z"
+        fill="#EFB63F" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M0,-12 3.2,-4.6 10.8,-3.8 5,1.4 6.6,8.8 0,5 -6.6,8.8 -5,1.4 -10.8,-3.8 -3.2,-4.6Z"
+        fill="#F8D67E" opacity=".8"/>
+      <path d="M-4.6,-11.4 -2.2,-3.6" stroke="#FFF8E2" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>`;
   },
   gift() {
     return `
-      <path d="M-15.6,-5.2h31.2v22.4h-31.2Z" fill="#4a7460" stroke="${INK}" stroke-width="1.4"/>
-      <path d="M-16.4,-9.4h32.8v4.8h-32.8Z" fill="#568169" stroke="${INK}" stroke-width="1.3"/>
-      <path d="M-3.4,-9.4h6.8v26.6h-6.8Z" fill="#e2b45c" stroke="${INK}" stroke-width="1"/>
-      <path d="M-3.4,-9.4c-6.8,-6.4 -12.4,-3 -10.2,1.4 2.2,4.4 8.6.8 10.2,-1.4Z" fill="#e2b45c" stroke="${INK}" stroke-width="1"/>
-      <path d="M3.4,-9.4c6.8,-6.4 12.4,-3 10.2,1.4 -2.2,4.4 -8.6,.8 -10.2,-1.4Z" fill="#e2b45c" stroke="${INK}" stroke-width="1"/>
-      <path d="M-12,10.8h24" stroke="${INK}" stroke-width="1" opacity="0.28"/>`;
+      <path d="M-15.6,-4.6h31.2v21.4h-31.2z" fill="#2C7047" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M-16.6,-9.6h33.2v5.4h-33.2z" fill="#3B8756" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M-3.4,-9.6h6.8v26.4h-6.8z" fill="#EFB63F" stroke="${OL}" stroke-width="1.6"/>
+      <path d="M-3.4,-9.6c-7.4,-6.8 -13.2,-3.2 -10.8,1.6 2.4,4.6 9,.8 10.8,-1.6Z" fill="#EFB63F" stroke="${OL}" stroke-width="1.6"/>
+      <path d="M3.4,-9.6c7.4,-6.8 13.2,-3.2 10.8,1.6 -2.4,4.6 -9,.8 -10.8,-1.6Z" fill="#EFB63F" stroke="${OL}" stroke-width="1.6"/>
+      <path d="M-12,10.6h24" stroke="#17452C" stroke-width="2" opacity=".35"/>
+      <path d="M-12.6,-4.6h9" stroke="${CREAM}" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>`;
   },
   snow() {
     return `
-      <g fill="none" stroke="#9dc3d4" stroke-width="2.4" stroke-linecap="round">
-        <path d="M0,-18V18M-15.6,-9 15.6,9M-15.6,9 15.6,-9"/>
-        <path d="M0,-18l-4.6,4.6M0,-18l4.6,4.6M0,18l-4.6,-4.6M0,18l4.6,-4.6"/>
-        <path d="M-15.6,-9l-1.4,-5.6M-15.6,-9l-5.6,-1.4M15.6,9l1.4,5.6M15.6,9l5.6,1.4"/>
-        <path d="M15.6,-9l1.4,-5.6M15.6,-9l5.6,-1.4M-15.6,9l-1.4,5.6M-15.6,9l-5.6,1.4"/>
+      <g fill="none" stroke="#2E5FA3" stroke-width="3" stroke-linecap="round">
+        <path d="M0,-19V19M-16.4,-9.5 16.4,9.5M-16.4,9.5 16.4,-9.5"/>
+        <path d="M0,-19l-4.8,4.8M0,-19l4.8,4.8M0,19l-4.8,-4.8M0,19l4.8,-4.8"/>
+        <path d="M-16.4,-9.5l-1.6,-6M-16.4,-9.5l-6,-1.6M16.4,9.5l1.6,6M16.4,9.5l6,1.6"/>
+        <path d="M16.4,-9.5l1.6,-6M16.4,-9.5l6,-1.6M-16.4,9.5l-1.6,6M-16.4,9.5l-6,1.6"/>
       </g>
-      <circle cx="0" cy="0" r="2.6" fill="#eaf6fb"/>`;
+      <circle cx="0" cy="0" r="3.4" fill="#DCEBF7" stroke="#2E5FA3" stroke-width="1.6"/>`;
   },
   candy() {
     return `
-      <path d="M-1.4,19V-2.6c0,-7.6 5.2,-13.4 12.4,-13.4 6.8,0 11.4,4.8 11.4,11 0,5.4 -3.8,9.2 -8.6,9.2" fill="none" stroke="#faf2e0" stroke-width="8" stroke-linecap="round"/>
-      <path d="M-1.4,19V-2.6c0,-7.6 5.2,-13.4 12.4,-13.4 6.8,0 11.4,4.8 11.4,11 0,5.4 -3.8,9.2 -8.6,9.2" fill="none" stroke="#b4402f" stroke-width="8" stroke-linecap="round" stroke-dasharray="3.6 5.2"/>
-      <path d="M-1.4,19V-2.6c0,-7.6 5.2,-13.4 12.4,-13.4" fill="none" stroke="#fffaf0" stroke-width="1.6" opacity="0.45" stroke-linecap="round"/>`;
+      <path d="M-2,19V-3c0,-8 5.4,-14 13,-14 7.2,0 12,5 12,11.4 0,5.6 -4,9.6 -9,9.6"
+        fill="none" stroke="${CREAM}" stroke-width="9.4" stroke-linecap="round"/>
+      <path d="M-2,19V-3c0,-8 5.4,-14 13,-14 7.2,0 12,5 12,11.4 0,5.6 -4,9.6 -9,9.6"
+        fill="none" stroke="#D8341F" stroke-width="9.4" stroke-linecap="round" stroke-dasharray="3.4 5.6"/>
+      <path d="M-2,19V-3c0,-8 5.4,-14 13,-14 7.2,0 12,5 12,11.4"
+        fill="none" stroke="${OL}" stroke-width="1.6" opacity=".45"/>
+      <path d="M-5,17.6c1.6,1.2 4.4,1.2 6,0" fill="none" stroke="${OL}" stroke-width="1.6" opacity=".35"/>`;
   },
   pinecone() {
     return `
-      <path d="M0,-20c8.4,0 12.6,8 12.6,16.4C12.6,5 7.4,12 0,12S-12.6,5 -12.6,-3.6C-12.6,-12 -8.4,-20 0,-20Z" fill="#8a5b39" stroke="${INK}" stroke-width="1.3"/>
-      ${[0, 1, 2, 3, 4].map((i) => `<path d="M${-10 + i * 1.6},${-12 + i * 5.4}c4,-3 8.8,-3 12.8,0" fill="none" stroke="${INK}" stroke-width="1.1" opacity="0.5"/>`).join('')}
-      <path d="M0,-20c-2,-5 -1,-8 2,-10" fill="none" stroke="#4f7a4a" stroke-width="2"/>`;
+      <path d="M0,-19c8.8,0 13,8.4 13,17 0,8.6 -5.4,15.6 -13,15.6S-13,6.6 -13,-2c0,-8.6 4.2,-17 13,-17Z"
+        fill="#8A5B39" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>
+      ${[0, 1, 2, 3, 4].map((i) => `<path d="M${-9.6 + i * 1.4},${-10 + i * 5.4}c4,-3.2 9,-3.2 13.2,0" fill="none" stroke="${OL}" stroke-width="1.6" opacity=".55"/>`).join('')}
+      <path d="M-8,-12c2.6,-3 6,-4.6 9,-4.8" fill="none" stroke="${CREAM}" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>
+      <path d="M0,-19c-2,-5 -1,-8.4 2.4,-10.4" fill="none" stroke="#2C7047" stroke-width="3" stroke-linecap="round"/>`;
   }
 };
 

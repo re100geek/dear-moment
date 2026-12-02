@@ -703,7 +703,7 @@ function paintQ() {
   field.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && q.kind === 'short') { e.preventDefault(); go(); }
   });
-  setTimeout(() => field.focus({ preventScroll: true }), 140);
+  /* 퀴즈도 자동 포커스 없음 — 사용자가 칸을 탭할 때만 키보드가 올라온다. */
 }
 
 function submitAnswer(q, field, submit, fb) {
@@ -844,7 +844,8 @@ function showLockForm() {
   $('#lockPinInput').value = '';
   $('#lockAnsInput').value = '';
   if (!cooldownUntil) $('#lockErr').textContent = '';
-  setTimeout(() => { (isPin ? $('#lockPinInput') : $('#lockAnsInput')).focus({ preventScroll: true }); }, 260);
+  /* 자동 포커스 없음 — 모바일에서 편지를 열기도 전에 키패드가 올라오지 않게.
+     받는 사람이 입력칸을 직접 탭할 때만 키보드가 뜬다. */
   updateCooldown();
 }
 

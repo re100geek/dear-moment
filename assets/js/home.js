@@ -145,7 +145,7 @@ if (range && growHost) {
 
 /* ---------- 봉인 봉투 일러스트 ---------- */
 const envHost = $('#sealEnvelope');
-if (envHost) envHost.innerHTML = envelopeSVG({ to: '지우에게', width: 520, id: 'home-env' });
+if (envHost) envHost.innerHTML = envelopeSVG({ width: 520, id: 'home-env' });
 
 /* ---------- plans ---------- */
 $$('[data-open-plans]').forEach(btn => {

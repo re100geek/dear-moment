@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="assets/css/theme-milky.css">
 <link rel="stylesheet" href="assets/css/round.css">
 <link rel="stylesheet" href="assets/css/motion-ux.css">
+<link rel="stylesheet" href="assets/css/pastel2.css?v=20261202a">
 </head>
 <body class="page-gift">
 
@@ -236,37 +237,55 @@
   </div>
 </main>
 
-<!-- ============ 개봉 컷씬 (1.2~1.8초) ============ -->
+<!-- ============ 개봉 컷씬 — 봉인된 봉투(사진 구도)를 그대로 ============ -->
 <div class="cine" id="cine" hidden>
   <div class="cine__intro" id="cineIntro">
     <p class="cine__kicker">12월 25일 · 오늘</p>
     <h2 class="cine__t">선물이 도착했어요</h2>
     <p class="cine__d">봉인을 뜯으면 편지가 열려요.</p>
-    <button type="button" class="cine__seal hold-cine" id="openGift" aria-label="선물 열기 · 꾹 누르고 있어요">
-      <span class="cine__seal-ring" aria-hidden="true">
-        <svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="5" y="11" width="22" height="16" rx="2.5"/><path d="M5 12.4 16 20l11-7.6"/><path d="M16 5.5v3"/>
-        </svg>
+  </div>
+
+  <div class="cine__stage" id="cineStage">
+    <div class="env2" id="cineEnv">
+      <span class="env2__shadow" aria-hidden="true"></span>
+      <div class="env2__body">
+        <div class="env2__letter">
+          <p class="env2__letter-to" id="cineLetterTo">지우에게</p>
+          <span class="env2__rule"></span>
+          <span class="env2__rule"></span>
+          <span class="env2__rule env2__rule--short"></span>
+        </div>
+        <div class="env2__flap env2__flap--left"></div>
+        <div class="env2__flap env2__flap--right"></div>
+        <div class="env2__flap env2__flap--top"></div>
+        <div class="env2__flap env2__flap--bottom"></div>
+      </div>
+      <button type="button" class="env2__seal hold-cine" id="openGift" aria-label="선물 열기 · 꾹 누르고 있어요">
+        <span class="env2__wax" aria-hidden="true">
+          <svg viewBox="0 0 120 120" width="100%" height="100%">
+            <defs>
+              <radialGradient id="cineWax" cx="38%" cy="30%" r="72%">
+                <stop stop-color="#B84B36"/><stop offset=".58" stop-color="#9C2A22"/><stop offset="1" stop-color="#6E1A15"/>
+              </radialGradient>
+            </defs>
+            <path d="M61 8Q68 6 75 13T88 18Q97 17 101 27T108 41Q115 47 112 56T112 71Q115 81 105 87T95 100Q92 109 81 108T66 112Q59 117 49 111T34 108Q24 109 20 98T12 85Q4 80 8 70T9 55Q4 46 13 39T21 26Q23 17 34 17T47 11Q54 6 61 8Z"
+              fill="url(#cineWax)" stroke="#6E1A15" stroke-width="2.4"/>
+            <circle cx="60" cy="60" r="38" fill="none" stroke="#E8B79A" stroke-opacity=".3" stroke-width="1.6" stroke-dasharray="2.5 3.5"/>
+            <g opacity=".85">
+              <path d="M57 38h6v7h-6z" fill="#5E1712" opacity=".6"/>
+              <path d="M60 32 41 61h10L37 83h18v7h10v-7h18L69 61h10Z" fill="#5E1712" opacity=".55"/>
+              <path d="M60 33 46 58h8L40 79h15v6h10v-6h15L65 58h8Z" fill="#C05B44" opacity=".55"/>
+            </g>
+            <ellipse cx="45" cy="31" rx="16" ry="6.5" transform="rotate(-26 45 31)" fill="#FFEEDC" opacity=".22"/>
+          </svg>
+          <span class="env2__crack" aria-hidden="true"></span>
+        </span>
         <svg class="cine__hold" viewBox="0 0 136 136" aria-hidden="true">
           <circle class="cine__hold-track" cx="68" cy="68" r="64" pathLength="1"></circle>
           <circle class="cine__hold-fill" cx="68" cy="68" r="64" pathLength="1"></circle>
         </svg>
-      </span>
-      <span class="cine__seal-label">꾹 눌러서 열어요</span>
-    </button>
-  </div>
-
-  <div class="cine__stage" id="cineStage" aria-hidden="true">
-    <div class="env">
-      <div class="env__letter">
-        <p class="env__letter-to">지우에게</p>
-        <span class="env__rule"></span>
-        <span class="env__rule"></span>
-        <span class="env__rule env__rule--short"></span>
-      </div>
-      <div class="env__body"></div>
-      <div class="env__flap"></div>
-      <div class="env__seal"><span class="env__seal-ribbon"></span><span class="env__seal-wax"></span></div>
+      </button>
+      <span class="env2__hint">꾹 눌러서 봉인을 떼요</span>
     </div>
   </div>
 </div>

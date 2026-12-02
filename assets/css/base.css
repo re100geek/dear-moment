@@ -1,5 +1,5 @@
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
-@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Archivo+Black&family=Jua&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Archivo+Black&family=Jua&family=Gaegu:wght@300;400;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
 /* ================================================================
    디어모먼트 — 3차 디자인 시스템 (오일파스텔 · 스위스 그리드)
@@ -42,6 +42,7 @@
   --latin: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --crayon: 'Jua', 'Pretendard Variable', sans-serif;
+  --hand: 'Gaegu', 'Jua', 'Pretendard Variable', sans-serif;
   --display: 'Archivo Black', 'Pretendard Variable', sans-serif;
   --sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif;
 
