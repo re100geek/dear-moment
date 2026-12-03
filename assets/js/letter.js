@@ -173,7 +173,6 @@ function recallLine(when, scene, style, rnd, season = false) {
     friend: [
       () => `${when}에 ${scene}${nameday ? j(scene, '이', '가') : ''} 있었잖아.`,
       () => `${when}에 ${scene} 기억나?`,
-      () => `${when}에 있었던 일인데, ${scene}.`,
       () => `${when} 말이야. ${scene}.`
     ],
     playful: [
