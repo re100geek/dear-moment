@@ -18,10 +18,25 @@ export function uid(prefix = 'cr') {
 
 const r = (v) => Math.round(v * 100) / 100;
 
-/* 삐뚤빼뚤 강도 — 2026-12-03 "선을 좀 더 어린아이 그림처럼" 피드백으로
-   기존 대비 1.2배. 크레용 선의 흔들림·겹획 어긋남·테두리 비대칭 파라미터에
-   전부 이 배수를 곱해 두었으니, 손맛을 더 세게/약하게 하려면 이 값만 만지면 된다. */
-export const WOBBLE = 1.2;
+/* 삐뚤빼뚤 강도 — 2026-12-03 밤 "덜 삐뚤빼뚤하게" 피드백으로 1.2 → 0.72.
+   기계적으로 흔들리는 인상(겹획이 크게 어긋나고 테두리가 물결치는 것)을 줄이고,
+   대신 아래 KID 값으로 '유치원 크레파스'의 손맛(굵고 끊기는 선, 한 색으로 밀어 칠한 면,
+   선 밖으로 삐져나온 자국)을 따로 얹는다. 손맛을 더 세게/약하게 하려면 이 값만 만지면 된다. */
+export const WOBBLE = 0.72;
+
+/* 유치원생 그림 레퍼런스에서 뽑은 손맛 파라미터 (docs/kindergarten-art-500.md).
+   · 유치원 그림은 명암을 잘 쓰지 않는다 — 한 덩어리에 크레파스 한 색, 많아야 두 색.
+   · 테두리는 굵고, 한 번에 이어 긋지 못해 한두 군데가 끊긴다.
+   · 칠은 테두리에 딱 맞지 않는다 — 안쪽에 흰 틈이 남고, 바깥으로 살짝 넘친다. */
+export const KID = {
+  outlineScale: 1.16,   // 테두리 굵기 배수
+  shadeCount: 2,        // 한 덩어리에 쓰는 크레파스 색 수
+  gapScale: 1.18,       // 획 사이 간격
+  breakChance: 0.2,     // 획이 중간에 끊길 확률 (덧그리기를 많이 해서 낮다)
+  echo: 0.16,           // 되짚어 그은 겹획 확률
+  spillScale: 1.25,     // 선 밖으로 삐져나온 자국
+  edgeGap: [6, 13]      // 테두리가 끊기는 구간 길이(px)
+};
 const wob = (v) => v * WOBBLE;
 
 /* Catmull-Rom → 베지어 (닫힌/열린 곡선) */
@@ -149,27 +164,41 @@ export function crayonPath(d, box, rnd, {
 } = {}) {
   const id = uid();
   const clip = `<clipPath id="${id}c"><path d="${d}"/></clipPath>`;
-  const st = strokes(box, rnd, { angle, gap, colors: shades, opacity, width: strokeW });
+  const kidShades = shades.length > KID.shadeCount
+    ? [shades[0], shades[Math.min(shades.length - 1, 2)]]
+    : shades;
+  const st = strokes(box, rnd, {
+    angle, gap: gap * KID.gapScale, colors: kidShades, opacity, width: strokeW,
+    breakChance: Math.min(0.32, KID.breakChance + 0.06), echo: KID.echo
+  });
   /* 두 번째 방향 — 사선을 교차시키면 덩어리가 훨씬 손으로 칠한 것처럼 보인다 */
   const crossSt = cross == null ? '' : strokes(box, rnd, {
-    angle: cross, gap: gap * 2.4, colors: shades, opacity: [opacity[0] * 0.35, opacity[1] * 0.55],
+    angle: cross, gap: gap * 2.6, colors: kidShades, opacity: [opacity[0] * 0.25, opacity[1] * 0.4],
     width: [1.4, 3.2], breakChance: 0.4, waviness: 2.4, echo: 0.1
   });
   const holes = gapN > 0 ? paperGaps(box, rnd, { n: gapN, angle, opacity: gapOpacity }) : '';
   let hi = '';
   if (highlight) hi = `<g clip-path="url(#${id}c)" opacity=".55">${highlight}</g>`;
   let sh = '';
-  if (shadow) sh = `<g clip-path="url(#${id}c)" opacity=".5">${shadow}</g>`;
+  if (shadow) sh = `<g clip-path="url(#${id}c)" opacity=".34">${shadow}</g>`;
   /* 테두리 — 두 번 겹쳐 긋고, 사이에 종이 틈을 남긴다 */
   const outline2 = `<path d="${d}" fill="none" stroke="${outline}" stroke-width="${r(outlineW * 0.42)}" stroke-linejoin="round" transform="translate(${r((0.9 + rnd()) * WOBBLE)},${r(-(0.8 + rnd()) * WOBBLE)})" opacity=".32" stroke-dasharray="${r((6 + rnd() * 10) * WOBBLE)} ${r((3 + rnd() * 7) * WOBBLE)}"/>`;
+  /* 테두리가 끊긴 자리 — 유치원 그림은 선을 한 번에 이어 긋지 못한다.
+     한 줄로 이어진 선에 dashoffset 을 무작위로 주면 한두 군데만 벌어진다. */
+  const gapA = KID.edgeGap[0] + rnd() * (KID.edgeGap[1] - KID.edgeGap[0]);
+  const gapB = KID.edgeGap[0] + rnd() * (KID.edgeGap[1] - KID.edgeGap[0]);
+  const broken = `<path d="${d}" fill="none" stroke="${outline}" stroke-width="${r(outlineW * KID.outlineScale)}" stroke-linejoin="round" stroke-linecap="round"
+    stroke-dasharray="${r(600 + rnd() * 240)} ${r(gapA)} ${r(520 + rnd() * 380)} ${r(gapB)} ${r(900)}"
+    stroke-dashoffset="${r(rnd() * 400)}" opacity=".92"/>`;
   /* 선 밖으로 삐져나온 크레용 자국 — 포스터에서 가장 결정적인 질감 단서 */
-  const spill = `<path d="${d}" fill="none" stroke="${fill}" stroke-width="${r(outlineW * 2.4)}" opacity=".14" stroke-dasharray="${r((10 + rnd() * 8) * WOBBLE)} ${r((18 + rnd() * 16) * WOBBLE)}" stroke-linecap="round" transform="rotate(${r((rnd() - 0.5) * 1.6 * WOBBLE)} ${r(box.x + box.w / 2)} ${r(box.y + box.h / 2)})"/>`;
+  const spill = `<path d="${d}" fill="none" stroke="${fill}" stroke-width="${r(outlineW * 2.4)}" opacity=".17" stroke-dasharray="${r((10 + rnd() * 8) * WOBBLE)} ${r((18 + rnd() * 16) * WOBBLE)}" stroke-linecap="round" transform="rotate(${r((rnd() - 0.5) * 1.6 * WOBBLE)} ${r(box.x + box.w / 2)} ${r(box.y + box.h / 2)})"/>`;
   return `<g class="crayon">
     <defs>${clip}</defs>
     <path d="${d}" fill="${fill}" opacity="${baseOpacity}"/>
     <g clip-path="url(#${id}c)">${st}${crossSt}${holes}${sh}${hi}</g>
     ${grain ? `<g clip-path="url(#${id}c)"><rect x="${r(box.x)}" y="${r(box.y)}" width="${r(box.w)}" height="${r(box.h)}" fill="#FFFFFF" filter="url(#crayonTooth)" opacity="${grainOp}"/></g>` : ''}
-    <path d="${d}" fill="none" stroke="${outline}" stroke-width="${outlineW}" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>
+    <path d="${d}" fill="none" stroke="${outline}" stroke-width="${r(outlineW * 0.62)}" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/>
+    ${broken}
     ${outline2}
     ${spill}
   </g>`;

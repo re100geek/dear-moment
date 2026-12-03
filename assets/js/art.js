@@ -862,9 +862,12 @@ function cfill(d, box, {
   opacity = [0.32, 0.78], hi = '', sh = ''
 } = {}) {
   const rnd = seeded(hashStr(d.slice(0, 72)) + Math.round(box.w * 7 + box.h));
+  /* 유치원 크레파스 장식 — 한 색으로 밀어 칠하고, 테두리만 굵게 남긴다.
+     그늘(sh)은 쓰지 않고, 흰 하이라이트도 종이 틈처럼 약하게만 남긴다. */
   return crayonPath(d, box, rnd, {
-    fill, shades, outline, outlineW: w, angle, gap, gapN, opacity,
-    highlight: hi || null, shadow: sh || null, grain: false, baseOpacity: 0.86
+    fill, shades, outline, outlineW: w * 1.2, angle, gap: gap * 1.15, gapN: Math.round(gapN * 0.85), opacity,
+    highlight: hi ? `<g opacity=".5">${hi}</g>` : null, shadow: null,
+    grain: false, baseOpacity: 0.9
   });
 }
 

@@ -93,7 +93,8 @@ function tierPath(g, rnd, idx) {
   pts.push([cx - halfL * 0.86, yTop + h * 0.86]);
   pts.push([cx - halfL, yL]);
   /* 아래 가장자리 — 둥글게 늘어진 스커트 */
-  const lobes = idx % 2 === 0 ? 5 : 4;
+  /* 유치원 그림의 전나무는 가지 끝을 크게 세어 넘긴다 — 스커트 물결을 4~3개로 줄였다 */
+  const lobes = idx % 2 === 0 ? 4 : 3;
   for (let k = 0; k < lobes; k++) {
     const t0 = (k + 0.5) / lobes;
     const t1 = (k + 1) / lobes;
@@ -120,9 +121,9 @@ function needles(g, rnd) {
   const { yTop, h } = g;
   let out = '';
   const rows = [
-    { t: 0.76, half: 0.72, n: 5 },
-    { t: 0.9, half: 0.86, n: 8 },
-    { t: 1.02, half: 0.94, n: 12 }
+    { t: 0.76, half: 0.72, n: 4 },
+    { t: 0.9, half: 0.86, n: 6 },
+    { t: 1.02, half: 0.94, n: 9 }
   ];
   rows.forEach((row) => {
     const y = yTop + h * row.t;
@@ -135,7 +136,7 @@ function needles(g, rnd) {
       const len = 6 + rnd() * 5;
       const dx = out2 * (2 + rnd() * 3) + (rnd() - 0.5) * 2;
       const dy = len + (rnd() - 0.5) * 2;
-      out += `<path d="M${r(x)},${r(y)}l${r(dx)},${r(dy)}" stroke="${rnd() > 0.55 ? P.greenDark : P.greenMid}" stroke-width="${r(1.1 + rnd() * 0.9)}" opacity="${r(0.2 + rnd() * 0.18)}" stroke-linecap="round"/>`;
+      out += `<path d="M${r(x)},${r(y)}l${r(dx)},${r(dy)}" stroke="${rnd() > 0.55 ? P.greenDark : P.greenMid}" stroke-width="${r(1.7 + rnd() * 1.4)}" opacity="${r(0.22 + rnd() * 0.2)}" stroke-linecap="round"/>`;
     }
   });
   return out;
@@ -171,9 +172,9 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
 
     tiers += `<g class="tier-g" transform="rotate(${r(tilt)} ${CX} ${r(g.yTop + g.h * 0.6)})">
       ${crayonPath(d, box, rnd, {
-        fill: tone, shades, angle: -50 + i * 5, gap: 11, outline: P.greenDeep,
-        outlineW: 4.4, highlight: hi, shadow: sh, grainOp: 0.14,
-        opacity: [0.3, 0.68], cross: 34 + i * 4, gapN: 20, strokeW: [6, 12]
+        fill: tone, shades, angle: -50 + i * 5, gap: 11, outline: '#1B4630',
+        outlineW: 4.0, highlight: hi, shadow: sh, grainOp: 0.14,
+        opacity: [0.34, 0.72], cross: 34 + i * 4, gapN: 20, strokeW: [6, 12]
       })}
       <g class="needles">${needles(g, rnd)}</g>
       ${snowOnTier(g, rnd)}
