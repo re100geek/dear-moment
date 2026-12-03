@@ -158,6 +158,16 @@
         <p class="genbar__note" id="genStatus">받는 사람 · 관계 · 말투 · 기억 세 줄로 편지를 써요.</p>
       </div>
 
+      <div class="field lenfield">
+        <span class="label">분량 <span class="hint">편지의 길이</span></span>
+        <div class="pill-slider" id="lenRow" role="radiogroup" aria-label="편지 분량">
+          <span class="pill-slider__ind" aria-hidden="true"></span>
+          <button type="button" class="pill-slider__opt" role="radio" aria-checked="false" data-len="short">짧게</button>
+          <button type="button" class="pill-slider__opt is-on" role="radio" aria-checked="true" data-len="medium">보통</button>
+          <button type="button" class="pill-slider__opt" role="radio" aria-checked="false" data-len="long">길게</button>
+        </div>
+      </div>
+
       <div class="letter-tools">
         <button type="button" class="tool-badge" id="clicheBadge" aria-label="문장 점검 결과 보기">문장 점검 · 통과</button>
         <label class="switch">
@@ -173,7 +183,7 @@
           <span id="letterTo">지우에게</span>
           <span class="letter-paper__mark">DearMoment</span>
         </div>
-        <textarea id="letterText" class="letter-edit" spellcheck="false" aria-label="편지 본문" maxlength="600"></textarea>
+        <textarea id="letterText" class="letter-edit" spellcheck="false" aria-label="편지 본문" maxlength="1400"></textarea>
         <div class="letter-paper__foot">
           <button type="button" class="link-btn" id="restoreLetter">처음 편지로 되돌리기</button>
           <span class="letter-count">

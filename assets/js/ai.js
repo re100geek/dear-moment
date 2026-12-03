@@ -61,6 +61,7 @@ export async function generateLetter({ gift, onDelta } = {}) {
         relation: gift.rel || 'friend',
         nickname: (gift.nick && gift.nick.to) || '',
         tone: gift.tone || 'warm',
+        length: gift.length || 'medium',
         memories
       });
       if (r.ok && r.letter) {

@@ -19,7 +19,7 @@ function blankEp() { return { date: '', text: '', photo: '', place: '', heart: '
 function fresh(plan = 'free') {
   return {
     v: 1, plan, to: '', from: '', rel: 'friend', nick: { to: '', from: '' },
-    tone: 'warm', groupName: '', episodes: [blankEp(), blankEp(), blankEp()],
+    tone: 'warm', length: 'medium', groupName: '', episodes: [blankEp(), blankEp(), blankEp()],
     letter: '', letterTouched: false, clean: true, nonce: 0, shared: false
   };
 }
@@ -429,6 +429,35 @@ $('#quizToggle').addEventListener('click', e => {
   $('#quizBody').hidden = open;
 });
 
+/* ---------------- 분량 슬라이딩 필 ---------------- */
+const LEN_ORDER = ['short', 'medium', 'long'];
+const lenRow = $('#lenRow');
+function paintLen() {
+  if (!lenRow) return;
+  const cur = LEN_ORDER.includes(state.length) ? state.length : 'medium';
+  lenRow.style.setProperty('--i', String(LEN_ORDER.indexOf(cur)));
+  lenRow.querySelectorAll('[data-len]').forEach((b) => {
+    const on = b.dataset.len === cur;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+}
+paintLen();
+if (lenRow) {
+  lenRow.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-len]');
+    if (!b) return;
+    const next = b.dataset.len;
+    if (next === (state.length || 'medium')) return;
+    state.length = next;
+    paintLen();
+    save();
+    track('letter_length', { meta: { length: next } });
+    /* 미리보기를 그 분량으로 바로 다시 쓴다 */
+    if (filledEps().length) await runGenerate({ regenerate: true });
+  });
+}
+
 /* ---------------- 편지 생성 — 버튼 한 번 ---------------- */
 const genBtn = $('#generateBtn');
 const genStatus = $('#genStatus');
@@ -607,6 +636,7 @@ function collect() {
     rel: state.rel,
     nick: state.nick,
     tone: state.tone,
+    length: state.length || 'medium',
     plan: state.plan,
     groupName: state.groupName || '',
     episodes: eps,

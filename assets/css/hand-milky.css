@@ -708,3 +708,58 @@ html, body, body.page-home, body.page-gift, body.page-create, body.page-letter, 
   font-size: 14.5px !important;
   -webkit-text-stroke: .3px currentColor;
 }
+
+/* ---------------- 분량 슬라이딩 필 (짧게 · 보통 · 길게) ----------------
+   알약 하나가 선택된 칸 뒤로 미끄러진다. 모션 최소화 설정에서는 그냥 이동. */
+.lenfield { gap: 8px; }
+.pill-slider {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 4px;
+  width: 100%;
+  max-width: 420px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2, #FBFBFB);
+  box-shadow: inset 0 1px 2px rgba(20, 18, 12, .03);
+  -webkit-tap-highlight-color: transparent;
+}
+.pill-slider__ind {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 999px;
+  background: var(--surface, #FFF);
+  box-shadow: 0 1px 2px rgba(20, 18, 12, .10), 0 3px 10px rgba(20, 18, 12, .06);
+  transform: translateX(calc(var(--i, 1) * 100%));
+  transition: transform .34s cubic-bezier(.22, .9, .28, 1);
+  will-change: transform;
+  pointer-events: none;
+}
+.pill-slider__opt {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink-3, #5F5A51);
+  padding: 9px 4px;
+  min-height: 40px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color .22s ease;
+  touch-action: manipulation;
+}
+.pill-slider__opt.is-on { color: var(--ink, #16150F); }
+.pill-slider__opt:active { transform: scale(.98); }
+.pill-slider__opt:focus-visible { outline: 2px solid var(--ink, #16150F); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .pill-slider__ind, .pill-slider__opt { transition: none; }
+}
