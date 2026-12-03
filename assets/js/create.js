@@ -366,7 +366,7 @@ $$('[data-prev]').forEach(b => b.addEventListener('click', () => go(+b.dataset.p
 
 /* ---------------- step 3 : letter ---------------- */
 const ta = $('#letterText');
-const letterRing = ringCounter($('#letterRing'), { max: 600, warn: 0.9, size: 26, srLabel: '편지' });
+const letterRing = ringCounter($('#letterRing'), { max: 1400, warn: 0.9, size: 26, srLabel: '편지' });
 
 function autosize() {
   ta.style.height = 'auto';
