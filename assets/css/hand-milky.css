@@ -639,7 +639,7 @@ html, body, body.page-home, body.page-gift, body.page-create, body.page-letter, 
 /* 봉투 그림은 가장자리가 거의 흰 종이(253,253,253)라 흰 바탕에서 사각 박스로 보인다.
    multiply 로 얹으면 흰 종이는 바탕에 사라지고 그림만 남는다. */
 .env2__body { mix-blend-mode: multiply; }
-.env2__body, .env-pastel, .seal__env img { filter: brightness(1.04) saturate(.94); }
+.env2__body, .env-pastel, .seal__env img { filter: brightness(1.06) saturate(.87); }
 
 /* ---------------- 예시 트리 표식 ---------------- */
 .demo-chip {

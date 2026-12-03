@@ -67,7 +67,7 @@ export function blob(cx, cy, rx, ry, rnd, { lobes = 9, amp = 0.08 } = {}) {
 export function strokes(box, rnd, {
   angle = -34, gap = 7, colors = ['#2b6a44'], width = [2.4, 5.4],
   opacity = [0.35, 0.8], jitter = 2.4, ragged = 0.18, waviness = 1.8,
-  breakChance = 0.38, overshoot = 0.08, echo = 0.4
+  breakChance = 0.32, overshoot = 0.08, echo = 0.28
 } = {}) {
   const { x, y, w, h } = box;
   const rad = (angle * Math.PI) / 180;
@@ -146,8 +146,8 @@ export function crayonPath(d, box, rnd, {
   const st = strokes(box, rnd, { angle, gap, colors: shades, opacity, width: strokeW });
   /* 두 번째 방향 — 사선을 교차시키면 덩어리가 훨씬 손으로 칠한 것처럼 보인다 */
   const crossSt = cross == null ? '' : strokes(box, rnd, {
-    angle: cross, gap: gap * 1.9, colors: shades, opacity: [opacity[0] * 0.35, opacity[1] * 0.55],
-    width: [1.4, 3.2], breakChance: 0.5, waviness: 2.4, echo: 0.2
+    angle: cross, gap: gap * 2.4, colors: shades, opacity: [opacity[0] * 0.35, opacity[1] * 0.55],
+    width: [1.4, 3.2], breakChance: 0.4, waviness: 2.4, echo: 0.1
   });
   const holes = gapN > 0 ? paperGaps(box, rnd, { n: gapN, angle, opacity: gapOpacity }) : '';
   let hi = '';

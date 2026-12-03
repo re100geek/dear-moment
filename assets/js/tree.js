@@ -162,9 +162,9 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
 
     tiers += `<g class="tier-g" transform="rotate(${r(tilt)} ${CX} ${r(g.yTop + g.h * 0.6)})">
       ${crayonPath(d, box, rnd, {
-        fill: tone, shades, angle: -50 + i * 5, gap: 9.5, outline: P.greenDeep,
+        fill: tone, shades, angle: -50 + i * 5, gap: 11, outline: P.greenDeep,
         outlineW: 4.4, highlight: hi, shadow: sh, grainOp: 0.14,
-        opacity: [0.3, 0.68], cross: 34 + i * 4, gapN: 34, strokeW: [5, 11]
+        opacity: [0.3, 0.68], cross: 34 + i * 4, gapN: 20, strokeW: [6, 12]
       })}
       <g class="needles">${needles(g, rnd)}</g>
       ${snowOnTier(g, rnd)}

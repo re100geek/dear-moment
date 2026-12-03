@@ -1138,7 +1138,7 @@ function bind() {
   }, true);
 
   /* 인장을 정확히 못 짚어도 봉투(무대) 아무 데나 탭하면 열린다 */
-  const cineStage = $('#cineStage');
+  const cineStage = $('#cine');
   if (cineStage) {
     cineStage.addEventListener('click', (e) => {
       if (e.target.closest('#openGift')) return;
