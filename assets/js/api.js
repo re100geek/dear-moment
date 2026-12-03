@@ -125,7 +125,7 @@ export async function getOrnaments(id) {
 }
 
 /* ---------- AI 편지 ---------- */
-export async function aiLetter({ recipient, sender, relation, nickname, tone, length, memories }) {
+export async function aiLetter({ recipient, sender, relation, nickname, tone, length, memories, nonce }) {
   const r = await call('/api/letter', {
     method: 'POST',
     body: {
@@ -135,6 +135,7 @@ export async function aiLetter({ recipient, sender, relation, nickname, tone, le
       nickname: String(nickname || '').slice(0, 40),
       tone: tone || 'warm',
       length: ['short', 'medium', 'long'].includes(length) ? length : 'medium',
+      nonce: Number(nonce) || 0,
       memories: (memories || []).slice(0, 8).map(m => ({ date: m.date || '', text: String(m.text || '').slice(0, 300), heart: String(m.heart || '').slice(0, 60) })),
       aiStyleFilter: true
     },
