@@ -1525,6 +1525,7 @@ function v7RecallTrim(text) {
     const parts = paragraphs[pi].split(/(?<=[.!?]) +/);
     for (let i = parts.length - 1; i >= 0 && n > 2; i -= 1) {
       let s2 = parts[i];
+      if (/\?\s*$/.test(s2)) continue;
       RE.lastIndex = 0;
       if (!RE.test(s2)) continue;
       for (const [a, b] of SWAP) {
