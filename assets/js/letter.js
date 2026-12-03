@@ -700,6 +700,7 @@ const P6_PARENT = {
       `나는 별일 없이 지내. 학교는 잘 다녀.`,
       `요즘은 좀 한가해.`,
       `내 쪽은 조용해.`,
+      `요즘은 학교 끝나면 바로 집에 가.`,
     ],
     why: [
       `크리스마스라 씀.`,
@@ -708,6 +709,7 @@ const P6_PARENT = {
       `그 얘기를 해 두고 싶어서.`,
       `연말에 한 번은 말해야 할 것 같았어.`,
       `고맙다는 말을 미뤄 두기 싫었어.`,
+      `이런 말을 해 두면 나중에 덜 아쉬울 것 같아.`,
     ],
     preview: [
       `올해 있었던 일 몇 개 적을게.`,
@@ -728,6 +730,11 @@ const P6_PARENT = {
       `요즘은 집 생각이 자주 나.`,
       `지금은 {c}가 어떻게 지내는지가 제일 궁금해.`,
       `연말이라 그런지 마음이 좀 허전해.`,
+      `요즘은 집에 가면 좀 더 오래 있고 싶어.`,
+      `하루가 길어서 그런지 집 생각이 자주 나.`,
+      `밥 먹을 때마다 집밥 생각이 나.`,
+      `요즘은 일찍 자려고 하는데 잘 안 돼.`,
+      `요즘은 엄마가 보고 싶은 날이 많아.`,
     ],
     ask: [
       `요즘은 어때?`,
@@ -783,6 +790,10 @@ const P6_PARENT = {
       `이런 말을 글로 하니까 좀 어색하네.`,
       `크리스마스에는 집에 있는 게 제일 좋은 것 같아.`,
       `요즘은 별일 없이 지내는 게 제일 좋아.`,
+      `올해는 집에 자주 못 갔어. 그게 좀 걸려.`,
+      `내 쪽 소식은 이 정도면 다 전한 것 같아.`,
+      `적다 보니까 할 말이 더 생기네.`,
+      `다음엔 집에서 이 얘기 더 할게.`,
     ]
   }
 };
@@ -1500,21 +1511,34 @@ function dev6(honor, rel, tone) {
   return tone === 'warm' ? own : [...own, ...DEV6.warm];
 }
 
-function withExtras(base, honor) {
+function withExtras(base, honor, warmBase) {
   const extra = [...(base.extra || [])];
   for (const x of (honor ? EXTRA_MID_HONOR : EXTRA_MID)) {
     if (!extra.includes(x)) extra.push(x);
   }
-  return { ...base, extra };
+  const out = { ...base, extra };
+  /* 담백한 말투는 문장 풀이 얇아서, 따뜻한 말투의 기억 문단을 함께 쓴다 */
+  if (warmBase && warmBase !== base) {
+    out.mem1 = [...(base.mem1 || []), ...(warmBase.mem1 || [])];
+    out.memNext = [...(base.memNext || []), ...(warmBase.memNext || [])];
+    out.near = [...(base.near || []), ...(warmBase.near || [])];
+    out.why = [...(base.why || []), ...(warmBase.why || [])];
+    out.now = [...(base.now || []), ...(warmBase.now || [])];
+    out.thanks = [...(base.thanks || []), ...(warmBase.thanks || [])];
+    out.promise = [...(base.promise || []), ...(warmBase.promise || [])];
+    out.close = [...(base.close || []), ...(warmBase.close || [])];
+    out.open = [...(base.open || []), ...(warmBase.open || [])];
+  }
+  return out;
 }
 
 function voice6(rel, tone, honor) {
   const t = ['warm', 'playful', 'plain'].includes(tone) ? tone : 'warm';
   if (honor) return withExtras(P6_TEACHER[t === 'playful' ? 'warm' : t] || P6_TEACHER.warm, true);
-  if (rel === 'mom' || rel === 'dad') return withExtras(P6_PARENT[t] || P6_PARENT.warm, false);
-  if (rel === 'lover') return withExtras(P6_LOVER[t] || P6_LOVER.warm, false);
+  if (rel === 'mom' || rel === 'dad') return withExtras(P6_PARENT[t] || P6_PARENT.warm, false, t === 'plain' ? P6_PARENT.warm : null);
+  if (rel === 'lover') return withExtras(P6_LOVER[t] || P6_LOVER.warm, false, t === 'plain' ? P6_LOVER.warm : null);
   if (rel === 'sibling') return withExtras({ ...P6_FRIEND[t], ...(P6_SIB[t] || P6_SIB.warm) }, false);
-  return withExtras(P6_FRIEND[t] || P6_FRIEND.warm, false);
+  return withExtras(P6_FRIEND[t] || P6_FRIEND.warm, false, t === 'plain' ? P6_FRIEND.warm : null);
 }
 
 /* 문장 틀의 토큰을 실제 값으로 바꾼다 */
@@ -1731,7 +1755,7 @@ function localLetter(input) {
     if (!A.size || !B.size) return false;
     let n = 0;
     for (const g of B) if (A.has(g)) n += 1;
-    return n / Math.min(A.size, B.size) > 0.86;
+    return n / Math.min(A.size, B.size) > 0.62;
   };
   const dupNear = (t) => blocks.some((b) => !b.dead && tooSimilar(b.s, t));
   /* 같은 말로 시작하는 문장이 잇따라 나오지 않게 한다 */
@@ -1790,7 +1814,7 @@ function localLetter(input) {
     unit.forEach((x, i) => push(2, x, i === 0 ? 99 : 8));
     const devPool = dev6(honor, rel, tone);
     /* 기억이 적을수록 한 장면을 더 깊게 풀어 쓴다 */
-    const depth = mode === 'long' ? 2 : (items.length >= 3 ? 1 : 2);
+    const depth = (mode === 'long' ? 2 : (items.length >= 3 ? 1 : 2)) + (tone === 'plain' ? 1 : 0);
     if (mode !== 'short') {
       for (let d = 0; d < (mode === 'long' ? depth + 1 : depth); d += 1) {
         const dv = pick6(rnd, devPool, used, c);
@@ -1893,7 +1917,7 @@ function localLetter(input) {
   if (mode !== 'short') {
     push(4, pick6(rnd, talkPool, used, ctx0), 5);
     push(4, pick6(rnd, talkPool, used, ctx0), 5);
-    if (mode === 'long') push(4, pick6(rnd, talkPool, used, ctx0), 5);
+    if (mode === 'long' || tone === 'plain') push(4, pick6(rnd, talkPool, used, ctx0), 5);
   }
 
   /* ---------- 5문단: 안부 · 고맙다 · 약속 · 인사 ---------- */
@@ -2006,7 +2030,6 @@ function localLetter(input) {
   letter = capLaugh(letter, tone, honor);
   return { letter, quiz: [], model: 'local-engine-v6', engine: 'local' };
 }
-
 
 function giftToInput(gift, nonce = 0) {
   return {
