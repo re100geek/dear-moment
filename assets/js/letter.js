@@ -1270,7 +1270,7 @@ function localLetter(input) {
     if (/\s{2,}/.test(t)) return false;
     if (used.has(t)) return false;
     if (tooClose(t)) return false;
-    const g8 = (x) => { const z = String(x).replace(/[^가-힣]/g, ''); const out = new Set(); for (let i = 0; i + 8 <= z.length; i += 1) out.add(z.slice(i, i + 8)); return out; };
+    const g8 = (x) => { const z = String(x).replace(/[^가-힣]/g, ''); const out = new Set(); for (let i = 0; i + 7 <= z.length; i += 1) out.add(z.slice(i, i + 8)); return out; };
     const A8 = g8(t);
     if (A8.size && sents.some((x) => { for (const g of A8) if (String(x).replace(/[^가-힣]/g, '').includes(g)) return true; return false; })) return false;
     if (!wordOk(t)) return false;
