@@ -749,20 +749,6 @@ html, body, body.page-home, body.page-gift, body.page-create, body.page-letter, 
   .env2__point { animation: none; }
 }
 
-/* 봉인 카드의 '미리 열어보기' 를 가리키는 화살표 */
-.sealed__point {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin: 6px auto 2px;
-  color: #C0392B;
-  font-size: 13.5px;
-  -webkit-text-stroke: .3px currentColor;
-}
-.sealed__point svg { width: 46px; height: 34px; transform: rotate(96deg); }
-.sealed__point b { font-weight: 400; }
-
 /* 개봉 힌트 문구는 손글씨 그대로, 조금 또렷하게 */
 .env2__hint {
   color: #6A5344 !important;
