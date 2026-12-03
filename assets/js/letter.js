@@ -575,7 +575,7 @@ export function buildLetter(gift, { clean = true, nonce = 0 } = {}) {
     if (!first.startsWith('선생님')) first = `선생님 ${first}`;
   } else if (n && !first.startsWith(n)) {
     const call = /(엄마|아빠|선생님)$/.test(n) ? n : `${n}${j(n, '아', '야')}`;
-    first = `${call} ${first}`;
+    first = `${call} ${first.replace(/^야\s+/, '')}`;
   }
   const p1 = [first];
   const second = openSecondLine(rel, tone, honor, rnd);
@@ -608,7 +608,8 @@ export function buildLetter(gift, { clean = true, nonce = 0 } = {}) {
     };
     const firstRecall = recallOne(eps[0], tone === 'playful' && !honor ? 'playful' : styleKey);
     const heart = heartPhrase(eps[0].heart).replace(/[.!?…~]+$/, '').trim();
-    const react1 = tone === 'plain' ? '' : reactLine(rel, tone, honor, rnd, head);
+    const heartHasFeel = /(웃|좋았|고마|기뻤|서운|아쉬)/.test(heart);
+    const react1 = (tone === 'plain' || heartHasFeel) ? '' : reactLine(rel, tone, honor, rnd, head);
     const p2 = [firstRecall.line, heart ? `${heart}.` : '', react1].filter(Boolean);
     const memParas = [p2.join(' ')];
     let acc = `${head} ${p2.join(' ')}`;
