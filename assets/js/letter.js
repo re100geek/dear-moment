@@ -59,71 +59,77 @@ const REL_INFO = {
    실제 한국인 편지 코퍼스에서 뽑은 결.
    · 첫 문장은 인사 한 줄 + 편지를 쓰는 이유 한 줄.
    · 호격은 buildLetter가 문장 맨 앞에 붙인다. 여기 문장에는 넣지 않는다.      */
+/* ---------------- 여는 문단 (v5) ----------------
+   실제 40,000건에서 뽑은 결: 인사는 짧게, 이유는 한 줄.
+   감상·격언으로 시작하지 않는다.                                   */
 const OPEN_WARM = {
   default: [
-    () => `요즘 어떻게 지내? 크리스마스라 그냥 지나가기 아쉬워서 몇 줄 적어.`,
-    () => `별일은 아닌데 문득 네 생각이 나서 펜을 들었어.`,
-    () => `12월 되니까 네 얼굴이 자꾸 떠올라서 이렇게 써.`,
-    () => `카톡으로 하기엔 좀 그래서 이렇게 왔어 ㅎㅎ`,
-    () => `올해 있었던 일 정리하다 보니까 네 얼굴이 제일 많이 나온다.`
+    () => `요즘 어떻게 지내? 크리스마스라 몇 줄 써.`,
+    () => `별일 아니고 네 생각나서 씀.`,
+    () => `12월이라 그냥 인사하고 싶었어.`,
+    () => `요즘 뭐 하고 지내는지 궁금해서.`,
+    () => `카톡으로 하면 짧아질 것 같아서 씀.`
   ],
   mom: [
-    () => `엄마 요즘 좀 쉬어? 크리스마스라고 편지 쓰는 나도 좀 웃기네 ㅎㅎ`,
-    () => `평소엔 말도 짧게 하는 편인데 오늘은 몇 줄 길게 써 볼게.`,
-    () => `이런 거 보내는 게 처음이라 좀 어색해. 그래도 읽어 줘.`
+    () => `요즘 좀 쉬어? 크리스마스라 몇 줄 씀.`,
+    () => `평소엔 말이 짧은데 오늘은 좀 길게 써 볼게.`,
+    () => `이런 거 보내는 게 처음이라 어색해. 그래도 읽어 줘.`
   ],
   dad: [
-    () => `아빠, 나 편지 쓴다. 쑥스럽긴 한데 한번 써 봤어.`,
-    () => `평소에 말 잘 안 하는 편이라 글로라도 해 두고 싶었어.`,
-    () => `아빠한테 이런 거 보내는 거 나도 처음이야. 읽어 줘.`
+    () => `나 편지 쓴다. 쑥스럽긴 한데 한번 써 봤어.`,
+    () => `평소에 말 잘 안 하는 편이라 글로라도 해 둘게.`,
+    () => `이런 거 보내는 거 나도 처음이야. 읽어 줘.`
   ],
   lover: [
-    () => `요즘 네 하루는 어때? 궁금한 게 있어서 이렇게 물어봐.`,
-    () => `별일 아니야. 그냥 오늘 네가 자꾸 생각나서.`,
-    () => `12월이라 너한테 하는 말이 많아지네. 다 읽어 줘.`,
-    () => `이런 편지 쓰는 거 나도 어색한데, 쓰다 보니까 좀 길어졌어.`
+    () => `요즘 하루는 어때? 궁금해서 씀.`,
+    () => `오늘 네 생각이 나서 몇 줄 써.`,
+    () => `12월이라 너한테 할 말이 많아졌어.`,
+    () => `이런 거 쓰는 것도 어색한데 쓰다 보니까 길어졌어.`
   ],
   sibling: [
-    () => `요즘 뭐 하고 지내? 크리스마스라 한번 써 봤어.`,
-    () => `평소엔 티격태격만 하는데 이번엔 다정하게 한번 써 본다 ㅋㅋ`
+    () => `요즘 뭐 하고 지내? 크리스마스라 써 봄.`,
+    () => `평소엔 티격태격만 하는데 이번엔 다정하게 써 본다 ㅋㅋ`
   ]
 };
 
 const OPEN_PLAYFUL = {
   default: [
-    () => `나 지금 편지 쓰는 사람 됐다. 놀랍지 ㅋㅋ`,
-    () => `크리스마스라 잠깐 다정해진 나를 한번 봐 ㅋㅋㅋ`,
-    () => `할 얘기가 쌓여서 카톡으로는 안 되겠어. 이렇게 온다.`,
-    () => `이거 읽으면서 네가 무슨 표정일지 궁금해서 썼어 ㅋㅋ`
+    () => `야 이거 읽어 봐 ㅋㅋ`,
+    () => `크리스마스라 잠깐 다정한 척해 봄 ㅋㅋ`,
+    () => `할 얘기 있어서 씀. 별건 아니고 ㅋㅋ`,
+    () => `너 지금 뭐 하냐 ㅋㅋ`,
+    () => `이거 보면 웃을 듯 ㅋㅋ`,
+    () => `나 지금 편지 씀. 놀라지 마 ㅋㅋ`
   ],
   mom: [
-    () => `엄마 나 편지 씀. 놀라지 마. 나름 진지해 ㅋㅋ`,
-    () => `오늘은 엄마한테 잘 보이려고 이렇게까지 해 봤어.`
+    () => `나 편지 씀. 놀라지 마 ㅋㅋ`,
+    () => `오늘은 착한 아들인 척해 볼게 ㅋㅋ`
   ],
   dad: [
-    () => `아빠, 나 편지 씀. 이거 읽고 좀 웃어 ㅋㅋ`,
-    () => `오늘은 아빠한테 다정한 아들인 척해 볼게.`
+    () => `나 편지 씀. 이거 읽고 좀 웃어 ㅋㅋ`,
+    () => `오늘은 다정한 아들인 척해 볼게 ㅋㅋ`
   ],
   lover: [
-    () => `이거 보면 웃을 거야. 나도 쓰면서 웃었으니까 ㅋㅋㅋ`,
-    () => `오늘은 내가 먼저 다정한 척해 볼게. 어때, 어색해?`,
-    () => `할 말은 많은데 카톡으로 하면 싱거워서 이렇게 온다 ㅋㅋ`
+    () => `오늘은 내가 먼저 다정한 척해 볼게 ㅋㅋ`,
+    () => `이거 보면 웃을걸 ㅋㅋ 나도 쓰면서 웃었음`,
+    () => `할 말 많은데 카톡으로 하면 싱거워서 씀 ㅋㅋ`
   ],
   sibling: [
     () => `놀리려고 쓴 거 아니야. 반은 진짜야 ㅋㅋ`,
-    () => `우리 사이에 이런 거 어색한데 크리스마스니까 봐준다.`
+    () => `우리 사이에 이런 거 어색한데 크리스마스니까 봐준다 ㅋㅋ`
   ]
 };
 
 const OPEN_PLAIN = {
   default: [
-    () => `크리스마스라 몇 줄 적어.`,
-    () => `길게는 안 쓸게. 한두 개만.`,
-    () => `올해 있었던 일 몇 개 적어 둘게.`
+    () => `몇 줄 적어.`,
+    () => `크리스마스라 씀.`,
+    () => `짧게 쓸게.`,
+    () => `올해 있었던 일 몇 개 적어 둠.`
   ],
-  mom: [() => `엄마, 크리스마스라 몇 줄 적어.`],
-  dad: [() => `아빠, 크리스마스라 몇 줄 적어.`],
-  lover: [() => `크리스마스라 몇 줄 적어.`, () => `길게는 안 쓸게. 하나만.`]
+  mom: [() => `크리스마스라 몇 줄 적어.`],
+  dad: [() => `크리스마스라 몇 줄 적어.`],
+  lover: [() => `크리스마스라 몇 줄 적어.`, () => `길게는 안 쓸게.`]
 };
 
 const OPEN_TEACHER = [
@@ -131,6 +137,7 @@ const OPEN_TEACHER = [
   () => `연말에 인사드리고 싶어서 편지를 써요. 길지는 않아요.`,
   () => `만나서 말씀드리면 짧게 끝날 것 같아서 글로 조금 더 적어요.`
 ];
+
 
 function sceneOf(ep) {
   const body = cleanText(ep.text);
@@ -174,255 +181,215 @@ const WHEN_BY_MONTH = {
 
 const YEARLESS = /^(봄|여름|가을|겨울|초여름|초가을|늦봄|늦여름|늦가을|한겨울|한여름)$/;
 
-const BREATH = {
-  friend: [
-    '그날은 별일 아니었는데, 왜 그런지는 모르겠어.',
-    '그냥 지나간 하루였는데 자꾸 그 장면이 나와.',
-    '별거 아닌 날이었는데 이상하게 오래 남았어.',
-    '그날 집에 오는 길에도 그 장면이 계속 나왔어.',
-    '그때는 그런 게 좋은 줄 몰랐어.',
-    '지금 돌아보면 그날이 참 고마워.',
-    '그런 날이 하나씩 있어서 올해가 버텨졌어.',
-    '별거 아닌 일이었는데, 왜 이렇게 남는지 모르겠어.',
-    '그날 일은 아직도 또렷해.',
-    '그날 이후로 사소한 게 더 눈에 들어와.',
-    '그때는 다 그냥 그랬지.',
-    '그날은 좀 유난했는데, 그게 또 기억에 남네.'
-  ],
-  sibling: [
-    '그때는 맨날 투덜댔는데, 이상하게 그날은 좋았어.',
-    '별거 아닌 일이었는데 기억에 남아.',
-    '그냥 지나간 날인데 왜 남았는지 모르겠어.',
-    '지금 돌아보면 그날도 괜찮았어.',
-    '그때는 그런 게 좋은 줄 몰랐어.',
-    '그날 일은 아직도 생각나.',
-    '그날은 좀 유난했는데, 그게 또 기억에 남네.',
-    '그런 날이 하나씩 있어서 올해가 버텨졌어.'
-  ],
-  lover: [
-    '그날은 별일 아니었는데, 지금 보면 다 좋았어.',
-    '별거 아닌 것도 같이 했던 게 좋았어.',
-    '그때는 그냥 웃고 넘겼는데, 가끔 그 장면이 나와.',
-    '그날 이후로 소소한 게 더 눈에 들어와.',
-    '그런 하루가 쌓여서 지금이 된 것 같아.',
-    '지금 돌아보면 그날이 참 고마워.',
-    '그날 있었던 일, 나는 다 기억해.',
-    '가끔 그날 생각하면 마음이 좀 놓여.',
-    '그때 네 표정이 아직도 기억나.',
-    '그날은 유난히 길게 느껴졌어.'
-  ],
-  mom: [
-    '그때는 별일 아니었는데, 엄마는 기억 못 하실지 몰라도 나는 또렷해.',
-    '별거 아닌 일인데도 자꾸 남아.',
-    '그런 게 다 남는 거구나 싶어.',
-    '지금 돌아보면 그날이 참 고마워.',
-    '그때는 그런 게 좋은 줄 몰랐어.',
-    '그날 일은 내가 더 잘 기억하는 것 같아.',
-    '별거 아닌 일로도 고맙다는 말이 하고 싶어.',
-    '그날은 좀 유난했는데, 그게 또 기억에 남네.'
-  ],
-  dad: [
-    '그때는 별일 아니었는데, 지금 보면 참 좋았어.',
-    '별거 아닌 일인데도 기억에 남아.',
-    '말은 안 했지만 그때 좋았어.',
-    '지금 돌아보면 그날이 참 고마워.',
-    '그때는 그런 게 좋은 줄 몰랐어.',
-    '그날 일은 내가 더 잘 기억하는 것 같아.',
-    '별거 아닌 일로도 고맙다는 말이 하고 싶어.',
-    '그날은 좀 유난했는데, 그게 또 기억에 남네.'
-  ],
-  teacher: [
-    '그때는 별일 아니었는데, 지금 보면 참 좋았어요.',
-    '별거 아닌 일인데도 오래 기억에 남아요.',
-    '그 장면은 아직도 가끔 나와요.',
-    '지금 돌아보면 그날이 참 고마워요.',
-    '그때는 그런 게 좋은 줄 몰랐어요.',
-    '그날 일은 지금도 기억하고 있어요.',
-    '그런 일이 있어서 올해를 잘 버텼어요.',
-    '그날 배운 게 지금도 도움이 돼요.'
-  ],
-  plain: [
-    '그때는 별일 아니었는데, 지금 보면 좋았어.',
-    '별거 아닌 날이었는데 오래 남았어.',
-    '그냥 지나간 날인데 기억에 남아.',
-    '지금 돌아보면 그날이 참 고마워.',
-    '그때는 그런 게 좋은 줄 몰랐어.',
-    '그날 일은 아직도 또렷해.',
-    '별거 아닌 일이었는데, 왜 이렇게 남는지 모르겠어.'
-  ],
-  plainHonor: [
-    '그때는 별일 아니었는데, 지금 보면 좋았어요.',
-    '별거 아닌 일인데도 오래 남아요.',
-    '지금 돌아보면 그날이 참 고마워요.',
-    '그날 일은 지금도 기억하고 있어요.'
-  ]
+/* ---------------- v5 문장 풀 ----------------
+   40,000건 분석(docs/korean-tone-30k.md)에서 뽑은 실제 결.
+   · 한 문장 12~30자, 한 문단 2~4문장
+   · ㅋㅋ는 장난스러운 말투에서 한 편지 1~2회, 문장 끝에만
+   · 격언·감상 요약·여운 문장 없음
+   ------------------------------------------------------------ */
+
+/* 1문단 둘째 줄 — 안부는 사실 한 줄 */
+const OPEN2 = {
+  friend: {
+    warm: ['나도 그럭저럭 지내.', '요즘 좀 바빴어. 이제 숨 돌렸다.', '계속 집에만 있었어.', '연말이라 정신없이 지나갔어.'],
+    playful: ['나 요즘 별거 없이 지냄 ㅋㅋ', '연말이라 그냥 놀고 있음.', '요즘 너 뭐 하는지 궁금하긴 함 ㅋㅋ'],
+    plain: ['나 요즘 잘 지내.', '특별한 건 없어.']
+  },
+  lover: {
+    warm: ['요즘 네 보고 싶은 날이 많았어.', '나는 그럭저럭 지내.', '요즘 좀 바빴어.'],
+    playful: ['요즘 너 뭐 하고 지내는지 궁금함 ㅋㅋ', '나는 잘 지내고 있음.'],
+    plain: ['나 잘 지내.', '특별한 건 없어.']
+  },
+  mom: { warm: ['나 잘 지내.', '요즘 학교는 그럭저럭.'], playful: ['나 잘 지내 ㅋㅋ', '학교는 그럭저럭 다님.'], plain: ['나 잘 지내.'] },
+  dad: { warm: ['나 잘 지내.', '요즘 학교는 그럭저럭.'], playful: ['나 잘 지내 ㅋㅋ', '학교는 그럭저럭 다님.'], plain: ['나 잘 지내.'] },
+  sibling: { warm: ['나 그럭저럭 지내.', '요즘 집에만 있었어.'], playful: ['나 그럭저럭 지냄 ㅋㅋ', '요즘 놀고 있음.'], plain: ['나 잘 지내.'] },
+  teacher: ['학교는 곧 방학이에요.', '요즘은 과제가 많아요.', '저는 그럭저럭 지내요.']
 };
 
-const BREATH_LONG = {
-  friend: [
-    '그때는 그냥 지나가는 하루인 줄 알았는데, 지금 이렇게 적어 보니까 그날이 참 좋았던 것 같아.',
-    '그날 있었던 일을 하나하나 떠올려 보면, 별거 아닌 게 제일 먼저 나와.',
-    '우리가 그날 나눈 말은 다 기억 안 나도, 그날 공기는 아직 남아 있어.',
-    '그날 이후로 비슷한 하루가 여러 번 있었는데, 이상하게 그날만 자꾸 나와.',
-    '그때는 몰랐는데, 지금 보면 그날 네가 참 고마웠어.',
-    '그날 일은 누구한테 물어봐도 기억 못 할 텐데, 나는 왜 이렇게 또렷한지 모르겠어.'
-  ],
-  sibling: [
-    '그때는 맨날 투덜대기만 했는데, 지금 이렇게 적어 보니까 그날도 참 좋았어.',
-    '그날 일은 서로 말 안 해도 아직 기억하고 있을 거야.',
-    '별거 아닌 일로 싸우고 별거 아닌 일로 웃었던 게 다 그날 같은 날이었지.',
-    '그날 이후로 우리 사이가 크게 달라진 건 없는데, 왜 그날만 생각나는지 모르겠어.'
-  ],
-  lover: [
-    '그때는 별일 아니라고 생각했는데, 지금 이렇게 적어 보니까 그날이 제일 먼저 나와.',
-    '그날 네가 어떤 표정이었는지는 아직도 기억나. 그게 제일 오래 남았어.',
-    '그날 이후로 비슷한 날이 여러 번 있었는데, 이상하게 그날만 자꾸 기억나.',
-    '그런 하루가 하나씩 쌓여서 지금 우리가 있는 거겠지.',
-    '그때는 그냥 좋았는데, 지금은 그게 얼마나 큰지 알 것 같아.'
-  ],
-  mom: [
-    '그때는 별일 아니라고 생각했는데, 지금 이렇게 적어 보니까 그날이 참 고마워.',
-    '엄마는 아마 안 기억하실 것 같은데, 나는 그날 일이 아직도 또렷해.',
-    '그런 사소한 일이 오래 남는다는 게 신기해. 그게 다 엄마가 해 준 거겠지.',
-    '그날 이후로 엄마한테 잘해야지 싶었는데, 그게 쉽지가 않다.',
-    '그날 일은 내가 기억하는 게 더 많은 것 같아. 그래서 더 고마워.'
-  ],
-  dad: [
-    '그때는 별일 아니라고 생각했는데, 지금 이렇게 적어 보니까 그날이 참 고마워.',
-    '아빠는 아마 안 기억하실 것 같은데, 나는 그날 일이 아직도 또렷해.',
-    '그날 이후로 아빠한테 잘해야지 싶었는데, 그게 쉽지가 않다.',
-    '말로는 한 번도 못 했는데, 그날 일은 내가 제일 잘 기억하고 있어.',
-    '그런 사소한 일이 오래 남는다는 게 신기해.'
-  ],
-  teacher: [
-    '그때는 별일 아니라고 생각했는데, 지금 이렇게 적어 보니까 그날이 참 고마워요.',
-    '선생님은 여러 일 중 하나로 기억하시겠지만, 저는 그날을 아직도 또렷하게 기억해요.',
-    '그날 배운 게 지금도 도움이 돼요. 그때는 몰랐는데요.',
-    '그런 사소한 일이 오래 남는다는 걸 그날 알았어요.',
-    '그날 이후로 비슷한 일이 여러 번 있었는데, 이상하게 그날만 기억나요.'
-  ],
-  plain: [
-    '그때는 별일 아니라고 생각했는데, 지금 보니까 그날이 참 좋았어.',
-    '그날 이후로 비슷한 날이 여러 번 있었는데, 이상하게 그날만 기억나.',
-    '우리가 그날 나눈 말은 다 기억 안 나도, 그날 공기는 아직 남아 있어.',
-    '그때는 몰랐는데, 지금 보면 그날이 참 고마워.'
-  ],
-  plainHonor: [
-    '그때는 별일 아니라고 생각했는데, 지금 보니까 그날이 참 좋았어요.',
-    '그날 이후로 비슷한 날이 여러 번 있었는데, 이상하게 그날만 기억나요.'
-  ]
+/* 기억 뒤 반응 — 사실에 붙는 짧은 한마디 */
+const REACT = {
+  friend: {
+    warm: ['그때 좀 좋았어.', '나 아직 기억해.', '그거 기억나.'],
+    playful: ['그거 진짜 웃겼는데 지금 생각해도 웃김 ㅋㅋ', '그거 아직도 생각나 ㅋㅋ', '그때 완전 어이없었는데 웃겼어 ㅋㅋ', '그거 레전드였는데 기억나냐.'],
+    plain: ['그거 기억해.', '그날은 그냥 그랬어.']
+  },
+  lover: {
+    warm: ['그때 좀 좋았어.', '나 아직 기억해.', '그 장면은 기억나.'],
+    playful: ['그거 아직도 생각나 ㅋㅋ', '그때 진짜 웃겼는데 지금도 웃겨 ㅋㅋ'],
+    plain: ['그거 기억해.', '그날은 그냥 그랬어.']
+  },
+  mom: { warm: ['그때 기억나.', '그거 고마웠어.'], playful: ['그때 나도 웃었잖아 ㅎㅎ'], plain: ['그거 기억나.'] },
+  dad: { warm: ['그때 기억나.', '그거 고마웠어.'], playful: ['그때 나도 웃었잖아 ㅎㅎ'], plain: ['그거 기억나.'] },
+  sibling: { warm: ['그때 기억나.', '그거 웃겼지.'], playful: ['그거 아직도 웃김 ㅋㅋ'], plain: ['그거 기억나.'] },
+  teacher: ['그때 참 좋았어요.', '저는 그날을 기억해요.']
 };
 
-const BREATH2 = {
-  friend: ['그날 얘기, 지금 다시 해도 웃기다.', '가끔 그날을 떠올리면 마음이 좀 놓여.'],
-  sibling: ['그날 얘기 또 하면 웃기다.', '가끔 그날이 떠올라.'],
-  lover: ['그날 있었던 일, 나는 다 기억해.', '그런 하루가 쌓여서 지금이 된 것 같아.'],
-  mom: ['그날 일은 아직도 기억나.', '그때 엄마 얼굴도 기억나.'],
-  dad: ['그날 일은 아직도 기억나.', '그때 아빠가 고마웠어.'],
-  teacher: ['그날 일은 지금도 기억하고 있어요.', '그때 배운 걸 아직도 써요.'],
-  plain: ['그날 일은 아직도 기억나.', '가끔 그날이 떠올라.']
-};
-
-const REST_TAIL = {
-  friend: ['그때는 몰랐는데, 그런 날이 참 좋았어.', '지금 보면 별거 아닌 날이 제일 남네.', '그날들도 다 지나갔는데, 이렇게 적으니까 새롭다.'],
-  sibling: ['그때는 몰랐는데, 그런 날이 좋았어.', '별거 아닌 날이 제일 기억나.'],
-  lover: ['그런 날들이 있었어서 지금 우리가 있는 거겠지.', '별거 아닌 것도 같이 한 게 좋았어.'],
-  mom: ['그때는 그냥 지나갔는데, 지금 보면 다 남아.', '별거 아닌 일이었는데 기억에 남네.', '이렇게 적으니까 그날이 더 선명해.'],
-  dad: ['그때는 몰랐는데, 그런 게 다 남아.', '별거 아닌 일이었는데 기억에 남네.'],
-  teacher: ['그때는 그냥 지나갔는데, 지금 보면 다 남아요.', '사소한 일이 오래 남네요.', '이렇게 적으니까 그날이 더 떠올라요.'],
-  plain: ['그때는 별일 아니었는데, 지금 보면 좋았어.', '별거 아닌 날이었는데 오래 남았어.']
-};
-
-const NOW = {
-  friend: ['요즘은 그냥 하루하루 지나가는 것 같아.', '이렇게 앉아서 쓰는 시간이 오히려 반가웠어.', '올해 끝나기 전에 네 얼굴 한 번 보고 싶다.'],
-  lover: ['요즘은 네 목소리가 자꾸 듣고 싶어.', '올해 끝나기 전에 하루는 우리 둘만 보내자.', '이렇게 글 쓰다 보니까 더 보고 싶어졌어.'],
-  mom: ['요즘은 집에 들어가면 바로 눕게 돼.', '올해 끝나기 전에 한 번은 같이 밥 먹자.', '이렇게 적다 보니까 집 생각이 났어.'],
-  dad: ['요즘은 집에 들어가면 바로 눕게 돼.', '올해 끝나기 전에 한 번은 같이 밥 먹자.', '이렇게 적다 보니까 집 생각이 났어.'],
-  sibling: ['요즘은 그냥 하루하루 지나가는 것 같아.', '올해 끝나기 전에 한 번은 같이 밥 먹자.', '이렇게 앉아서 쓰는 시간이 오히려 반가웠어.'],
-  teacher: ['요즘은 과제가 많아서 정신이 없어요.', '올해 끝나기 전에 한 번 인사드리러 갈게요.', '이렇게 적으니까 학교 생각이 많이 나요.'],
-  plain: ['요즘은 그냥 하루하루 지나가는 것 같아.', '올해 끝나기 전에 한 번 보자.', '이렇게 앉아서 쓰는 시간이 오히려 반가웠어.']
-};
-
-const WISH = {
-  friend: ['올해 남은 날도 잘 보내.', '새해엔 더 자주 보자.'],
-  lover: ['올해 남은 날도 우리답게 보내자.', '새해에도 지금처럼만 있자.'],
-  mom: ['올해 남은 날도 따뜻하게 보내.', '새해에도 건강해.'],
-  dad: ['올해 남은 날도 따뜻하게 보내.', '새해에도 건강해.'],
-  sibling: ['올해 남은 날도 잘 보내.', '새해엔 사이좋게 지내 보자.'],
-  teacher: ['남은 연말도 따뜻하게 보내세요.', '새해에도 건강하세요.'],
-  plain: ['올해 남은 날도 잘 보내.', '새해엔 좀 덜 바빴으면 좋겠다.']
-};
-
-const EXTRA = {
-  friend: ['답장은 천천히 해도 돼.', '올해 끝나기 전에 한 번 보자.', '연락은 언제든 해.'],
-  lover: ['답장은 천천히 해도 돼.', '연말에 시간 비워 둬.', '연락은 언제든 해.'],
-  mom: ['답장 안 해도 돼. 그냥 읽어 줘.', '이번 주말엔 집에 일찍 들어갈게.', '오늘은 일찍 자. '],
-  dad: ['답장 안 해도 돼. 그냥 읽어 줘.', '이번 주말엔 집에 일찍 들어갈게.', '오늘은 일찍 자. '],
-  sibling: ['답장은 안 해도 돼.', '올해 끝나기 전에 한 번 보자.', '연락은 언제든 해.'],
-  teacher: ['답장은 안 하셔도 돼요.', '방학 전에 한 번 뵙겠어요.', '남은 연말 건강하게 보내세요.'],
-  plain: ['답장은 안 해도 돼.', '올해 끝나기 전에 한 번 보자.', '연락은 언제든 해.']
-};
-
-const TELLME = {
-  friend: ['네 요즘 얘기도 들려줘.', '네 쪽 소식도 궁금해.'],
-  lover: ['네 하루 얘기도 들려줘.', '네 쪽 소식도 궁금해.'],
-  mom: ['요즘 엄마 얘기도 들려줘.', '엄마 쪽 소식도 궁금해.'],
-  dad: ['요즘 아빠 얘기도 들려줘.', '아빠 쪽 소식도 궁금해.'],
-  sibling: ['요즘 네 얘기도 들려줘.', '네 쪽 소식도 궁금해.'],
-  teacher: ['요즘 학교 소식도 궁금해요.', '요즘 어떻게 지내시는지도 궁금해요.'],
-  plain: ['네 얘기도 들려줘.', '네 쪽 소식도 궁금해.']
+/* 안부 묻기 · 고맙다 · 닫는 말 */
+const BRIDGE = {
+  friend: ['요즘 네 하루 얘기도 들려줘.', '요즘 어떻게 지내는지 궁금해.', '네 쪽 소식도 궁금하고.'],
+  lover: ['요즘 네 하루도 궁금해.', '네 쪽 소식도 들려줘.'],
+  mom: ['요즘 좀 쉬어.', '요즘 어떻게 지내는지 궁금해.'],
+  dad: ['요즘은 좀 쉬어.', '요즘 어떻게 지내는지 궁금해.'],
+  sibling: ['요즘 뭐 하고 지내.', '밥은 잘 먹고 다니지.'],
+  teacher: ['요즘 어떻게 지내시는지 궁금해요.', '요즘도 바쁘신지 궁금해요.']
 };
 
 const THANKS = {
-  teacher: ['올해도 잘 챙겨 주셔서 고마웠어요.', '한 해 동안 많이 배웠어요.', '선생님 덕분에 버틴 한 해였어요.'],
-  elder: ['올해도 챙겨 주셔서 고마웠어요.', '덕분에 올해도 잘 지냈어요.', '고맙다는 말 늘 못 드렸는데, 이렇게라도 드려요.'],
-  mom: ['올해도 밥 챙겨 주고 걱정해 줘서 고마웠어.', '엄마가 있어서 올해도 잘 지냈어.', '매일 뭐라고는 해도, 고맙다는 말 잘 안 하잖아. 이렇게라도.'],
-  dad: ['올해도 말없이 챙겨 줘서 고마웠어.', '아빠한테 고맙다는 말 잘 안 했는데, 올해는 하고 싶어.', '든든하게 있어 줘서 고마웠어.'],
-  lover: ['올해 네가 있어서 좋았어.', '별거 아닌 날도 같이 있어 줘서 좋았어.', '크리스마스도 같이 보내면 좋겠다.'],
-  sibling: ['올해도 티격태격했는데 고마웠어.', '밥 사 준 것도 고맙고.'],
-  friend: ['올해 네 덕분에 웃을 일이 많았어.', '별거 아닌 것도 같이 해 줘서 고마웠어.', '별일 없이 잘 지낸 것도 네 덕이야.'],
-  playful: ['올해 너 덕에 웃을 일이 많았어 ㅋㅋ', '별거 아닌 것도 같이 해 줘서 고맙다.'],
-  plain: ['올해 고마웠어.', '별거 아닌데 고맙다는 말 하고 싶었어.']
+  friend: ['고마웠어.', '별거 아니라고 했는데 고마웠어.'],
+  friendPlayful: ['그거 고마웠음 ㅋㅋ', '별거 아니라고 했는데 고마웠다 ㅋㅋ'],
+  lover: ['올해 네가 있어서 좋았어.', '같이 있어 줘서 고마웠어.'],
+  mom: ['올해도 밥 챙겨 줘서 고마웠어.', '걱정해 줘서 고마웠어.'],
+  dad: ['말없이 챙겨 줘서 고마웠어.', '올해도 고마웠어.'],
+  sibling: ['올해도 고마웠어.', '밥 사 준 것도 고맙고.'],
+  teacher: ['올해도 잘 챙겨 주셔서 고마웠어요.', '한 해 동안 많이 배웠어요.']
 };
 
-const OPEN2 = {
+const CLOSE = {
   friend: {
-    warm: ['올해도 이렇게 끝나가네.', '요즘 아침저녁으로 많이 추워졌어.', '12월이라 그런지 하루가 빨리 지나간다.', '요즘 거리에 불 켜진 게 괜히 좋다.'],
-    playful: ['연말이라 마음이 좀 들뜬다.', '12월 되니까 괜히 다정해지네.', '올해도 이렇게 끝나가네.'],
-    plain: ['올해도 얼마 안 남았어.', '요즘 많이 추워졌어.']
+    warm: ['25일에 보자.', '답장 안 해도 돼. 잘 지내.', '메리 크리스마스.'],
+    playful: ['25일에 보자 ㅋㅋ', '답장 안 해도 됨. 읽었으면 됐다.', '메리 크리스마스 ㅋㅋ'],
+    plain: ['25일에 보자.', '메리 크리스마스.']
   },
   lover: {
-    warm: ['요즘 저녁에 거리가 꽤 예뻐.', '12월이라 하루가 빨리 지나가.', '아침에 나가면 손이 시려.'],
-    playful: ['연말이라 마음이 좀 들뜬다.', '12월 되니까 괜히 다정해지네.'],
-    plain: ['올해도 얼마 안 남았어.', '요즘 많이 추워졌어.']
+    warm: ['25일에 보자. 그날은 네가 좋아하는 거 먹자.', '보고 싶어. 25일에 봐.'],
+    playful: ['25일에 보자 ㅋㅋ 늦으면 혼난다.', '답장 안 해도 됨 ㅋㅋ'],
+    plain: ['25일에 보자.', '보고 싶어.']
   },
-  mom: {
-    warm: ['올해도 얼마 안 남았네.', '요즘 아침에 많이 추워.'],
-    playful: ['올해도 얼마 안 남았네.', '요즘 아침에 많이 추워.'],
-    plain: ['올해도 얼마 안 남았어.', '요즘 많이 추워졌어.']
-  },
-  dad: {
-    warm: ['올해도 얼마 안 남았네.', '요즘 아침에 많이 추워.'],
-    playful: ['올해도 얼마 안 남았네.', '요즘 아침에 많이 추워.'],
-    plain: ['올해도 얼마 안 남았어.', '요즘 많이 추워졌어.']
-  },
-  sibling: {
-    warm: ['올해도 이렇게 끝나가네.', '요즘 많이 추워졌어.'],
-    playful: ['연말이라 마음이 좀 들뜬다.', '12월 되니까 괜히 다정해지네.'],
-    plain: ['올해도 얼마 안 남았어.', '요즘 많이 추워졌어.']
-  },
-  teacher: ['요즘 아침저녁으로 많이 추워졌어요.', '연말이라 다들 분주하시죠.', '학교는 이제 곧 방학이에요.']
+  mom: { warm: ['밥 잘 챙겨 먹어. 사랑해.', '25일에 봐. 사랑해.'], playful: ['밥 잘 챙겨 먹어 ㅎㅎ 사랑해.'], plain: ['건강 챙겨. 사랑해.'] },
+  dad: { warm: ['건강 챙겨. 사랑해.', '25일에 봐.'], playful: ['건강 챙겨 ㅎㅎ 사랑해.'], plain: ['건강 챙겨. 사랑해.'] },
+  sibling: { warm: ['25일에 봐. 그리고 밥 사 줘 ㅋㅋ', '올해도 수고했어.'], playful: ['25일에 봐 ㅋㅋ 밥은 네가 사는 거다.'], plain: ['25일에 봐.'] },
+  teacher: ['건강하게 연말 보내세요.', '새해에 인사드리러 갈게요.', '추운데 몸 조심하세요.']
 };
 
-const OPEN3 = {
-  friend: ['올해는 유난히 12월이 빨리 온 것 같아.', '요즘 하루가 짧아서 그런지 마음이 조급해.', '벌써 트리 세운 집도 보이고.'],
-  lover: ['올해는 유난히 12월이 빨리 온 것 같아.', '요즘 하루가 짧아서 그런지 네가 더 보고 싶어.'],
-  mom: ['올해도 참 많은 일이 있었네.', '요즘 하루가 빨리 지나가.'],
-  dad: ['올해도 참 많은 일이 있었네.', '요즘 하루가 빨리 지나가.'],
-  sibling: ['올해는 유난히 12월이 빨리 온 것 같아.', '요즘 하루가 짧아서 그런지 마음이 조급해.'],
-  teacher: ['올해도 얼마 남지 않았네요.', '요즘 하루가 빨라서 연말이 금방 올 것 같아요.'],
-  plain: ['올해는 유난히 12월이 빨리 온 것 같아.', '요즘 하루가 빨리 지나가.']
+const WISH = {
+  friend: ['새해엔 좀 덜 바빴으면 좋겠다.', '올해 남은 날 잘 보내.'],
+  lover: ['새해에도 지금처럼만 있자.', '올해 남은 날 우리답게 보내자.'],
+  mom: ['새해엔 좀 쉬었으면 좋겠어.', '올해 남은 날 따뜻하게 보내.'],
+  dad: ['새해엔 좀 쉬었으면 좋겠어.', '올해 남은 날 따뜻하게 보내.'],
+  sibling: ['새해엔 사이좋게 지내 보자.', '올해 남은 날 잘 보내.'],
+  teacher: ['새해에도 건강하세요.', '남은 연말 따뜻하게 보내세요.']
 };
+
+const EXTRA_OPEN = {
+  friend: ['크리스마스라 그냥 지나가기 아쉬워서.', '연말이라 한 번쯤 인사하고 싶었어.', '카톡으로 보내기엔 좀 그래서.'],
+  lover: ['크리스마스라 그냥 지나가기 아쉬워서.', '연말이라 한 번쯤 인사하고 싶었어.'],
+  mom: ['크리스마스라 그냥 지나가기 아쉬워서.', '연말이라 한 번쯤 인사하고 싶었어.'],
+  dad: ['크리스마스라 그냥 지나가기 아쉬워서.', '연말이라 한 번쯤 인사하고 싶었어.'],
+  sibling: ['크리스마스라 그냥 지나가기 아쉬워서.', '연말이라 한 번쯤 인사하고 싶었어.'],
+  teacher: ['크리스마스라 그냥 지나가기 아쉬웠어요.', '연말이라 한 번쯤 인사드리고 싶었어요.']
+};
+
+const TELLME = {
+  friend: ['네 쪽 소식도 알려 줘.', '요즘 네 얘기도 들려줘.'],
+  lover: ['네 하루 얘기도 들려줘.'],
+  mom: ['엄마 쪽 소식도 들려줘.'],
+  dad: ['아빠 쪽 소식도 들려줘.'],
+  sibling: ['너 쪽 소식도 알려 줘.'],
+  teacher: ['요즘 학교 소식도 궁금해요.']
+};
+
+function extraOpenLine(rel, tone, honor, rnd, used = '') {
+  const g = relGroupFor(rel, honor);
+  if (honor) return poolPick(rnd, EXTRA_OPEN.teacher, used);
+  return poolPick(rnd, EXTRA_OPEN[g] || EXTRA_OPEN.friend, used);
+}
+
+function tellMeLine(rel, tone, honor, rnd) {
+  const g = relGroupFor(rel, honor);
+  return poolPick(rnd, TELLME[g] || TELLME.friend);
+}
+
+const NOWLINE = {
+  friend: ['요즘은 뭐 하고 지내는지 궁금하다.', '요즘 너 하루도 궁금하고.'],
+  lover: ['요즘도 네 생각이 자주 나.', '요즘 네 하루도 궁금해.'],
+  mom: ['요즘 집에는 잘 들어갔는지 궁금해.', '요즘 좀 쉬어.'],
+  dad: ['요즘 좀 쉬어.', '요즘 어떻게 지내는지 궁금해.'],
+  sibling: ['요즘 뭐 하고 지내.', '요즘 집에는 잘 들어가.'],
+  teacher: ['요즘 어떻게 지내시는지 궁금해요.', '요즘도 바쁘신지 궁금해요.']
+};
+
+function poolPick(rnd, arr, used = '') {
+  if (!arr || !arr.length) return '';
+  const a = leastOverlap(used, arr);
+  return a[Math.floor(rnd() * a.length)];
+}
+
+function relGroupFor(rel, honor) {
+  if (honor) return 'teacher';
+  if (rel === 'mom' || rel === 'dad') return rel;
+  if (rel === 'lover') return 'lover';
+  if (rel === 'sibling') return 'sibling';
+  return 'friend';
+}
+
+function openSecondLine(rel, tone, honor, rnd) {
+  if (honor) return poolPick(rnd, OPEN2.teacher);
+  const g = relGroupFor(rel, honor);
+  const byTone = OPEN2[g] || OPEN2.friend;
+  return poolPick(rnd, (byTone && byTone[tone]) || byTone.warm || OPEN2.friend.warm);
+}
+
+function reactLine(rel, tone, honor, rnd, used = '') {
+  if (honor) return poolPick(rnd, REACT.teacher, used);
+  const g = relGroupFor(rel, honor);
+  const byTone = REACT[g] || REACT.friend;
+  return poolPick(rnd, (byTone && byTone[tone]) || byTone.warm, used);
+}
+
+function bridgeLine(rel, tone, rnd, used = '', honor = false) {
+  const g = relGroupFor(rel, honor);
+  return poolPick(rnd, BRIDGE[g] || BRIDGE.friend, used);
+}
+
+function thanksLine(rel, tone, rnd, avoid = '', honor = false) {
+  const g = relGroupFor(rel, honor);
+  if (tone === 'playful' && !honor && g === 'friend') {
+    return poolPick(rnd, THANKS.friendPlayful, avoid);
+  }
+  return poolPick(rnd, THANKS[g] || THANKS.friend, avoid);
+}
+
+function closeLine(rel, tone, rnd, avoid = '', honor = false) {
+  const g = relGroupFor(rel, honor);
+  const byTone = CLOSE[g] || CLOSE.friend;
+  if (Array.isArray(byTone)) return poolPick(rnd, byTone, avoid);
+  return poolPick(rnd, byTone[tone] || byTone.warm, avoid);
+}
+
+function wishLine(rel, tone, honor, rnd) {
+  const g = relGroupFor(rel, honor);
+  return poolPick(rnd, WISH[g] || WISH.friend);
+}
+
+function nowLine(rel, tone, honor, rnd, used = '') {
+  const g = relGroupFor(rel, honor);
+  return poolPick(rnd, NOWLINE[g] || NOWLINE.friend, used);
+}
+
+/* ㅋㅋ/ㅎㅎ는 한 편지에 2번까지 (40,000건 장난 표본 평균 1.05회/100자) */
+function capLaugh(text, tone, honor) {
+  let out = String(text || '');
+  if (honor || tone !== 'playful') {
+    if (tone === 'plain' || honor) out = out.replace(/\s*[ㅋㅎ]{2,}/g, '');
+    return out;
+  }
+  let k = 0;
+  out = out.replace(/ㅋ{2,}/g, (m, off, str) => (++k <= 2 ? 'ㅋㅋ' : (/[가-힣]/.test((str.slice(0, off).match(/[가-힣]\s*$/) || [''])[0].trim()) ? '.' : '')));
+  let h = 0;
+  out = out.replace(/ㅎ{2,}/g, (m, off, str) => (++h <= 1 ? 'ㅎㅎ' : (/[가-힣]/.test((str.slice(0, off).match(/[가-힣]\s*$/) || [''])[0].trim()) ? '.' : '')));
+  return out.replace(/[ \t]{2,}/g, ' ').replace(/[ \t]+([.!?,])/g, '$1');
+}
+
+/* 격언·에세이체 블랙리스트 — 남아 있으면 문장을 버린다 */
+const V5_BAN = /(그날 공기|공기는 아직|버텨졌|사소한 게 더 눈에|지금 보면 그날|그때는 몰랐는데|하루하루 지나가는|별일 아니었는데 왜|왜 그런지는 모르겠|그날이 참 고마워|그런 날이 하나씩|마음이 좀 놓여|별거 아닌 날이 제일|쌓여서 지금|변함없|잊지 못할|소중한 순간|진심으로|언제나 함께|그게 다다)/;
+function v5Clean(s) {
+  return String(s || '')
+    .split(/\n{2,}/)
+    .map((p) => p.split(/(?<=[.!?])\s+/).filter((x) => !V5_BAN.test(x)).join(' ').trim())
+    .filter(Boolean)
+    .join('\n\n');
+}
+
 
 const MEM_FUN = /(웃|웃기|장난|놀|까먹|늦|뛰|넘어|실수|삐|투정|노래|춤|개그|드립|허둥|헤매|놓쳐|떠들|떠든|수다|폭소|빵 터)/;
 
@@ -504,7 +471,7 @@ function recallLine(when, scene, style, rnd, forceGuess = false) {
     playful: [
       () => `${E} ${S} 있었잖아. 그거 아직도 생각난다.`,
       () => `${G}, ${S} 있었잖아.`,
-      () => `${E} 말야. ${scene}${/날$|일$/.test(scene) ? '이었잖아' : ' 있었잖아'}. 대충 알겠지.`
+      () => `${E} 말야. ${scene}${/날$|일$/.test(scene) ? '이었잖아' : ' 있었잖아'}.`
     ],
     lover: [
       () => `${E} ${S} 있었잖아.`,
@@ -528,174 +495,6 @@ function recallLine(when, scene, style, rnd, forceGuess = false) {
   };
   const pool = pools[style] || pools.friend;
   return pool[Math.floor(rnd() * pool.length)]();
-}
-
-function weaveRest(rest, rel, tone, rnd, honor = false) {
-  if (!rest.length) return '';
-  const prefix = ['그리고', '또', '그것 말고도', '돌아보면'][Math.floor(rnd() * 4)];
-  const end = honor ? '어요.' : '어.';
-  const parts = rest.map((m, i) => {
-    const E = withJosa(m.when.text, '엔');
-    const last = i === rest.length - 1;
-    return `${E} ${m.scene}도 있었${last ? end : '고'}`;
-  });
-  const head = prefix === '돌아보면' ? '돌아보면 ' : `${prefix} `;
-  return `${head}${parts.join(', ')}`;
-}
-
-function afterLines(rel, tone, honor, rnd, used, n, long = false) {
-  const key = honor ? (['mom', 'dad'].includes(rel) ? 'plainHonor' : 'teacher')
-    : ['friend', 'sibling', 'lover', 'mom', 'dad'].includes(rel) ? rel
-      : tone === 'plain' ? 'plain' : 'friend';
-  const shortPool = (BREATH[key] || BREATH.friend);
-  const pool = long
-    ? (BREATH_LONG[key] || BREATH_LONG.plain).concat(shortPool)
-    : shortPool.concat(REST_TAIL[key] || REST_TAIL.friend);
-  const out = [];
-  let acc = String(used || '');
-  for (let i = 0; i < n; i += 1) {
-    const cands = pool.filter((x) => !out.includes(x));
-    const a = leastOverlap(acc, cands.length ? cands : pool);
-    const one = a[Math.floor(rnd() * a.length)];
-    out.push(one);
-    acc += ` ${one}`;
-  }
-  return out;
-}
-
-function breathLine(rel, tone, honor, rnd, used = '') {
-  return afterLines(rel, tone, honor, rnd, used, 1)[0];
-}
-
-function openSecondLine(rel, tone, honor, rnd) {
-  const arr = honor ? OPEN2.teacher
-    : (OPEN2[rel] && OPEN2[rel][tone]) || (OPEN2[rel] && OPEN2[rel].warm) || OPEN2.friend[tone] || OPEN2.friend.warm;
-  return arr[Math.floor(rnd() * arr.length)];
-}
-
-function openThirdLine(rel, tone, honor, rnd, used = '') {
-  const arr = honor ? OPEN3.teacher : OPEN3[rel] || OPEN3.plain;
-  const a = leastOverlap(used, arr);
-  return a[Math.floor(rnd() * a.length)];
-}
-
-function breath2Line(rel, tone, honor, rnd, used = '') {
-  const arr = honor ? BREATH2.teacher : BREATH2[rel] || BREATH2.plain;
-  const a = leastOverlap(used, arr);
-  return a[Math.floor(rnd() * a.length)];
-}
-
-function nowLine(rel, tone, honor, rnd, used = '') {
-  const arr = honor ? NOW.teacher : NOW[rel] || NOW.plain;
-  const a = leastOverlap(used, arr);
-  return a[Math.floor(rnd() * a.length)];
-}
-
-function tellMeLine(rel, tone, honor, rnd) {
-  const arr = honor ? TELLME.teacher : TELLME[rel] || TELLME.plain;
-  return arr[Math.floor(rnd() * arr.length)];
-}
-
-function wishLine(rel, tone, honor, rnd) {
-  const arr = honor ? WISH.teacher : WISH[rel] || WISH.plain;
-  return arr[Math.floor(rnd() * arr.length)];
-}
-
-function extraLine(rel, tone, honor, rnd, used = '') {
-  const arr = honor ? EXTRA.teacher : EXTRA[rel] || EXTRA.plain;
-  const a = leastOverlap(used, arr);
-  return a[Math.floor(rnd() * a.length)];
-}
-
-function thanksLine(rel, tone, rnd, avoid = '', honor = false) {
-  const pickFrom = (arr) => {
-    const a = leastOverlap(avoid, arr);
-    return a[Math.floor(rnd() * a.length)];
-  };
-  if (honor) return pickFrom(rel === 'teacher' ? THANKS.teacher : THANKS.elder);
-  if (['mom', 'dad', 'lover', 'sibling'].includes(rel)) return pickFrom(THANKS[rel]);
-  if (tone === 'plain') return pickFrom(THANKS.plain);
-  if (tone === 'playful') return pickFrom(THANKS.playful);
-  return pickFrom(THANKS.friend);
-}
-
-function reactionLine(rel, tone, funny, heart, rnd, honor = false) {
-  if (heart) return heart;
-  const pickFrom = (arr) => arr[Math.floor(rnd() * arr.length)];
-  if (honor) {
-    if (funny) return pickFrom(['그때 저도 웃었어요.', '지금 생각하면 웃기네요.']);
-    return pickFrom(['그날 일은 저도 오래 기억하고 있어요.', '그때 제가 참 좋았어요.', '그 장면은 아직도 기억나요.']);
-  }
-  if (funny) {
-    if (rel === 'friend' || rel === 'sibling') {
-      return pickFrom(tone === 'plain'
-        ? ['그때 좀 웃겼어 ㅎㅎ', '지금 생각해도 웃기네.']
-        : ['생각만 해도 웃기다 ㅋㅋㅋ', '그때 진짜 웃겼는데 ㅋㅋ', '아직도 그 장면 생각하면 웃음 나와 ㅋㅋㅋ', '그거 진짜 웃긴 거였지 ㅎㅎ']);
-    }
-    if (rel === 'lover') {
-      return pickFrom(tone === 'plain'
-        ? ['그때 좀 웃겼지 ㅎㅎ', '지금 생각하면 웃기네.']
-        : ['생각하면 아직도 웃음 나 ㅋㅋㅋ', '그날 생각하면 지금도 웃겨 ㅎㅎ', '그 장면은 아직도 웃겨 ㅋㅋ']);
-    }
-    if (rel === 'mom' || rel === 'dad') {
-      return pickFrom(['그때 나도 웃었잖아 ㅎㅎ', '지금 생각하면 웃기네 ㅎㅎ']);
-    }
-    return '그날 일은 저도 오래 기억하고 있어요.';
-  }
-  const soft = {
-    friend: ['그날은 별일 아니었는데 지금도 떠올라.', '그때 나는 그냥 좋았어.', '이상하게 그 장면이 오래 남았어.', '지금 생각해도 기분 좋다.'],
-    lover: ['그 장면은 아직도 기억나.', '지금도 가끔 떠올라.', '그날 일은 내가 더 잘 기억할걸.'],
-    mom: ['그거 엄마는 기억 못 하실 수도 있는데 나는 또렷해.', '그때 그거 참 좋았어.', '별일 아닌데 왜 기억나는지 모르겠어.'],
-    dad: ['그때 그거 참 좋았어.', '별일 아닌데 아직도 생각나.', '그날은 좀 오래 남았어.'],
-    teacher: ['그날 일은 저도 오래 기억하고 있어요.', '그때 제가 참 좋았어요.', '아직도 그 장면이 떠올라요.']
-  };
-  const pool = soft[rel] || soft.friend;
-  return pickFrom(pool);
-}
-
-function bridgeLine(rel, tone, rnd, used = '', honor = false) {
-  const pick = (arr) => {
-    const a = leastOverlap(used, arr);
-    return a[Math.floor(rnd() * a.length)];
-  };
-  if (rel === 'teacher' || honor) return pick(['요즘 어떻게 지내시는지 궁금해요.', '요즘도 바쁘게 지내시죠.', '요즘은 좀 한가하세요.']);
-  if (rel === 'mom') return pick(['요즘 엄마 하루는 어때.', '요즘 좀 쉬어.', '요즘 어떻게 지내는지 궁금해.']);
-  if (rel === 'dad') return pick(['요즘은 좀 쉬어.', '요즘 어떻게 지내.']);
-  if (rel === 'lover') return pick(['요즘은 어때.', '요즘도 네 생각이 자주 나.', '요즘 네 하루도 궁금하고.']);
-  if (tone === 'playful') return pick(['요즘 뭐 하고 지내는지 궁금하긴 하다.', '요즘 너 잘 살고 있는지 궁금하다.']);
-  return pick(['요즘 어떻게 지내는지 궁금하고.', '요즘도 잘 지내고 있는지 궁금하다.', '요즘 네 하루는 어때.']);
-}
-
-function closeLine(rel, tone, rnd, avoid = '', honor = false) {
-  const pick = (arr) => {
-    const a = leastOverlap(avoid, arr);
-    return a[Math.floor(rnd() * a.length)];
-  };
-  if (honor && rel !== 'teacher') return pick(['건강하게 연말 보내세요.', '추운데 몸 조심하세요. 크리스마스 잘 보내시고요.', '다음에 찾아뵐게요.']);
-  if (rel === 'teacher' || honor) return pick(['건강하게 연말 보내세요. 새해에 인사드리러 갈게요.', '추운데 몸 잘 챙기세요. 크리스마스 잘 보내세요.', '시간 되실 때 찾아뵐게요.']);
-  if (rel === 'mom') return pick(['밥 잘 챙겨 먹어. 사랑해.', '25일에 열어 봐. 그날은 같이 있자.', '추운데 따뜻하게 입고 다녀. 사랑해.']);
-  if (rel === 'dad') return pick(['건강 챙겨. 사랑해.', '25일에 봐. 그날은 같이 있자.', '말로는 잘 못 하는데 고맙다는 건 알아줘.']);
-  if (rel === 'lover') {
-    return pick(tone === 'plain'
-      ? ['25일에 보자.', '보고 싶어.']
-      : ['25일에 열어. 그때 맛있는 거 먹자.', '보고 싶어. 25일에 봐.', '그날은 아무 데도 안 가고 우리 둘만 있자.']);
-  }
-  if (rel === 'sibling') return pick(['25일에 봐. 그리고 밥 사 줘 ㅋㅋ', '올해도 수고했어. 25일에 보자.']);
-  if (tone === 'playful') return pick(['25일에 봐. 미리 열면 재미없음 ㅋㅋ', '답장 안 해도 돼. 읽었으면 됐다.', '25일에 보자. 늦으면 혼난다.']);
-  if (tone === 'plain') return pick(['25일에 보자.', '답장은 안 해도 돼.', '메리 크리스마스.']);
-  return pick(['25일에 보자. 그날은 네가 좋아하는 거 먹자.', '답장은 천천히 해. 25일에 보자.', '25일에 보자. 그날까지 잘 지내.']);
-}
-
-function turnLine(rel, tone, rnd, used = '', honor = false) {
-  const pick = (arr) => {
-    const a = leastOverlap(used, arr);
-    return a[Math.floor(rnd() * a.length)];
-  };
-  if (honor || rel === 'teacher') return pick(['적다 보니까 조금 길어졌네요.', '이런 말씀 글로 드리는 게 어색하네요.']);
-  if (tone === 'plain') return pick(['적다 보니까 좀 길어졌네.', '이런 거 적는 것도 오랜만이다.']);
-  if (rel === 'friend' || rel === 'sibling') return pick(['적다 보니까 좀 길어졌네 ㅋㅋ', '이런 거 적는 것도 오랜만이다.', '별거 아닌 것까지 다 적었네.']);
-  if (rel === 'lover') return pick(['적다 보니까 좀 길어졌네 ㅎㅎ', '이런 편지 오랜만이라 어색하네.']);
-  return pick(['적다 보니까 좀 길어졌네.', '이런 말 글로 쓰니까 어색하다.']);
 }
 
 function leastOverlap(used, arr) {
@@ -765,9 +564,8 @@ export function buildLetter(gift, { clean = true, nonce = 0 } = {}) {
 
   const n = addressOf(g);
   const styleKey = honor ? 'teacher' : (rel === 'friend' || rel === 'sibling' || rel === 'lover') ? rel : 'parent';
-  const isEl = honor && rel !== 'teacher' ? true : false;
 
-  /* 1문단 — 부르고, 계절·안부 한 줄, 편지를 쓰는 이유 한 줄 */
+  /* 1문단 — 부르고, 안부 한 줄(사실), 길면 이유 한 줄 더 */
   const pool = honor ? OPEN_TEACHER
     : tone === 'playful' ? (OPEN_PLAYFUL[rel] || OPEN_PLAYFUL.default)
       : tone === 'plain' ? (OPEN_PLAIN[rel] || OPEN_PLAIN.default)
@@ -779,80 +577,80 @@ export function buildLetter(gift, { clean = true, nonce = 0 } = {}) {
     const call = /(엄마|아빠|선생님)$/.test(n) ? n : `${n}${j(n, '아', '야')}`;
     first = `${call} ${first}`;
   }
+  const p1 = [first];
   const second = openSecondLine(rel, tone, honor, rnd);
-  const firstPara = [first, second];
-  if (mode !== 'short') firstPara.push(openThirdLine(rel, tone, honor, rnd, `${first} ${second}`));
-  const paras = [firstPara.join(' ')];
+  if (second) p1.push(second);
+  if (mode !== 'short') {
+    const third = extraOpenLine(rel, tone, honor, rnd, p1.join(' '));
+    if (third) p1.push(third);
+  }
+  const paras = [p1.join(' ')];
 
   const eps = (g.episodes || []).filter(e => e.text && String(e.text).trim());
   if (eps.length) {
-    /* 2문단 — 첫 기억은 천천히: 어림한 시기 · 그날 일 · 그때 남은 것 */
+    /* 2문단 — 기억은 어림한 시기 + 사건 + 짧은 반응 */
     const usedPhrase = new Set();
-    const main = eps[0];
-    let when = whenFor(main, usedPhrase, rnd);
-    let scene = memPhrase(sceneOf(main));
-    let forceGuess = false;
-    const timeHead = /^(아침|점심|저녁|밤|새벽|오후|오전|낮)(에|에는|\s)+/.exec(scene);
-    if (timeHead && scene.slice(timeHead[0].length).trim()) {
-      if (when.exact) {
-        when = { ...when, text: `${when.text} ${timeHead[1]}` };
-        scene = scene.slice(timeHead[0].length).trim();
-      } else {
-        forceGuess = true;
+    const head = p1.join(' ');
+    const recallOne = (ep, forceStyle) => {
+      let when = whenFor(ep, usedPhrase, rnd);
+      let scene = memPhrase(sceneOf(ep));
+      let forceGuess = false;
+      const timeHead = /^(아침|점심|저녁|밤|새벽|오후|오전|낮)(에|에는|\s)+/.exec(scene);
+      if (timeHead && scene.slice(timeHead[0].length).trim()) {
+        if (when.exact) {
+          when = { ...when, text: `${when.text} ${timeHead[1]}` };
+          scene = scene.slice(timeHead[0].length).trim();
+        } else {
+          forceGuess = true;
+        }
       }
+      return { when, scene, forceGuess, line: recallLine(when, scene, forceStyle, rnd, forceGuess) };
+    };
+    const firstRecall = recallOne(eps[0], tone === 'playful' && !honor ? 'playful' : styleKey);
+    const heart = heartPhrase(eps[0].heart).replace(/[.!?…~]+$/, '').trim();
+    const react1 = tone === 'plain' ? '' : reactLine(rel, tone, honor, rnd, head);
+    const p2 = [firstRecall.line, heart ? `${heart}.` : '', react1].filter(Boolean);
+    const memParas = [p2.join(' ')];
+    let acc = `${head} ${p2.join(' ')}`;
+    /* 3문단 — 두 번째 기억 */
+    if (mode !== 'short' && eps[1]) {
+      const r2 = recallOne(eps[1], styleKey);
+      const react2 = tone === 'playful' && !honor ? poolPick(rnd, ['그것도 웃겼음 ㅋㅋ', '그거 생각나면 웃김.'], acc) : '';
+      const p3 = [`또 ${withJosa(r2.when.text, '엔')} ${r2.scene}도 있었${honor ? '어요' : '어'}.`, react2].filter(Boolean);
+      memParas.push(p3.join(' '));
+      acc += ` ${p3.join(' ')}`;
     }
-    const funny = isFunny(scene) || isFunny(main.heart);
-    const heart = heartPhrase(main.heart).replace(/[.!?…~]+$/, '').trim();
-    const usedHead = `${first} ${second}`;
-    const recall = recallLine(when, scene, rel === 'friend' && tone === 'playful' ? 'playful' : styleKey, rnd, forceGuess);
-    const reaction = reactionLine(rel, tone, funny, heart ? `${heart}.` : '', rnd, honor);
-    const afterMainCount = mode === 'long' ? (eps.length >= 3 ? 4 : eps.length === 2 ? 4 : 6) : mode === 'medium' ? 2 : 1;
-    const afterMain = afterLines(rel, tone, honor, rnd, `${usedHead} ${recall} ${reaction}`, afterMainCount, mode !== 'short');
-    const p2 = [recall, reaction, ...afterMain].filter(Boolean);
-    paras.push(p2.join(' '));
-
-    /* 남은 기억도 하나씩, 그때 여운을 붙여 천천히 */
-    const restCount = mode === 'short' ? 0 : 3;
-    const rest = eps.slice(1, 1 + restCount).map(e => ({
-      when: whenFor({ date: e.date, text: e.text, heart: e.heart, place: e.place }, usedPhrase, rnd),
-      scene: memPhrase(sceneOf(e))
-    })).filter(e => e.scene);
-    if (rest.length) {
-      const extraHeart = eps.slice(1, 4).map(e => heartPhrase(e.heart).replace(/[.!?…~]+$/, '').trim()).find(Boolean);
-      const afterPer = mode === 'long' ? (eps.length >= 3 ? 3 : 5) : 2;
-      const leads = ['또', '그리고', '그것 말고도'];
-      let acc = `${usedHead} ${p2.join(' ')}`;
-      rest.forEach((m, i) => {
-        const E = withJosa(m.when.text, '엔');
-        const lead = i === 0 ? `${pick(rnd, leads)} ` : (rnd() < 0.5 ? '또 ' : '');
-        const sent = `${lead}${E} ${m.scene}도 있었${honor ? '어요' : '어'}.`;
-        const afters = afterLines(rel, tone, honor, rnd, `${acc} ${sent}`, afterPer, mode !== 'short');
-        const para = [sent, i === 0 && extraHeart ? `${extraHeart}.` : '', ...afters].filter(Boolean).join(' ');
-        paras.push(para);
-        acc += ` ${para}`;
-      });
-      if (mode === 'long') {
-        const now1 = nowLine(rel, tone, honor, rnd, acc);
-        const now2 = nowLine(rel, tone, honor, rnd, `${acc} ${now1}`);
-        paras.push([now1, now2].join(' '));
-      }
+    /* 4문단 — 세 번째 기억 */
+    if (eps[2] && (mode === 'long' || mode === 'medium')) {
+      const r3 = recallOne(eps[2], styleKey);
+      const react3 = tone === 'playful' && !honor ? poolPick(rnd, ['이것도 웃겼음 ㅋㅋ'], acc) : '';
+      const p4 = [`그리고 ${withJosa(r3.when.text, '엔')} ${r3.scene}도 있었${honor ? '어요' : '어'}.`, react3].filter(Boolean);
+      memParas.push(p4.join(' '));
+      acc += ` ${p4.join(' ')}`;
+    }
+    let nowText = '';
+    if (mode === 'long') nowText = nowLine(rel, tone, honor, rnd, acc) || '';
+    if (mode === 'short') {
+      paras.push(memParas[0]);
+    } else if (mode === 'medium') {
+      paras.push(memParas.join(' '));
+    } else {
+      paras.push(memParas.slice(0, 2).join(' '));
+      const tail = [memParas.slice(2).join(' '), nowText].filter(Boolean).join(' ');
+      if (tail) paras.push(tail);
     }
 
-    if (mode === 'long' && !rest.length) paras.push(nowLine(rel, tone, honor, rnd, `${usedHead} ${p2.join(' ')}`));
-
-    /* 마지막 문단 — 안부 묻고, 고맙다고 하고, 다음 만남으로 닫는다 */
-    const closeUsed = `${usedHead} ${p2.join(' ')}`;
-    const closeBits = [
+    /* 마지막 문단 — 안부 · 고맙다 · 다음 약속 */
+    const closeUsed = `${acc} ${paras.slice(2).join(' ')}`;
+    const bits = [
       bridgeLine(rel, tone, rnd, closeUsed, honor),
       thanksLine(rel, tone, rnd, closeUsed, honor),
-      closeLine(rel, tone, rnd, closeUsed, honor),
-      wishLine(rel, tone, honor, rnd)
+      closeLine(rel, tone, rnd, closeUsed, honor)
     ];
-    if (mode === 'long') {
-      closeBits.push(extraLine(rel, tone, honor, rnd, `${closeUsed} ${closeBits.join(' ')}`));
-      closeBits.push(tellMeLine(rel, tone, honor, rnd));
-    }
-    paras.push(closeBits.filter(Boolean).join(' '));
+    bits.push(wishLine(rel, tone, honor, rnd));
+    if (mode === 'long') bits.push(tellMeLine(rel, tone, honor, rnd));
+    if (!honor && !bits.join(' ').match(/25\s*일/)) bits.push('25일에 보자.');
+    paras.push(bits.filter(Boolean).join(' '));
   } else {
     const bridge = bridgeLine(rel, tone, rnd, first, honor);
     paras.push(bridge);
@@ -865,6 +663,8 @@ export function buildLetter(gift, { clean = true, nonce = 0 } = {}) {
     const { text: tidy } = deCliche(text);
     text = tidy;
   }
+  text = v5Clean(text);
+  text = capLaugh(text, tone, honor);
   text = tidyLetter(text);
   return text;
 }
