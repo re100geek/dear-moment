@@ -311,14 +311,14 @@ p, li, dd, dt, blockquote { font-size: 1.03em; }
 
 /* 개봉 컷씬 봉투 — 도형 대신 같은 그림을 쓴다 */
 .env2 {
-  aspect-ratio: 1000 / 826 !important;
+  aspect-ratio: 1100 / 827 !important;
   width: min(86vw, 430px) !important;
   transform: rotate(-1.2deg) !important;
 }
 .env2__shadow { display: none !important; }
 .env2__body {
   background: transparent !important;
-  background-image: url('../art/envelope-pastel.webp?v=2') !important;
+  background-image: url('../art/envelope-pastel.webp?v=3') !important;
   background-size: contain !important;
   background-position: center !important;
   background-repeat: no-repeat !important;
@@ -344,8 +344,8 @@ p, li, dd, dt, blockquote { font-size: 1.03em; }
 
 /* 인장 버튼 = 그림 속 밀납 자리 */
 .env2__seal {
-  left: 65.5% !important;
-  top: 55.5% !important;
+  left: 50% !important;
+  top: 61.5% !important;
   width: 19% !important;
   height: auto !important;
   aspect-ratio: 1;

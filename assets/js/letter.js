@@ -66,59 +66,61 @@ const REL_INFO = {
 };
 
 /* ---------------- 여는 문단 ----------------
-   실제 편지 452통 분석(친구 117 · 부모 120 · 연인 115 · 선생님 100)에서 뽑은 결.
-   · 첫 문장은 인사 한 줄 + 편지를 쓰는 이유 한 줄. 길게 설명하지 않는다.
-   · 호격({n})은 buildLetter가 문장 맨 앞에 붙인다. 여기 문장에는 넣지 않는다.
-   · '~했다'는 여기서 쓰지 않는다.                                              */
+   실제 한국인 편지 코퍼스에서 뽑은 결.
+   · 첫 문장은 인사 한 줄 + 편지를 쓰는 이유 한 줄.
+   · 호격은 buildLetter가 문장 맨 앞에 붙인다. 여기 문장에는 넣지 않는다.      */
 const OPEN_WARM = {
   default: [
-    () => `요즘 어떻게 지내? 크리스마스라 인사만 하고 넘기기엔 아쉬워서 몇 줄 적어.`,
-    () => `문득 네 생각이 나서 펜을 들었어. 별일은 아니고 그냥 좀 쓰고 싶었어.`,
-    () => `12월이라 그런지 네 얼굴이 자꾸 떠올라. 이왕이면 글로 남겨 두려고.`,
-    () => `올해 있었던 일을 세어 보니까 네가 제일 많이 나왔어. 그래서 적어 봤어.`,
-    () => `툭 던지는 카톡 말고 이렇게 한번 써 보고 싶었어. 편하게 읽어.`
+    () => `요즘 어떻게 지내? 크리스마스라 그냥 지나가기 아쉬워서 몇 줄 적어.`,
+    () => `별일은 아닌데 문득 네 생각이 나서 펜을 들었어.`,
+    () => `12월 되니까 네 얼굴이 자꾸 떠올라서 이렇게 써.`,
+    () => `카톡으로 하기엔 좀 그래서 이렇게 왔어 ㅎㅎ`,
+    () => `올해 있었던 일 정리하다 보니까 네가 제일 많이 나오더라.`
   ],
   mom: [
-    () => `요즘 좀 쉬어? 크리스마스라고 편지를 쓰고 있는데 나도 좀 웃기네.`,
+    () => `엄마 요즘 좀 쉬어? 크리스마스라고 편지 쓰는 나도 좀 웃기네 ㅎㅎ`,
     () => `평소엔 말도 짧게 하는 편인데 오늘은 몇 줄 길게 써 볼게.`,
-    () => `엄마한테 이런 거 보내는 게 처음이라 조금 어색해. 그래도 읽어 줘.`
+    () => `이런 거 보내는 게 처음이라 좀 어색해. 그래도 읽어 줘.`
   ],
   dad: [
-    () => `아빠한테 편지 쓰는 게 좀 쑥스럽긴 한데 한번 써 봤어.`,
-    () => `평소에 말 잘 안 하는 편이라 글로라도 해 두고 싶었어.`
+    () => `아빠, 나 편지 쓴다. 쑥스럽긴 한데 한번 써 봤어.`,
+    () => `평소에 말 잘 안 하는 편이라 글로라도 해 두고 싶었어.`,
+    () => `아빠한테 이런 거 보내는 거 나도 처음이야. 읽어 줘.`
   ],
   lover: [
-    () => `요즘 네 하루는 어때? 궁금한 게 많아서 이렇게 물어봐.`,
-    () => `별일 아니야. 그냥 오늘 네가 자꾸 생각나서 적어.`,
-    () => `12월이라 너한테 하는 말이 많아지네. 다 읽어 줘.`
+    () => `요즘 네 하루는 어때? 궁금한 게 있어서 이렇게 물어봐.`,
+    () => `별일 아니야. 그냥 오늘 네가 자꾸 생각나서.`,
+    () => `12월이라 너한테 하는 말이 많아지네. 다 읽어 줘.`,
+    () => `이런 편지 쓰는 거 나도 어색한데, 쓰다 보니까 좀 길어졌어.`
   ],
   sibling: [
     () => `요즘 뭐 하고 지내? 크리스마스라 한번 써 봤어.`,
-    () => `평소엔 티격태격만 하는데 이번엔 다정하게 한번 써 본다.`
+    () => `평소엔 티격태격만 하는데 이번엔 다정하게 한번 써 본다 ㅋㅋ`
   ]
 };
 
 const OPEN_PLAYFUL = {
   default: [
-    () => `요즘 잘 살아? 나는 편지 쓰는 사람 됐어. 이상하지.`,
-    () => `크리스마스라고 갑자기 다정해진 나를 한번 봐.`,
+    () => `나 지금 편지 쓰는 사람 됐다. 놀랍지 ㅋㅋ`,
+    () => `크리스마스라 잠깐 다정해진 나를 한번 봐 ㅋㅋㅋ`,
     () => `할 얘기가 쌓여서 카톡으로는 안 되겠어. 이렇게 온다.`,
-    () => `네가 이거 읽으면서 어떤 표정일지 궁금해서 썼어.`
+    () => `이거 읽으면서 네가 무슨 표정일지 궁금해서 썼어 ㅋㅋ`
   ],
   mom: [
-    () => `엄마 나 편지 씀. 놀라지 마. 나름 진지해.`,
+    () => `엄마 나 편지 씀. 놀라지 마. 나름 진지해 ㅋㅋ`,
     () => `오늘은 엄마한테 잘 보이려고 이렇게까지 해 봤어.`
   ],
   dad: [
-    () => `아빠, 나 편지 씀. 이거 읽고 좀 웃어.`,
-    () => `아빠한테 이런 거 보내는 거 나도 처음이야. 봐 줘.`
+    () => `아빠, 나 편지 씀. 이거 읽고 좀 웃어 ㅋㅋ`,
+    () => `오늘은 아빠한테 다정한 아들인 척해 볼게.`
   ],
   lover: [
-    () => `이거 보면 좀 웃을 거야. 나도 쓰면서 웃었으니까.`,
-    () => `오늘은 내가 먼저 다정한 척해 볼게. 어때, 어색해?`
+    () => `이거 보면 웃을 거야. 나도 쓰면서 웃었으니까 ㅋㅋㅋ`,
+    () => `오늘은 내가 먼저 다정한 척해 볼게. 어때, 어색해?`,
+    () => `할 말은 많은데 카톡으로 하면 싱거워서 이렇게 온다 ㅋㅋ`
   ],
   sibling: [
-    () => `놀리려고 쓴 거 아니야. 반은 진짜야.`,
+    () => `놀리려고 쓴 거 아니야. 반은 진짜야 ㅋㅋ`,
     () => `우리 사이에 이런 거 어색한데 크리스마스니까 봐준다.`
   ]
 };
@@ -126,17 +128,16 @@ const OPEN_PLAYFUL = {
 const OPEN_PLAIN = {
   default: [
     () => `크리스마스라 몇 줄 적어.`,
-    () => `올해 있었던 일 몇 개 적어 둘게.`,
-    () => `길게는 안 쓸게. 한두 개만.`
+    () => `길게는 안 쓸게. 한두 개만.`,
+    () => `올해 있었던 일 몇 개 적어 둘게.`
   ],
-  teacher: [
-    () => `크리스마스를 맞아 인사드리려고 몇 자 적어요.`,
-    () => `올해가 가기 전에 감사하다는 말씀을 드리고 싶어서 편지를 써요.`
-  ]
+  mom: [() => `엄마, 크리스마스라 몇 줄 적어.`],
+  dad: [() => `아빠, 크리스마스라 몇 줄 적어.`],
+  lover: [() => `크리스마스라 몇 줄 적어.`, () => `길게는 안 쓸게. 하나만.`]
 };
 
 const OPEN_TEACHER = [
-  () => `크리스마스 인사를 드리면서 제가 좋아했던 학교 이야기도 조금 들려드리고 싶었어요.`,
+  () => `크리스마스 인사드리려고 몇 자 적어요.`,
   () => `연말에 인사드리고 싶어서 편지를 써요. 길지는 않아요.`,
   () => `만나서 말씀드리면 짧게 끝날 것 같아서 글로 조금 더 적어요.`
 ];
@@ -149,181 +150,163 @@ function sceneOf(ep) {
 }
 
 /* ---------------- 기억 문단 ----------------
-   {w}=날짜, {s}=사용자가 적은 기억(명사형: '…한 날'). {s} 뒤에 조사를 붙이는 틀은
-   받침에 따라 '이/가'를 골라야 하므로 josa()를 쓴다.                              */
+   v4: 기억 하나를 대화체로 풀고, 나머지는 한 문장 안에 잇는다.
+   날짜가 문장 첫머리에 연달아 오지 않게 하는 것이 핵심.            */
 const j = (s, a, b) => josa(String(s || '').trim(), a, b);
 
-const EP_FRAME_WARM = [
-  [
-    (w, s) => `${w}에 ${s}${j(s, '이', '가')} 있었잖아. 그날은 별일 아니었는데 지금도 떠올라.`,
-    (w, s) => `${w}, ${s}. 이건 너도 기억하지.`,
-    (w, s) => `우리 ${s}${j(s, '이', '가')} 있었잖아. 그때 나는 좀 좋았어.`
-  ],
-  [
-    (w, s) => `또 ${w}에 ${s}도 있었고. 그것도 그냥 지나간 하루였는데.`,
-    (w, s) => `${w}에 ${s}${j(s, '이', '가')} 있었던 거 기억나? 그날 네가 제일 신나 있었어.`,
-    (w, s) => `그리고 ${w}. ${s}. 글자로 쓰니까 좀 다르네.`
-  ],
-  [
-    (w, s) => `${w}에 ${s}${j(s, '이', '가')} 있었어. 그건 좀 오래 남았어.`,
-    (w, s) => `${w}도 있었지. ${s}. 이건 안 적으면 잊을까 봐 적어.`,
-    (w, s) => `마지막은 ${w}${josa(w, '이야', '야')}. ${s}.`
-  ],
-  [
-    (w, s) => `${w}, ${s}. 이런 날이 몇 개 있어서 올해가 됐나 봐.`,
-    (w, s) => `${w}에 있었던 ${s} 말이야. 그날 네가 제일 신나 있었어.`
-  ]
-];
+/* 웃긴 장면인지 — ㅋㅋㅋ/ㅎㅎ를 놓을 자리를 정한다 */
+const MEM_FUN = /(웃|웃기|장난|놀|까먹|늦|뛰|넘어|실수|삐|투정|노래|춤|개그|드립|허둥|헤매|놓쳐|떠들|떠든|수다|폭소|빵 터)/;
+const MEM_SAD = /(울|슬프|힘들|아팠|아프|다퉜|싸웠|미안|서운|그립|보고 싶)/;
+const isFunny = (t) => MEM_FUN.test(String(t || '')) && !MEM_SAD.test(String(t || ''));
 
-const EP_FRAME_PLAYFUL = [
-  [
-    (w, s) => `${w}에 ${s}${j(s, '이', '가')} 있었잖아. 그거 아직도 웃기다.`,
-    (w, s) => `${w} 말야. ${s}. 대충 알겠지.`
-  ],
-  [
-    (w, s) => `그리고 ${w}에 ${s}도 있었고. 그날 우리 둘 다 별일 아니라고 했는데.`,
-    (w, s) => `${w}에 ${s} 기억나? 그날 네 표정 아직도 생각난다.`
-  ],
-  [
-    (w, s) => `${w}, ${s}. 이건 네가 더 잘 기억할 듯.`,
-    (w, s) => `${w}에 ${s}도 있었어. 안 넣으면 섭섭할 것 같아서.`
-  ],
-  [
-    (w, s) => `${w}에 ${s} 있었는데, 그거 우리 둘만 아는 거다.`,
-    (w, s) => `마지막으로 ${w}. ${s}.`
-  ]
-];
-
-const EP_FRAME_PLAIN = [
-  [(w, s) => `${w}에 ${s}.`, (w, s) => `${w}, ${s}.`],
-  [(w, s) => `${w}에는 ${s}${j(s, '이', '가')} 있었어.`, (w, s) => `또 ${w}, ${s}.`],
-  [(w, s) => `${w}에 ${s}도 있었고.`, (w, s) => `${w}, ${s}. 이건 그냥 적어 둬.`],
-  [(w, s) => `${w}에 ${s} 있었지.`, (w, s) => `마지막은 ${w}. ${s}.`]
-];
-
-const EP_FRAME_TEACHER = [
-  [
-    (w, s) => `${w}에 ${s}${j(s, '이', '가')} 있었는데 그날 제가 참 좋았어요.`,
-    (w, s) => `${w}, ${s}. 그날 일은 아직도 기억나요.`
-  ],
-  [
-    (w, s) => `${w}에 ${s}도 있었어요.`,
-    (w, s) => `${w}에 ${s}${j(s, '이', '가')} 있었던 거 기억하세요? 저는 그때 많이 웃었어요.`
-  ],
-  [
-    (w, s) => `${w}에 있었던 ${s} 말이에요. 그게 오래 남았어요.`,
-    (w, s) => `${w}에는 ${s}${j(s, '이', '가')} 있었어요.`
-  ],
-  [
-    (w, s) => `마지막은 ${w}예요. ${s}.`,
-    (w, s) => `${w}에 ${s}${j(s, '이', '가')} 있었는데, 그날 선생님 덕분에 편했어요.`
-  ]
-];
-
-/* ---------------- 잇는 문단 ---------------- */
-const BRIDGE = {
-  warm: [
-    '쓰다 보니 좀 뭉클해.',
-    '올해는 이런 게 참 많았어.',
-    '그날이 왜 좋았는지는 나도 잘 모르겠어.',
-    '요즘 어떻게 지내는지도 궁금하고.'
-  ],
-  playful: [
-    '이쯤이면 내가 꽤 정성스러운 거 알겠지.',
-    '더 쓰면 편지가 아니라 일기다.',
-    '정리했는데도 네가 제일 많이 나온다.',
-    '할 얘기가 꼬리에 꼬리를 무네.'
-  ],
-  plain: [
-    '그래서 올해가 이랬어.',
-    '이게 내가 기억하는 올해다.',
-    '쓸 말은 이 정도면 된 것 같아.'
-  ],
-  teacher: [
-    '쓰다 보니 지난 일이 금방 떠올라요.',
-    '그때 받은 마음이 아직 남아 있어요.',
-    '그날 일은 조금 더 말씀드리고 싶었어요.'
-  ]
-};
-
-/* ---------------- 마무리 ---------------- */
-const CLOSE = {
-  warm: [
-    '25일에 보자. 그날은 네가 좋아하는 거 먹자.',
-    '답장은 천천히 해. 25일에 보자.',
-    '올해도 옆에 있어 줘서 고마웠어.',
-    '25일에 봐. 잘 지내고 있어.'
-  ],
-  playful: [
-    '25일에 봐. 미리 열면 재미없음.',
-    '퀴즈 다 맞히면 내가 커피 산다.',
-    '답장 안 해도 돼. 읽었으면 됐다.',
-    '25일에 보자. 늦으면 혼난다.'
-  ],
-  plain: [
-    '25일에 보자.',
-    '답장은 안 해도 돼. 읽어 줘서 고마워.',
-    '메리 크리스마스.'
-  ],
-  mom: [
-    '엄마, 고맙고 미안해. 25일에 봐.',
-    '올해도 고마웠어. 25일에 열어 봐.',
-    '밥 잘 챙겨 먹어. 사랑해.'
-  ],
-  dad: [
-    '아빠, 올해도 고마웠어. 25일에 봐.',
-    '말로는 잘 못 하는데 고맙다는 건 알아줘.',
-    '건강 챙겨. 사랑해.'
-  ],
-  lover: [
-    '25일에 열어. 그때 맛있는 거 먹자.',
-    '보고 싶어. 25일에 봐.',
-    '그날은 아무 데도 안 가고 우리 둘만 있자.'
-  ],
-  sibling: [
-    '25일에 봐. 그리고 밥 사 줘.',
-    '올해도 수고했어. 25일에 보자.'
-  ],
-  teacher: [
-    '건강하게 연말 보내세요. 새해에 인사드리러 갈게요.',
-    '추운데 몸 잘 챙기세요. 크리스마스 잘 보내세요.',
-    '시간 되실 때 찾아뵐게요. 감사했습니다.'
-  ]
-};
-
-function normTone(t) { return ['warm', 'playful', 'plain'].includes(t) ? t : 'warm'; }
-
-function framePool(tone, rel, i) {
-  if (rel === 'teacher') return EP_FRAME_TEACHER[Math.min(i, 3)];
-  if (tone === 'playful') return EP_FRAME_PLAYFUL[Math.min(i, 3)];
-  if (tone === 'plain') return EP_FRAME_PLAIN[Math.min(i, 3)];
-  return EP_FRAME_WARM[Math.min(i, 3)];
+function recallLine(when, scene, style, rnd, season = false) {
+  const nameday = /날$/.test(scene);
+  if (season) {
+    const pool = style === 'teacher'
+      ? [`${when}에 ${scene} 있었죠.`, `${when}에 ${scene} 있었던 거 기억하세요?`]
+      : style === 'parent'
+        ? [`${when}에 ${scene} 있었잖아.`, `${when}에 ${scene} 있었지.`]
+        : [`${when}에 ${scene} 있었잖아.`, `${when}에 ${scene}이었잖아.`];
+    return pick(rnd, pool);
+  }
+  const pools = {
+    friend: [
+      () => `${when}에 ${scene}${nameday ? j(scene, '이', '가') : ''} 있었잖아.`,
+      () => `${when}에 ${scene} 기억나?`,
+      () => `${when}에 있었던 일인데, ${scene}.`,
+      () => `${when} 말이야. ${scene}.`
+    ],
+    playful: [
+      () => `${when}에 ${scene} 있었잖아. 그거 아직도 생각난다.`,
+      () => `${when} 말야. ${scene}. 대충 알겠지.`
+    ],
+    lover: [
+      () => `${when}에 ${scene} 있었잖아.`,
+      () => `${when} 일 기억나? ${scene}.`,
+      () => `${when}에 ${scene} 있었던 거, 너도 기억하지.`
+    ],
+    parent: [
+      () => `${when}에 ${scene} 있었잖아.`,
+      () => `${when}에 ${scene} 기억나?`,
+      () => `${when}, ${scene}.`
+    ],
+    teacher: [
+      () => `${when}에 ${scene} 있었죠.`,
+      () => `${when}에 ${scene} 기억하세요?`,
+      () => `${when}, ${scene}.`
+    ],
+    plain: [
+      () => `${when}에 ${scene} 있었어.`,
+      () => `${when}, ${scene}.`
+    ]
+  };
+  return pick(rnd, pools[style] || pools.friend)();
 }
 
-function openPool(tone, rel) {
-  if (rel === 'teacher') return OPEN_TEACHER;
-  if (tone === 'playful') return OPEN_PLAYFUL[rel] || OPEN_PLAYFUL.default;
-  if (tone === 'plain') return OPEN_PLAIN[rel] || OPEN_PLAIN.default;
-  return OPEN_WARM[rel] || OPEN_WARM.default;
+function reactionLine(rel, tone, funny, heart, rnd) {
+  if (heart) return heart;
+  if (funny) {
+    if (rel === 'friend' || rel === 'sibling') {
+      return pick(rnd, tone === 'plain'
+        ? ['그때 좀 웃겼어 ㅎㅎ', '지금 생각해도 웃기네.']
+        : ['생각만 해도 웃기다 ㅋㅋㅋ', '그때 진짜 웃겼는데 ㅋㅋ', '아직도 그 장면 생각하면 웃음 나와 ㅋㅋㅋ', '그거 진짜 웃긴 거였지 ㅎㅎ']);
+    }
+    if (rel === 'lover') {
+      return pick(rnd, tone === 'plain'
+        ? ['그때 좀 웃겼지 ㅎㅎ', '지금 생각하면 웃기네.']
+        : ['생각하면 아직도 웃음 나 ㅋㅋㅋ', '그날 생각하면 지금도 웃겨 ㅎㅎ', '그 장면은 아직도 웃겨 ㅋㅋ']);
+    }
+    if (rel === 'mom' || rel === 'dad') {
+      return pick(rnd, ['그때 나도 웃었잖아 ㅎㅎ', '지금 생각하면 웃기네 ㅎㅎ']);
+    }
+    return '그날 일은 저도 오래 기억하고 있어요.';
+  }
+  const soft = {
+    friend: ['그날은 별일 아니었는데 지금도 떠올라.', '그때 나는 그냥 좋았어.', '이상하게 그 장면이 오래 남았어.', '지금 생각해도 기분 좋다.'],
+    lover: ['그 장면은 아직도 기억나.', '지금도 가끔 떠올라.', '그날 일은 내가 더 잘 기억할걸.'],
+    mom: ['그거 엄마는 기억 못 하실 수도 있는데 나는 또렷해.', '그때 그거 참 좋았어.', '별일 아닌데 왜 기억나는지 모르겠어.'],
+    dad: ['그때 그거 참 좋았어.', '별일 아닌데 아직도 생각나.', '그날은 좀 오래 남았어.'],
+    teacher: ['그날 일은 저도 오래 기억하고 있어요.', '그때 제가 참 좋았어요.', '아직도 그 장면이 떠올라요.']
+  };
+  return pick(rnd, soft[rel] || soft.friend);
 }
 
-function closePool(tone, rel) {
-  if (rel === 'teacher') return CLOSE.teacher;
-  if (rel === 'mom') return tone === 'plain' ? CLOSE.plain : CLOSE.mom;
-  if (rel === 'dad') return tone === 'plain' ? CLOSE.plain : CLOSE.dad;
-  if (rel === 'lover') return tone === 'plain' ? CLOSE.plain : CLOSE.lover;
-  if (rel === 'sibling') return tone === 'plain' ? CLOSE.plain : CLOSE.sibling;
-  return CLOSE[tone] || CLOSE.warm;
+function shingles(s, n = 3) {
+  const t = String(s || '').replace(/[^가-힣]/g, '');
+  const set = new Set();
+  for (let i = 0; i + n <= t.length; i += 1) set.add(t.slice(i, i + n));
+  return set;
+}
+function leastOverlap(used, arr) {
+  const base = shingles(used);
+  const scored = arr.map((x) => {
+    let n = 0;
+    for (const g of shingles(x)) if (base.has(g)) n += 1;
+    return { x, n };
+  });
+  const min = Math.min(...scored.map((s) => s.n));
+  return scored.filter((s) => s.n === min).map((s) => s.x);
 }
 
-/* 기억 한 줄을 '명사형'으로 다듬는다.
-   '체육관 뒤에서 빵을 반씩 나눠 먹은 날.' → '체육관 뒤에서 빵을 반씩 나눠 먹은 날'       */
+function weaveRest(rest, rel, rnd) {
+  if (!rest.length) return '';
+  const prefix = pick(rnd, ['그리고', '또', '그것 말고도', '돌아보면']);
+  const parts = rest.map((m, i) => {
+    const w = i === 0 ? m.when : m.when.replace(/^작년 /, '');
+    return `${w}엔 ${m.scene}도 있었고`;
+  });
+  const tail = /고$/.test(parts[parts.length - 1]) ? '.' : '어.';
+  const head = prefix === '돌아보면' ? '돌아보면 ' : `${prefix} `;
+  return `${head}${parts.join(', ')}${tail}`;
+}
+
+function bridgeLine(rel, tone, rnd, used = '') {
+  const pools = {
+    teacher: ['요즘 어떻게 지내시는지 궁금해요.', '요즘도 바쁘게 지내시죠.', '요즘은 좀 한가하세요.'],
+    mom: ['요즘 엄마 하루는 어때.', '요즘 좀 쉬어.', '요즘 어떻게 지내는지 궁금해.'],
+    dad: ['요즘은 좀 쉬어.', '요즘 어떻게 지내.'],
+    lover: ['요즘은 어때.', '요즘도 네 생각이 자주 나.', '요즘 네 하루도 궁금하고.'],
+    playful: ['요즘 뭐 하고 지내는지 궁금하긴 하다.', '요즘 너 잘 살고 있는지 궁금하다.'],
+    friend: ['요즘 어떻게 지내는지 궁금하고.', '요즘도 잘 지내고 있는지 궁금하다.', '요즘 네 하루는 어때.']
+  };
+  const key = rel === 'teacher' ? 'teacher' : rel === 'mom' ? 'mom' : rel === 'dad' ? 'dad'
+    : rel === 'lover' ? 'lover' : tone === 'playful' ? 'playful' : 'friend';
+  return pick(rnd, leastOverlap(used, pools[key]));
+}
+
+function turnLine(rel, tone, rnd, used = '') {
+  let pool;
+  if (tone === 'plain') pool = ['적다 보니까 좀 길어졌네.', '이런 거 적는 것도 오랜만이다.'];
+  else if (rel === 'teacher') pool = ['적다 보니까 조금 길어졌네요.', '이런 말씀 글로 드리는 게 어색하네요.'];
+  else if (rel === 'friend' || rel === 'sibling') pool = ['적다 보니까 좀 길어졌네 ㅋㅋ', '이런 거 적는 것도 오랜만이다.', '별거 아닌 것까지 다 적었네.'];
+  else if (rel === 'lover') pool = ['적다 보니까 좀 길어졌네 ㅎㅎ', '이런 편지 오랜만이라 어색하네.'];
+  else pool = ['적다 보니까 좀 길어졌네.', '이런 말 글로 쓰니까 어색하다.'];
+  return pick(rnd, leastOverlap(used, pool));
+}
+
+function closeLine(rel, tone, rnd, avoid = '') {
+  const pools = {
+    teacher: ['건강하게 연말 보내세요. 새해에 인사드리러 갈게요.', '추운데 몸 잘 챙기세요. 크리스마스 잘 보내세요.', '시간 되실 때 찾아뵐게요. 감사했습니다.'],
+    mom: ['밥 잘 챙겨 먹어. 사랑해.', '올해도 고마웠어. 25일에 열어 봐.', '추운데 따뜻하게 입고 다녀. 사랑해.'],
+    dad: ['건강 챙겨. 사랑해.', '아빠, 올해도 고마웠어. 25일에 봐.', '말로는 잘 못 하는데 고맙다는 건 알아줘.'],
+    lover: tone === 'plain' ? ['25일에 보자.', '보고 싶어.'] : ['25일에 열어. 그때 맛있는 거 먹자.', '보고 싶어. 25일에 봐.', '그날은 아무 데도 안 가고 우리 둘만 있자.'],
+    sibling: ['25일에 봐. 그리고 밥 사 줘 ㅋㅋ', '올해도 수고했어. 25일에 보자.'],
+    playful: ['25일에 봐. 미리 열면 재미없음 ㅋㅋ', '답장 안 해도 돼. 읽었으면 됐다.', '25일에 보자. 늦으면 혼난다.'],
+    plain: ['25일에 보자.', '답장은 안 해도 돼. 읽어 줘서 고마워.', '메리 크리스마스.'],
+    warm: ['25일에 보자. 그날은 네가 좋아하는 거 먹자.', '답장은 천천히 해. 25일에 보자.', '올해도 옆에 있어 줘서 고마웠어.', '25일에 봐. 잘 지내고 있어.']
+  };
+  const key = ['teacher', 'mom', 'dad', 'lover', 'sibling'].includes(rel) ? rel
+    : tone === 'playful' ? 'playful' : tone === 'plain' ? 'plain' : 'warm';
+  return pick(rnd, leastOverlap(avoid, pools[key]));
+}
+
+
+/* 기억 한 줄을 '명사형'으로 다듬는다. */
 function memPhrase(text) {
   return cleanText(text).replace(/\s*(했|였|았|었)던\s*날$/, '던 날').trim();
 }
 
-/* 기억 카드에 적힌 '그때 내 마음' — 사용자가 적은 말을 그대로 살린다.
-   입력에 없는 감정을 만들지 않고, 끝 문장부호만 맞춘다(STT로 들어온 마침표 중복 방지). */
+/* 기억 카드에 적힌 '그때 내 마음' — 사용자가 적은 말을 그대로 살린다. */
 function heartPhrase(text) {
   const t = cleanText(String(text || '')).replace(/[.!?…~]+$/, '').trim();
   return t ? `${t}.` : '';
@@ -343,64 +326,94 @@ function tidyLetter(text) {
     .join('\n\n');
 }
 
+
+/* 날짜를 계절말로 바꿔 사건 나열 느낌을 줄인다 */
+function seasonOf(iso) {
+  const m = /^(\d{4})-(\d{2})-/.exec(String(iso || ''));
+  if (!m) return '';
+  const mm = Number(m[2]);
+  const diff = new Date().getFullYear() - Number(m[1]);
+  const season = mm <= 2 || mm === 12 ? '겨울' : mm <= 5 ? '봄' : mm <= 8 ? '여름' : '가을';
+  if (diff === 1) return `작년 ${season}`;
+  if (diff === 0) return season;
+  return `${m[1]}년 ${season}`;
+}
+
+function normTone(t) { return ['warm', 'playful', 'plain'].includes(t) ? t : 'warm'; }
+
 export function buildLetter(gift, { clean = true, nonce = 0 } = {}) {
   const g = gift;
   const rel = REL_INFO[g.rel] ? g.rel : 'other';
   const tone = normTone(g.tone);
+  const honor = REL_INFO[rel].honor;
   const seedKey = JSON.stringify([
     g.to, g.from, g.rel, g.tone, g.nick,
-    (g.episodes || []).map(e => [e.date, e.text, e.place])
+    (g.episodes || []).map(e => [e.date, e.text, e.place, e.heart])
   ]);
   const rnd = seeded(hashStr(seedKey) + nonce * 7919);
 
   const n = addressOf(g);
-  const pool = openPool(tone, rel);
-  /* 첫 문장 끝에 호격을 붙인다. 실제 편지는 '지우야 요즘…'처럼 이름을 맨 앞에 한 번만 쓴다. */
-  const vocative = rel === 'teacher' ? '선생님' : n;
+  const styleKey = honor ? 'teacher' : (rel === 'friend' || rel === 'sibling' || rel === 'lover') ? rel : 'parent';
+
+  /* 1문단: 인사 + 이유 */
+  const pool = honor ? OPEN_TEACHER
+    : tone === 'playful' ? (OPEN_PLAYFUL[rel] || OPEN_PLAYFUL.default)
+      : tone === 'plain' ? (OPEN_PLAIN[rel] || OPEN_PLAIN.default)
+        : (OPEN_WARM[rel] || OPEN_WARM.default);
   let first = pick(rnd, pool)();
-  if (rel === 'teacher') {
-    first = `선생님 ${first}`;
-  } else if (vocative && !first.startsWith(vocative)) {
-    const call = /(엄마|아빠|선생님)$/.test(vocative) ? vocative : `${vocative}${josa(vocative, '아', '야')}`;
+  if (honor) {
+    if (!first.startsWith('선생님')) first = `선생님 ${first}`;
+  } else if (n && !first.startsWith(n)) {
+    const call = /(엄마|아빠|선생님)$/.test(n) ? n : `${n}${j(n, '아', '야')}`;
     first = `${call} ${first}`;
   }
   const paras = [first];
 
   const eps = (g.episodes || []).filter(e => e.text && String(e.text).trim());
-  const nowYear = new Date().getFullYear();
-  const withYear = eps.some(e => {
-    const d = parseDate(e.date);
-    return d && d.getFullYear() !== nowYear;
-  });
-  /* 기억은 한 문단에 모아 쓴다. 문장마다 문단을 나누면 시처럼 벌어져 AI 티가 난다. */
-  const memSentences = [];
-  eps.slice(0, 4).forEach((ep, i) => {
-    const w = whenOf(ep.date, withYear);
-    const s = memPhrase(sceneOf(ep));
-    if (!s) return;
-    const frames = framePool(tone, rel, i);
-    memSentences.push(pick(rnd, frames)(w, s));
-    /* 그 기억에 남긴 마음이 있으면 바로 뒤에 한 문장으로 둔다 */
-    const heart = heartPhrase(ep.heart);
-    if (heart) memSentences.push(heart);
-  });
-  const br = REL_INFO[rel].honor ? BRIDGE.teacher : BRIDGE[tone] || BRIDGE.warm;
-  if (memSentences.length) {
-    if (eps.length <= 2) {
-      memSentences.push(REL_INFO[rel].honor
-        ? '요즘 어떻게 지내시는지 궁금해요.'
-        : tone === 'playful'
-          ? '요즘 뭐 하고 지내는지 궁금하긴 하다.'
-          : '요즘 어떻게 지내는지 궁금하고.');
+  if (eps.length) {
+    const main = eps[0];
+    let when = whenOf(main.date);
+    let seasonMode = false;
+    if (eps.length >= 3 && !honor && rnd() < 0.4) {
+      const season = seasonOf(main.date);
+      if (season) { when = season; seasonMode = true; }
     }
-    memSentences.push(pick(rnd, br));
-    paras.push(memSentences.join(' '));
+    let scene = memPhrase(sceneOf(main));
+    const timeHead = /^(아침|점심|저녁|밤|새벽|오후|오전|낮)(에|에는|\s)+/.exec(scene);
+    if (timeHead && scene.slice(timeHead[0].length).trim()) {
+      when = `${when} ${timeHead[1]}`;
+      scene = scene.slice(timeHead[0].length).trim();
+    }
+    const funny = isFunny(scene) || isFunny(main.heart);
+    const heart = heartPhrase(main.heart).replace(/[.!?…~]+$/, '').trim();
+    const sentences = [
+      recallLine(when, scene, rel === 'friend' && tone === 'playful' ? 'playful' : styleKey, rnd, seasonMode),
+      reactionLine(rel, tone, funny, heart ? `${heart}.` : '', rnd)
+    ];
+
+    const rest = eps.slice(1, 4).map(e => ({ when: whenOf(e.date), scene: memPhrase(sceneOf(e)) })).filter(e => e.scene);
+    const woven = weaveRest(rest, rel, rnd);
+    if (woven) sentences.push(woven);
+    if (!heart) {
+      const extraHeart = eps.slice(1, 4).map(e => heartPhrase(e.heart).replace(/[.!?…~]+$/, '').trim()).find(Boolean);
+      if (extraHeart) sentences.push(`${extraHeart}.`);
+    }
+
+    const usedSoFar = `${first} ${sentences.join(' ')}`;
+    if (rest.length >= 1 && tone !== 'plain') sentences.push(turnLine(rel, tone, rnd, usedSoFar));
+    const bridge = bridgeLine(rel, tone, rnd, usedSoFar);
+    sentences.push(bridge);
+    const body = sentences.filter(Boolean).join(' ');
+    paras.push(body);
+    paras.push(closeLine(rel, tone, rnd, `${first} ${body}`));
+  } else {
+    const bridge = bridgeLine(rel, tone, rnd, first);
+    paras.push(bridge);
+    paras.push(closeLine(rel, tone, rnd, `${first} ${bridge}`));
   }
-  paras.push(pick(rnd, closePool(tone, rel)));
   paras.push(`— ${g.from || '나'}`);
 
   let text = paras.join('\n\n');
-
   if (clean) {
     const { text: tidy } = deCliche(text);
     text = tidy;
