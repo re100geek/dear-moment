@@ -1935,7 +1935,8 @@ function humanTouch(text, honor, rnd = Math.random) {
   for (const [from, to] of shuffled(honor ? MERGE_SPACE_HONOR : MERGE_SPACE)) {
     if (merged >= mergeMax) break;
     if (!out.includes(from)) continue;
-    out = out.replace(from, to);
+    /* 같은 표현은 편지 안에서 한 번에 바꾼다 — 한쪽만 붙어 있으면 오타처럼 보인다 */
+    out = out.split(from).join(to);
     merged += 1;
   }
   if (globalThis.__dmTouch) globalThis.__dmTouch({ dropped, merged, honor: !!honor });
