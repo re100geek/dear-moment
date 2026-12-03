@@ -1773,12 +1773,13 @@ function localLetter(input) {
     return true;
   };
   const STEMS = ['떠올', '기억나', '기억해', '좋았', '고마'];
+  const STEM_MAX = { '떠올': 2, '기억나': 2, '기억해': 2, '좋았': 3, '고마': 3 };
   const stemCount = new Map();
   const stemOk = (t) => {
     for (const st of STEMS) {
       if (!t.includes(st)) continue;
       const n = stemCount.get(st) || 0;
-      if (n >= 3) return false;
+      if (n >= (STEM_MAX[st] || 3)) return false;
     }
     return true;
   };
