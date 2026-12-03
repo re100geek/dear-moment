@@ -112,23 +112,32 @@ function tierPath(g, rnd, idx) {
   return curve(pts, true);
 }
 
-/* 바늘잎 결 — 가지 아래로 짧게 뻗는 획 */
+/* 바늘잎 결 — 가지 아래로 짧게 뻗는 획.
+   2026-12-03: 줄·개수를 줄이고 길이를 짧게 잡아, 트리 안쪽이 잔획으로 덮이던 것을
+   정리했다. 획은 가운데를 피해 바깥으로 살짝 벌어지고, 굵기·진하기도 한 단계 낮췄다.
+   획은 가지 속이 아니라 아래 가장자리 쪽에 몰아 둔다 — 잎끝이 삐죽한 결로 읽힌다. */
 function needles(g, rnd) {
   const { yTop, h } = g;
   let out = '';
-  const rows = 4;
-  for (let row = 0; row < rows; row++) {
-    const t = 0.55 + row * 0.13;
-    const y = yTop + h * t;
-    const half = g.halfW * (0.35 + row * 0.2);
-    const n = 7 + row * 3;
-    for (let i = 0; i < n; i++) {
-      const x = CX - half + (i / (n - 1)) * half * 2 + (rnd() - 0.5) * 9.6;
-      const len = 9 + rnd() * 13;
-      const dx = (rnd() - 0.5) * 7.2;
-      out += `<path d="M${r(x)},${r(y)}l${r(dx)},${r(len)}" stroke="${rnd() > 0.5 ? P.greenDark : P.greenMid}" stroke-width="${r(1.6 + rnd() * 1.4)}" opacity="${r(0.3 + rnd() * 0.3)}" stroke-linecap="round"/>`;
+  const rows = [
+    { t: 0.76, half: 0.72, n: 5 },
+    { t: 0.9, half: 0.86, n: 8 },
+    { t: 1.02, half: 0.94, n: 12 }
+  ];
+  rows.forEach((row) => {
+    const y = yTop + h * row.t;
+    const half = g.halfW * row.half;
+    const gap = (half * 2) / Math.max(1, row.n - 1);
+    for (let i = 0; i < row.n; i++) {
+      const x = CX - half + i * gap + (rnd() - 0.5) * gap * 0.5;
+      if (Math.abs(x - CX) < 14) continue;          /* 가운데 뭉침 방지 */
+      const out2 = (x - CX) / Math.max(1, half);     /* -1..1 */
+      const len = 6 + rnd() * 5;
+      const dx = out2 * (2 + rnd() * 3) + (rnd() - 0.5) * 2;
+      const dy = len + (rnd() - 0.5) * 2;
+      out += `<path d="M${r(x)},${r(y)}l${r(dx)},${r(dy)}" stroke="${rnd() > 0.55 ? P.greenDark : P.greenMid}" stroke-width="${r(1.1 + rnd() * 0.9)}" opacity="${r(0.2 + rnd() * 0.18)}" stroke-linecap="round"/>`;
     }
-  }
+  });
   return out;
 }
 
@@ -382,7 +391,7 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
 /* 가지 위 결 — 크림색 긴 획은 긁힌 자국처럼 보여서 짧은 옅은 결로 바꿨다 */
 function snowOnTier(g, rnd) {
   let s = '';
-  const n = 5;
+  const n = 4;
   for (let i = 0; i < n; i++) {
     const t = (i + 0.5) / n;
     const x = CX - g.halfW * 0.5 + t * g.halfW * 1.0 + (rnd() - 0.5) * 14.4;

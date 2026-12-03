@@ -348,16 +348,16 @@ p, li, dd, dt, blockquote { font-size: 1.03em; }
 }
 .plan-orig, .plan-price .plus { font-size: 12.5px !important; }
 
-/* ---------------- 봉투 그림 (크레용) ----------------
-   2026-12-03: AI 생성 비트맵(envelope-pastel.webp)을 버리고, 트리·장식과 같은
-   크레용 엔진(art.js crayonEnvelopeSVG)으로 그린 SVG를 쓴다. 한 작가가 그린 것처럼
-   선 굵기·종이 틈·겹획 톤이 같다. */
+/* ---------------- 봉투 그림 (손 그림 파스텔) ----------------
+   2026-12-03: 봉투는 손으로 그린 파스텔 그림(assets/art/envelope-pastel.webp)을 그대로 쓴다.
+   종이 질감·접힘선·밀납 인장은 원본 픽셀이고, 테두리만 아이 손그림처럼 삐뚤빼뚤하게
+   다듬어 순백 배경 위에 얹었다. */
 .seal__env, .seal__art { background: transparent !important; }
-.env-crayon {
+.env-pastel {
   display: block;
   width: 100%;
   height: auto;
-  max-width: 580px;
+  max-width: 560px;
   margin: 0 auto;
   filter: none !important;
 }
@@ -382,6 +382,13 @@ p, li, dd, dt, blockquote { font-size: 1.03em; }
   pointer-events: none;
 }
 .env2__art svg { display: block; width: 100%; height: 100%; }
+.env2__art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
 .env2__body {
   background: none !important;
   background-image: none !important;
@@ -433,7 +440,7 @@ p, li, dd, dt, blockquote { font-size: 1.03em; }
   .btn { font-size: 16px !important; }
   .vletter__body, .letter-paper__body { font-size: 17px !important; line-height: 32px !important; }
   .h2 { font-size: 30px !important; }
-  .env-crayon { max-width: 88vw; }
+  .env-pastel { max-width: 88vw; }
 }
 
 /* 짧은 영문 덩어리가 줄 끝에서 쪼개지지 않게 */

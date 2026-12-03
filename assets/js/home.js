@@ -1,6 +1,6 @@
 import { $, $$, countdown, REDUCED, encodeGift, store, query, toast } from './core.js';
-import { treeSVG } from './tree.js';
-import { crayonEnvelopeSVG, stepIconSVG } from './art.js';
+import { treeSVG } from './tree.js?v=20261203m';
+import { stepIconSVG } from './art.js';
 import { demoGift } from './letter.js';
 import { openPlans, openStampInfo, stampHTML } from './plans.js';
 import { promo } from './promos.js';
@@ -176,10 +176,11 @@ if (range && growHost) {
 }
 
 /* ---------- 봉인 봉투 일러스트 ----------
-   비트맵(AI 생성) 대신 트리·장식과 같은 크레용 엔진으로 그린 SVG.
-   사진 레퍼런스의 구도(비스듬한 봉투 · 네 날개 · 가운데 붉은 밀납)만 그대로 옮겼다. */
+   손으로 그린 오일파스텔 봉투 그림을 그대로 쓴다. 테두리만 아이 손그림처럼
+   삐뚤빼뚤하게 다듬은 판본이라, 종이 질감·접힘선·밀납 인장은 원본 그대로다. */
 const envHost = $('#sealEnvelope');
-if (envHost) envHost.innerHTML = crayonEnvelopeSVG({ id: 'home-env' });
+if (envHost) envHost.innerHTML =
+  '<img class="env-pastel" src="assets/art/envelope-pastel.webp?v=4" width="1100" height="827" alt="붉은 밀납으로 봉인된 편지 봉투" loading="lazy" decoding="async">';
 
 /* ---------- plans ---------- */
 $$('[data-open-plans]').forEach(btn => {

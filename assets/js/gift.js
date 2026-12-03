@@ -9,7 +9,7 @@ import {
   toast, sheet, copyText, shareLink, fileToPhoto, fileToPhotoWithin, confettiBurst, REDUCED,
   fmtDate, relLabel, query, todayISO
 } from './core.js';
-import { treeSVG, ornamentSVG, ORNAMENT_META, ORNAMENT_TYPES } from './tree.js';
+import { treeSVG, ornamentSVG, ORNAMENT_META, ORNAMENT_TYPES } from './tree.js?v=20261203m';
 import { buildLetter, buildQuiz, checkAnswer, addressOf, normalizeLetter, demoGift } from './letter.js';
 import { openPlans } from './plans.js';
 import { grantReplyCoupon } from './promos.js';
@@ -27,7 +27,6 @@ import { openLightbox } from './lightbox.js';
 import { dailyPick, dailyAdded, markDaily, nextMidnight, timeLeft } from './daily.js';
 import { snowBurst } from './snow.js';
 import { waxSealSVG } from './stationery.js';
-import { crayonEnvelopeSVG } from './art.js';
 
 const LOCK_MAX_TRIES = 5;
 const LOCK_COOLDOWN_MS = 30000;
@@ -429,11 +428,14 @@ function paintOrnaments() {
 /* ---------------- 밀납 봉인 · 종이 소품 ---------------- */
 function giftKey() { return shortId || gift.id || 'x'; }
 
-/* 개봉 컷씬 봉투 — 비트맵 대신 크레용 SVG. 밀납 중심이 캔버스 50%/61.5% 라
-   `.env2__seal` 버튼 자리와 정확히 포개진다. */
+/* 개봉 컷씬 봉투 — 손그림 파스텔 봉투 그림(테두리만 삐뚤빼뚤하게 다듬은 판본).
+   그림 속 밀납 인장 자리에 `.env2__seal` 버튼이 포개진다. */
 function paintCineEnvelope() {
   const host = $('#cineEnvArt');
-  if (host && !host.firstElementChild) host.innerHTML = crayonEnvelopeSVG({ id: 'cine-env' });
+  if (host && !host.firstElementChild) {
+    host.innerHTML =
+      '<img class="env2__img" src="assets/art/envelope-pastel.webp?v=4" width="1100" height="827" alt="" decoding="async">';
+  }
 }
 
 function sealId(prefix) { return `${prefix}-${shortId || gift.id || 'x'}`.replace(/[^a-zA-Z0-9_-]/g, ''); }
