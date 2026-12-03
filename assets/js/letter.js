@@ -1676,6 +1676,7 @@ function capLaugh(text, tone, honor) {
       const atEnd = rest === '' || /^[\s.!?,]/.test(rest);
       return atEnd ? '.' : '';
     })
+    .replace(/([가-힣])(ㅋㅋ|ㅎㅎ)/g, '$1 $2')
     .replace(/\.\s*\./g, '.')
     .replace(/[ \t]{2,}/g, ' ')
     .replace(/[ \t]+([.!?,])/g, '$1')
@@ -1771,12 +1772,27 @@ function localLetter(input) {
     if (recentOpeners.length > 6) recentOpeners = recentOpeners.slice(-6);
     return true;
   };
+  const STEMS = ['떠올', '기억나', '기억해', '좋았', '고마'];
+  const stemCount = new Map();
+  const stemOk = (t) => {
+    for (const st of STEMS) {
+      if (!t.includes(st)) continue;
+      const n = stemCount.get(st) || 0;
+      if (n >= 3) return false;
+    }
+    return true;
+  };
+  const noteStems = (t) => {
+    for (const st of STEMS) if (t.includes(st)) stemCount.set(st, (stemCount.get(st) || 0) + 1);
+  };
   const push = (p, s, rank = 0) => {
     const t = String(s || '').replace(/\s+/g, ' ').trim();
     if (!t) return;
     if (dupNear(t)) return;
     /* 기억을 꺼내는 문장과 마무리 문장은 구조상 반드시 들어간다 */
     if (rank < 90 && !allowOpener(t)) return;
+    if (rank < 90 && !stemOk(t)) return;
+    noteStems(t);
     blocks.push({ p, s: t, rank });
   };
 
