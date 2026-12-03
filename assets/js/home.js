@@ -1,5 +1,6 @@
 import { $, $$, countdown, REDUCED, encodeGift, store, query, toast } from './core.js';
 import { treeSVG } from './tree.js';
+import { crayonEnvelopeSVG, stepIconSVG } from './art.js';
 import { demoGift } from './letter.js';
 import { openPlans, openStampInfo, stampHTML } from './plans.js';
 import { promo } from './promos.js';
@@ -92,6 +93,36 @@ function snow(host, n = 22) {
 const heroOrnaments = ['bauble', 'sock', 'bell', 'ribbon', 'snow', 'candy', 'star', 'bauble', 'gift']
   .map((t, i) => ({ type: t, by: ['민서', '하늘', '서준', '유나'][i % 4] }));
 
+/* ---------- 워드마크: 한 글자씩 손으로 눌러 쓴 자리 ----------
+   같은 서체라도 자리·기울기·크기가 조금씩 어긋나야 크레용으로 쓴 글씨가 된다.
+   (난수는 쓰지 않는다 — 새로고침해도 같은 그림이 나와야 한다.) */
+function handLetter() {
+  const rows = $$('.wordmark__row');
+  rows.forEach((row, ri) => {
+    const t = row.getAttribute('data-t') || (row.textContent || '').trim();
+    if (!t) return;
+    row.innerHTML = t.split('').map((ch, k) => {
+      const rot = ((((k * 37 + ri * 11) % 7) + 7) % 7 - 3) * 0.66;
+      const dy = ((((k * 53 + ri * 7) % 5) + 5) % 5 - 2) * 0.012;
+      const sc = 0.962 + (((k * 29 + ri * 5) % 6) + 6) % 6 * 0.013;
+      const sk = ((((k * 23 + ri * 13) % 5) + 5) % 5 - 2) * 1.5;
+      return `<span class="wm-l" data-c="${ch}" style="--r:${rot.toFixed(2)}deg;--y:${dy.toFixed(3)}em;--s:${sc.toFixed(3)};--k:${sk.toFixed(1)}deg">${ch}</span>`;
+    }).join('');
+  });
+}
+
+/* ---------- 단계 아이콘도 같은 크레용으로 ---------- */
+function mountStepIcons() {
+  const hosts = $$('.step__ico');
+  const kinds = ['person', 'card', 'mail'];
+  hosts.forEach((host, i) => {
+    const kind = kinds[i % kinds.length];
+    const fig = host.querySelector('svg');
+    const id = (fig && fig.dataset.icon) || kind;
+    host.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true" data-icon="${id}">${stepIconSVG(id)}</svg>`;
+  });
+}
+
 function mountHero() {
   const host = $('#heroTree');
   if (!host) return;
@@ -99,6 +130,8 @@ function mountHero() {
   host.innerHTML = treeSVG({ ornaments: heroOrnaments.slice(0, 7), seed: 'hero-2026' });
 }
 mountHero();
+handLetter();
+mountStepIcons();
 snow($('#heroSnow'), 24);
 snow($('#closingSnow'), 26);
 
@@ -142,11 +175,11 @@ if (range && growHost) {
   renderGrow();
 }
 
-/* ---------- 봉인 봉투 일러스트 ---------- */
+/* ---------- 봉인 봉투 일러스트 ----------
+   비트맵(AI 생성) 대신 트리·장식과 같은 크레용 엔진으로 그린 SVG.
+   사진 레퍼런스의 구도(비스듬한 봉투 · 네 날개 · 가운데 붉은 밀납)만 그대로 옮겼다. */
 const envHost = $('#sealEnvelope');
-/* 손으로 그린 오일파스텔 봉투 (레퍼런스 구도: 비스듬한 봉투 · 겹친 날개 · 오른쪽 아래 붉은 밀납) */
-if (envHost) envHost.innerHTML =
-  '<img class="env-pastel" src="assets/art/envelope-pastel.webp?v=3" width="1100" height="827" alt="붉은 밀납으로 봉인된 편지 봉투" loading="lazy" decoding="async">';
+if (envHost) envHost.innerHTML = crayonEnvelopeSVG({ id: 'home-env' });
 
 /* ---------- plans ---------- */
 $$('[data-open-plans]').forEach(btn => {

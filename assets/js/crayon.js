@@ -18,6 +18,12 @@ export function uid(prefix = 'cr') {
 
 const r = (v) => Math.round(v * 100) / 100;
 
+/* 삐뚤빼뚤 강도 — 2026-12-03 "선을 좀 더 어린아이 그림처럼" 피드백으로
+   기존 대비 1.2배. 크레용 선의 흔들림·겹획 어긋남·테두리 비대칭 파라미터에
+   전부 이 배수를 곱해 두었으니, 손맛을 더 세게/약하게 하려면 이 값만 만지면 된다. */
+export const WOBBLE = 1.2;
+const wob = (v) => v * WOBBLE;
+
 /* Catmull-Rom → 베지어 (닫힌/열린 곡선) */
 export function curve(pts, close = false) {
   const n = pts.length;
@@ -38,7 +44,7 @@ export function curve(pts, close = false) {
 }
 
 /* 삐뚤빼뚤 둥근 사각형 */
-export function roughRect(x, y, w, h, rnd, { amp = 1.8, rad = 6 } = {}) {
+export function roughRect(x, y, w, h, rnd, { amp = wob(1.8), rad = 6 } = {}) {
   const j = () => (rnd() - 0.5) * amp;
   const p = (px, py) => [px + j(), py + j()];
   const pts = [
@@ -51,7 +57,7 @@ export function roughRect(x, y, w, h, rnd, { amp = 1.8, rad = 6 } = {}) {
 }
 
 /* 울퉁불퉁한 원 */
-export function blob(cx, cy, rx, ry, rnd, { lobes = 9, amp = 0.08 } = {}) {
+export function blob(cx, cy, rx, ry, rnd, { lobes = 9, amp = wob(0.08) } = {}) {
   const pts = [];
   for (let i = 0; i < lobes; i++) {
     const a = (i / lobes) * Math.PI * 2;
@@ -66,8 +72,8 @@ export function blob(cx, cy, rx, ry, rnd, { lobes = 9, amp = 0.08 } = {}) {
    크레용은 한 번에 쓱 긋지 않는다 — 압력이 달라지며 끊기고, 끝이 삐져나온다. */
 export function strokes(box, rnd, {
   angle = -34, gap = 7, colors = ['#2b6a44'], width = [2.4, 5.4],
-  opacity = [0.35, 0.8], jitter = 2.4, ragged = 0.18, waviness = 1.8,
-  breakChance = 0.32, overshoot = 0.08, echo = 0.28
+  opacity = [0.35, 0.8], jitter = wob(2.4), ragged = wob(0.18), waviness = wob(1.8),
+  breakChance = 0.32, overshoot = wob(0.08), echo = wob(0.28)
 } = {}) {
   const { x, y, w, h } = box;
   const rad = (angle * Math.PI) / 180;
@@ -80,7 +86,7 @@ export function strokes(box, rnd, {
   const cy = y + h / 2;
   let out = '';
   for (let i = 0; i <= count; i++) {
-    const t = -diag / 2 + i * gap + (rnd() - 0.5) * gap * 0.45;
+    const t = -diag / 2 + i * gap + (rnd() - 0.5) * gap * 0.45 * WOBBLE;
     const off = (rnd() - 0.5) * jitter;
     const px = cx + dx * t - dy * off;
     const py = cy + dy * t + dx * off;
@@ -99,9 +105,9 @@ export function strokes(box, rnd, {
       const mx = (x1 + x2) / 2 - dy * (rnd() - 0.5) * gap * waviness * 0.5;
       const my = (y1 + y2) / 2 + dx * (rnd() - 0.5) * gap * waviness * 0.5;
       out += `<path d="M${r(x1)},${r(y1)}Q${r(mx)},${r(my)} ${r(x2)},${r(y2)}" stroke="${c}" stroke-width="${r(sw)}" opacity="${r(op)}" stroke-linecap="round" fill="none"/>`;
-      /* 가는 겹획 — 크레용을 되짚어 그은 자국 */
+      /* 가는 겹획 — 크레용을 되짚어 그은 자국. 되짚은 선은 삐뚤어서 조금 비껴 나간다. */
       if (rnd() < echo) {
-        out += `<path d="M${r(x1 + dx * 2)},${r(y1 + dy * 2)}Q${r(mx)},${r(my + 0.8)} ${r(x2)},${r(y2)}" stroke="${c}" stroke-width="${r(sw * 0.42)}" opacity="${r(op * 0.55)}" stroke-linecap="round" fill="none"/>`;
+        out += `<path d="M${r(x1 + dx * 2 * WOBBLE + (rnd() - 0.5) * 1.6)},${r(y1 + dy * 2 * WOBBLE + (rnd() - 0.5) * 1.6)}Q${r(mx + (rnd() - 0.5) * 1.4)},${r(my + 0.8)} ${r(x2 + (rnd() - 0.5) * 1.2)},${r(y2)}" stroke="${c}" stroke-width="${r(sw * 0.42)}" opacity="${r(op * 0.55)}" stroke-linecap="round" fill="none"/>`;
       }
     }
   }
@@ -120,7 +126,7 @@ export function paperGaps(box, rnd, {
     const cy = y + rnd() * h;
     const rx = 1.2 + rnd() * Math.min(w, h) * 0.042;
     const ry = 0.45 + rnd() * 0.95;
-    const rot = angle + (rnd() - 0.5) * 26;
+    const rot = angle + (rnd() - 0.5) * 26 * WOBBLE;
     out += `<ellipse cx="${r(cx)}" cy="${r(cy)}" rx="${r(rx)}" ry="${r(ry)}" fill="${color}" opacity="${r(opacity[0] + rnd() * (opacity[1] - opacity[0]))}" transform="rotate(${r(rot)} ${r(cx)} ${r(cy)})"/>`;
   }
   for (let i = 0; i < patches; i++) {
@@ -155,9 +161,9 @@ export function crayonPath(d, box, rnd, {
   let sh = '';
   if (shadow) sh = `<g clip-path="url(#${id}c)" opacity=".5">${shadow}</g>`;
   /* 테두리 — 두 번 겹쳐 긋고, 사이에 종이 틈을 남긴다 */
-  const outline2 = `<path d="${d}" fill="none" stroke="${outline}" stroke-width="${r(outlineW * 0.42)}" stroke-linejoin="round" transform="translate(${r(0.9 + rnd())},${r(-0.8 - rnd())})" opacity=".32" stroke-dasharray="${r(6 + rnd() * 10)} ${r(3 + rnd() * 7)}"/>`;
+  const outline2 = `<path d="${d}" fill="none" stroke="${outline}" stroke-width="${r(outlineW * 0.42)}" stroke-linejoin="round" transform="translate(${r((0.9 + rnd()) * WOBBLE)},${r(-(0.8 + rnd()) * WOBBLE)})" opacity=".32" stroke-dasharray="${r((6 + rnd() * 10) * WOBBLE)} ${r((3 + rnd() * 7) * WOBBLE)}"/>`;
   /* 선 밖으로 삐져나온 크레용 자국 — 포스터에서 가장 결정적인 질감 단서 */
-  const spill = `<path d="${d}" fill="none" stroke="${fill}" stroke-width="${r(outlineW * 2.4)}" opacity=".14" stroke-dasharray="${r(10 + rnd() * 8)} ${r(18 + rnd() * 16)}" stroke-linecap="round" transform="rotate(${r((rnd() - 0.5) * 1.6)} ${r(box.x + box.w / 2)} ${r(box.y + box.h / 2)})"/>`;
+  const spill = `<path d="${d}" fill="none" stroke="${fill}" stroke-width="${r(outlineW * 2.4)}" opacity=".14" stroke-dasharray="${r((10 + rnd() * 8) * WOBBLE)} ${r((18 + rnd() * 16) * WOBBLE)}" stroke-linecap="round" transform="rotate(${r((rnd() - 0.5) * 1.6 * WOBBLE)} ${r(box.x + box.w / 2)} ${r(box.y + box.h / 2)})"/>`;
   return `<g class="crayon">
     <defs>${clip}</defs>
     <path d="${d}" fill="${fill}" opacity="${baseOpacity}"/>
@@ -169,8 +175,53 @@ export function crayonPath(d, box, rnd, {
   </g>`;
 }
 
+/* 밀납 인장 — 크레용으로 그린 봉인.
+   사진 레퍼런스의 구도(불규칙한 밀납 덩어리 · 가운데 전나무 각인)만 남기고
+   질감은 트리·장식과 같은 크레용 획으로 옮겼다. 광택 그라디언트·유리질 하이라이트는 쓰지 않는다.
+   (cx, cy) 인장 중심, rad 반지름. 그림은 원점 기준으로 그려 .wax-crayon 그룹에 담는다. */
+export function crayonWaxSeal(cx, cy, rad, rnd, { tone = 'berry', motif = 'tree' } = {}) {
+  const pal = tone === 'pine'
+    ? { fill: '#4E7459', dark: '#2C4A37', light: '#86A98D', hi: '#E6F3E4' }
+    : { fill: '#B23A2A', dark: '#7C1E15', light: '#D0715A', hi: '#FBE6CD' };
+  const body = blob(cx, cy, rad, rad * 0.965, rnd, { lobes: 13, amp: 0.075 });
+  /* 밀납이 눌려 옆으로 삐져나온 자국 */
+  const drip = blob(cx + rad * 0.66, cy + rad * 0.5, rad * 0.24, rad * 0.18, rnd, { lobes: 8, amp: 0.24 });
+  const box = { x: cx - rad * 1.12, y: cy - rad * 1.12, w: rad * 2.24, h: rad * 2.24 };
+  /* 각인 — 크레용으로 그은 선이라 위아래 굵기가 다르다.
+     전나무는 아래 변까지 그어야 삼각형으로 읽힌다(V 자만 그으면 화살표가 된다). */
+  const line = (pts, w = 0.062, op = 0.85) => crayonLine(
+    pts.map(([x, y]) => [cx + x * rad, cy + y * rad]),
+    rnd, { color: pal.hi, w: rad * w, opacity: op }
+  );
+  const tri = (halfW, topY, baseY) => line([
+    [halfW, baseY], [0, topY], [-halfW, baseY], [halfW, baseY]
+  ]);
+  const motifS = motif === 'tree'
+    ? [
+      tri(0.24, -0.6, -0.22),
+      tri(0.36, -0.34, 0.1),
+      tri(0.48, -0.08, 0.4),
+      line([[-0.11, 0.4], [-0.11, 0.56], [0.11, 0.56], [0.11, 0.4]], 0.045, 0.66)
+    ].join('')
+    : '';
+  const dark = blob(cx + rad * 0.08, cy + rad * 0.11, rad * 1.0, rad * 0.95, rnd, { lobes: 12, amp: 0.07 });
+  return `<g class="wax-crayon">
+    <path d="${dark}" fill="${pal.dark}" opacity=".3"/>
+    ${crayonPath(body, box, rnd, {
+    fill: pal.fill, shades: [pal.dark, pal.fill, pal.light], angle: -46, gap: rad * 0.17,
+    outline: pal.dark, outlineW: Math.max(1.6, rad * 0.085), opacity: [0.34, 0.76],
+    gapN: Math.round(rad * 0.22), gapOpacity: [0.2, 0.5], grain: false
+  })}
+    ${crayonPath(drip, { x: cx + rad * 0.2, y: cy + rad * 0.3, w: rad * 0.8, h: rad * 0.62 }, rnd, {
+    fill: pal.fill, shades: [pal.dark, pal.fill, pal.light], angle: -20, gap: rad * 0.13,
+    outline: pal.dark, outlineW: Math.max(1.2, rad * 0.05), opacity: [0.34, 0.68], gapN: 2, grain: false
+  })}
+    ${motifS}
+  </g>`;
+}
+
 /* 손으로 그은 선 — 획이 한 번에 이어지지 않게 두 토막으로 나눠 긋는다 */
-export function crayonLine(pts, rnd, { color = '#2A2622', w = 3, opacity = 0.85, wobble = 1.2 } = {}) {
+export function crayonLine(pts, rnd, { color = '#2A2622', w = 3, opacity = 0.85, wobble = wob(1.2) } = {}) {
   if (!pts || pts.length < 2) return '';
   let out = '';
   for (let i = 0; i < pts.length - 1; i++) {
@@ -204,7 +255,7 @@ export function crayonDefs() {
   return `<defs>
     <filter id="crayonWobble" x="-12%" y="-12%" width="124%" height="124%">
       <feTurbulence type="fractalNoise" baseFrequency=".028" numOctaves="3" seed="12" result="w"/>
-      <feDisplacementMap in="SourceGraphic" in2="w" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="${r(5 * WOBBLE)}" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
     ${crayonToothFilter('crayonTooth', { seed: 17, freq: 0.62, amount: 1.15, bias: 0.58 })}
     <filter id="crayonGrain" x="0" y="0" width="100%" height="100%">

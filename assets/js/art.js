@@ -3,7 +3,7 @@
    (외부 이미지·AI 생성 없음. 필터로 종이 결·번짐만 얹습니다.) */
 
 import { seeded, hashStr } from './core.js';
-import { crayonPath, crayonLine } from './crayon.js';
+import { crayonPath, crayonLine, crayonWaxSeal } from './crayon.js';
 
 export const INK = '#1b211d';
 export const INK_SOFT = '#4a5450';
@@ -744,6 +744,100 @@ export function envelopeSceneSVG({ p = 'ev' } = {}) {
   </svg>`;
 }
 
+/* ---------------------------------------------------------------- 봉투 (크레용)
+   봉인된 봉투 — 트리·장식과 같은 크레용 획으로 그린다.
+   구도(비스듬한 봉투 · 네 날개 · 가운데 붉은 밀납)는 그대로 두고, 질감만 손그림으로 옮겼다.
+   밀납 인장 중심은 캔버스의 50% / 61.5% — 개봉 컷씬의 누르는 버튼 자리와 같은 점이라
+   그림과 버튼이 어긋나지 않는다.
+   네 날개가 맞닿는 변은 한 번만 흔들어 두고 두 날개가 같이 쓴다 — 선이 두 갈래로
+   갈라져 보이지 않으면서, 접힌 자리는 두 번 그어져 조금 두껍다. */
+export function crayonEnvelopeSVG({ id = 'env', seal = true, crumbs = true } = {}) {
+  const rnd = seeded(hashStr(String(id)) + 1225);
+  const W = 1100, H = 827;
+  const x0 = 118, x1 = 982, y0 = 214, y1 = 796;
+  const cx = 550, cy = 508.6;
+  const A = [x0, y0], B = [x1, y0], C = [cx, cy], D = [x0, y1], E = [x1, y1];
+  const jit = (a) => (rnd() - 0.5) * a * 2;
+
+  /* 모서리에서 모서리로 곧게 긋지 않는다 — 변마다 조금씩 휘어 내려온다.
+     각 변은 컨트롤 점 하나를 가진 이차 곡선이라, 모서리에서 곡선이 되돌아 나오는
+     고리(닫힌 곡선 보간의 오버슈트)가 생기지 않는다. */
+  const mkEdge = (p, q, amp) => ({
+    p, q,
+    c: [(p[0] + q[0]) / 2 + jit(amp), (p[1] + q[1]) / 2 + jit(amp)]
+  });
+  const rev = (e) => ({ p: e.q, q: e.p, c: e.c });
+  const pathOf = (edges) => {
+    let d = `M${r(edges[0].p[0])},${r(edges[0].p[1])}`;
+    edges.forEach((e) => { d += `Q${r(e.c[0])},${r(e.c[1])} ${r(e.q[0])},${r(e.q[1])}`; });
+    return `${d}Z`;
+  };
+
+  /* 공유하는 변 — 한 번만 휘어 두고 두 날개가 같이 쓴다 */
+  const eAB = mkEdge(A, B, 9), eBC = mkEdge(B, C, 7.5), eAC = mkEdge(A, C, 7.5);
+  const eCD = mkEdge(C, D, 7.5), eCE = mkEdge(C, E, 7.5);
+  const eDA = mkEdge(D, A, 8.5), eEB = mkEdge(E, B, 8.5), eDE = mkEdge(D, E, 9);
+
+  const topFlap = pathOf([eAB, eBC, rev(eAC)]);
+  const leftFlap = pathOf([eAC, eCD, rev(eDA)]);
+  const rightFlap = pathOf([eBC, eCE, rev(eEB)]);
+  const bottomFlap = pathOf([rev(eCD), eCE, eDE]);
+
+  /* 종이 한 장을 크레용으로 칠한 면 — 날개마다 획 방향과 톤이 조금씩 다르다 */
+  const paper = (d, bx, by, bw, bh, fill, shades, angle, extra = {}) => crayonPath(
+    d, { x: bx, y: by, w: bw, h: bh }, rnd,
+    {
+      fill, shades, angle, gap: 6.6, strokeW: [4.4, 11], opacity: [0.3, 0.72],
+      outline: '#63421F', outlineW: 6.2, gapN: 40, gapOpacity: [0.34, 0.74],
+      grain: false, baseOpacity: 0.97, ...extra
+    }
+  );
+
+  /* 봉투 밑 그림자 — 칠하지 않고 짧은 획만 남긴다 */
+  let shade = '';
+  for (let i = 0; i < 10; i++) {
+    const sx = 196 + i * 78 + jit(24);
+    const sy = y1 + 18 + jit(10);
+    const sw = 56 + rnd() * 48;
+    shade += `<path d="M${r(sx)},${r(sy)}q${r(sw * 0.4)},${r(2 + rnd() * 3)} ${r(sw)},${r(-1 - rnd() * 2)}" fill="none" stroke="#B08A5C" stroke-width="${r(2.6 + rnd() * 2.8)}" opacity="${r(0.12 + rnd() * 0.16)}" stroke-linecap="round"/>`;
+  }
+
+  /* 접힌 자리 — 한 번 더 되짚어 그은 선 */
+  const crease = [
+    [A, C], [B, C], [D, C], [E, C]
+  ].map(([a, b]) => crayonLine(
+    [a,
+      [a[0] + (b[0] - a[0]) * 0.34 + jit(3), a[1] + (b[1] - a[1]) * 0.34 + jit(3)],
+      [a[0] + (b[0] - a[0]) * 0.68 + jit(3), a[1] + (b[1] - a[1]) * 0.68 + jit(3)], b],
+    rnd, { color: '#9C7A4E', w: 3.2, opacity: 0.42, wobble: 1.2 }
+  )).join('');
+
+  /* 크레용 부스러기 — 트리 주변 부스러기와 같은 결 */
+  let specks = '';
+  if (crumbs) {
+    const cols = ['#D8341F', '#2C7047', '#EFB63F', '#E8763A'];
+    for (let i = 0; i < 8; i++) {
+      const sx = 84 + rnd() * (W - 168);
+      const sy = 104 + rnd() * (H - 170);
+      if (sx > x0 - 40 && sx < x1 + 40 && sy > y0 - 40 && sy < y1 + 40) continue;
+      specks += `<circle cx="${r(sx)}" cy="${r(sy)}" r="${r(2.2 + rnd() * 3.2)}" fill="${cols[Math.floor(rnd() * cols.length)]}" opacity="${r(0.3 + rnd() * 0.32)}"/>`;
+    }
+  }
+
+  const wax = seal ? crayonWaxSeal(cx, cy, 108, rnd, { tone: 'berry', motif: 'tree' }) : '';
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="env-crayon" viewBox="0 0 ${W} ${H}" role="img" aria-label="붉은 밀납으로 봉인된 편지 봉투">
+  ${shade}
+  ${paper(topFlap, x0 - 10, y0 - 10, x1 - x0 + 20, cy - y0 + 20, '#F0E0C2', ['#D6B98A', '#EBD8B2', '#FFF6E4'], -30)}
+  ${paper(leftFlap, x0 - 10, y0 - 10, cx - x0 + 20, y1 - y0 + 20, '#F7EBD3', ['#DEC59B', '#F0DFBD', '#FFFAEC'], -64)}
+  ${paper(rightFlap, cx - 10, y0 - 10, x1 - cx + 20, y1 - y0 + 20, '#F8EFDA', ['#E3CBA2', '#F2E3C5', '#FFFBF2'], -48)}
+  ${paper(bottomFlap, x0 - 10, cy - 10, x1 - x0 + 20, y1 - cy + 20, '#FEF8E9', ['#E9D6B1', '#F9EDD6', '#FFFDF9'], -36)}
+  ${crease}
+  ${wax}
+  ${specks}
+</svg>`;
+}
+
 /* ---------------------------------------------------------------- 장식 */
 /* 크레용 장식 — 원점이 중심, 약 46x54.
    2026-12-03: TOAST DAY 포스터 레퍼런스로 전면 개편.
@@ -911,6 +1005,65 @@ export function ornamentArt(type, seed = 0) {
     return ORN.bauble(tint[0], tint[1]);
   }
   return (ORN[t] || ORN.bauble)();
+}
+
+/* ---------------------------------------------------------------- 첫 화면 단계 아이콘
+   인라인으로 그려 두었던 꺠끗한 도형 대신, 트리·장식과 같은 크레용 엔진으로 그린 아이콘.
+   (viewBox 0 0 48 48, 원점은 좌상단) */
+export function stepIconSVG(kind = 'person') {
+  const rnd = seeded(hashStr('step-' + kind) + 7);
+  const ink = '#2A2622';
+  const jit = (amp) => (rnd() - 0.5) * amp * 2;
+  const fill = (d, box, color, shades, extra = {}) => crayonPath(d, box, rnd, {
+    fill: color, shades, angle: -42, gap: 2.1, strokeW: [1.1, 2.3],
+    outline: ink, outlineW: 2.1, opacity: [0.28, 0.72], gapN: 4,
+    gapOpacity: [0.22, 0.5], grain: false, ...extra
+  });
+  const line = (pts, color = ink, w = 1.7, op = 0.8) => crayonLine(
+    pts.map(([x, y]) => [x + jit(0.5), y + jit(0.5)]), rnd,
+    { color, w, opacity: op, wobble: 0.7 }
+  );
+
+  if (kind === 'person') {
+    const torso = curve([[9.6, 42.6], [11, 34.6], [19, 29.4], [24, 29], [29, 29.4], [37, 34.6], [38.4, 42.6], [24, 43.4]], true);
+    const face = blob(24, 17, 8.7, 8.5, rnd, { lobes: 9, amp: 0.05 });
+    const hat = curve([[14.4, 12], [16.6, 5.2], [24, 3.2], [31.4, 5.2], [33.6, 12], [24, 10.4]], true);
+    return `<g>
+      ${fill(torso, { x: 8, y: 28, w: 32, h: 17 }, '#3B8756', ['#27603D', '#3B8756', '#69A96D'])}
+      ${fill(face, { x: 14, y: 7.5, w: 20, h: 20 }, '#F6D8B4', ['#E4BF93', '#F6D8B4', '#FFEBD2'])}
+      ${fill(hat, { x: 13, y: 2, w: 22, h: 11 }, '#D8341F', ['#A8220F', '#D8341F', '#F2735B'])}
+      ${line([[14.6, 12.2], [24, 10.6], [33.4, 12.2]], ink, 1.5, 0.6)}
+      <circle cx="24" cy="2.6" r="2.7" fill="#FFF6E2" stroke="${ink}" stroke-width="1.9"/>
+      <circle cx="20" cy="17.4" r="1.5" fill="${ink}"/><circle cx="28" cy="17.4" r="1.5" fill="${ink}"/>
+      ${line([[21.4, 20.8], [24, 22.2], [26.6, 20.8]], ink, 1.4, 0.75)}
+      <circle cx="16.6" cy="19.6" r="2" fill="#EF9A86" opacity=".55"/>
+      <circle cx="31.4" cy="19.6" r="2" fill="#EF9A86" opacity=".55"/>
+    </g>`;
+  }
+
+  if (kind === 'card') {
+    const sheet = roughRect(8.4, 9.2, 30.4, 30, rnd, 1.5, 2.4);
+    const pencil = curve([[28.8, 39], [35.4, 21], [40.2, 23.6], [33.4, 41.4], [29.4, 42.6]], true);
+    return `<g>
+      ${fill(sheet, { x: 6, y: 7, w: 35, h: 34 }, '#FFFDF4', ['#E7DEC4', '#FFFDF4', '#FFFFFF'], { angle: -30 })}
+      ${line([[13.6, 18.4], [26, 17], [33, 16.2]], '#8A7B66', 2.1, 0.7)}
+      ${line([[14, 24.6], [27, 23.4], [32, 22.8]], '#8A7B66', 2.1, 0.62)}
+      ${line([[14.4, 30.8], [24, 30]], '#8A7B66', 2, 0.55)}
+      ${fill(pencil, { x: 26, y: 19, w: 16, h: 25 }, '#EFB63F', ['#C98F22', '#EFB63F', '#FFE39B'], { angle: -64 })}
+      ${line([[29.4, 39.4], [31.4, 42.4], [34.4, 40.4]], ink, 1.6, 0.8)}
+    </g>`;
+  }
+
+  const env = roughRect(6.4, 13.4, 35, 24.8, rnd, 1.5, 2.2);
+  const waxDot = blob(24, 27.4, 6.2, 6, rnd, { lobes: 10, amp: 0.14 });
+  return `<g>
+    ${fill(env, { x: 4, y: 11, w: 40, h: 30 }, '#F7E7C8', ['#E0C79A', '#F7E7C8', '#FFF8E8'], { angle: -36 })}
+    ${line([[7.6, 14.4], [24, 26.6], [40.4, 14.4]], ink, 1.7, 0.72)}
+    ${line([[7.6, 37.4], [18.6, 26.6]], '#C7A97B', 1.6, 0.6)}
+    ${line([[40.4, 37.4], [29.4, 26.6]], '#C7A97B', 1.6, 0.6)}
+    ${fill(waxDot, { x: 17, y: 21, w: 15, h: 13 }, '#B23A2A', ['#7C1E15', '#B23A2A', '#D0715A'], { angle: -50, gapN: 3 })}
+    ${line([[22.6, 23.6], [21.4, 28], [23.2, 28], [21.8, 31.2], [25.2, 31.2], [24, 28]], '#FBE6CD', 1.1, 0.85)}
+  </g>`;
 }
 
 /* ---------------------------------------------------------------- 낙서 */

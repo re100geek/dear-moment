@@ -4,7 +4,7 @@
 
 import { seeded, hashStr, esc } from './core.js';
 import { ornamentArt, ORNAMENT_KINDS, INK } from './art.js';
-import { crayonPath, strokes, curve, blob, castShadow, uid } from './crayon.js';
+import { crayonPath, crayonLine, strokes, curve, blob, castShadow, uid } from './crayon.js';
 
 export const ORNAMENT_TYPES = ['bauble', 'bell', 'sock', 'ribbon', 'star', 'gift', 'snow', 'candy', 'pinecone'];
 
@@ -63,10 +63,10 @@ function buildSlots() {
     const fracs = i >= 4 ? [-0.62, 0.02, 0.62] : i >= 2 ? [-0.46, 0.5] : [-0.16];
     fracs.forEach((f, k) => {
       out.push({
-        x: CX + f * g.halfW * 0.92 + (rnd() - 0.5) * 10,
-        y: hemY - 20 + (rnd() - 0.5) * 12,
-        scale: 0.98 + (i / N) * 0.22 + rnd() * 0.05,
-        rot: (rnd() - 0.5) * 10,
+        x: CX + f * g.halfW * 0.92 + (rnd() - 0.5) * 12,
+        y: hemY - 20 + (rnd() - 0.5) * 14.4,
+        scale: 0.98 + (i / N) * 0.22 + rnd() * 0.06,
+        rot: (rnd() - 0.5) * 12,
         tier: i,
         key: `${i}-${k}`
       });
@@ -81,11 +81,11 @@ export function slotCount() { return buildSlots().length; }
 /* ---------- 한 겹의 가지 ---------- */
 function tierPath(g, rnd, idx) {
   const { yTop, h } = g;
-  const halfL = g.halfW * (0.95 + rnd() * 0.09);
-  const halfR = g.halfW * (0.95 + rnd() * 0.09);
-  const cx = CX + (rnd() - 0.5) * 6;
-  const apexY = yTop + STEP * 0.18 + (rnd() - 0.5) * 4;
-  const yL = yTop + h * 0.99 + (rnd() - 0.5) * 5;
+  const halfL = g.halfW * (0.94 + rnd() * 0.11);
+  const halfR = g.halfW * (0.94 + rnd() * 0.11);
+  const cx = CX + (rnd() - 0.5) * 7.4;
+  const apexY = yTop + STEP * 0.18 + (rnd() - 0.5) * 4.8;
+  const yL = yTop + h * 0.99 + (rnd() - 0.5) * 6;
   const pts = [[cx, apexY]];
   /* 왼쪽 위에서 아래로 — 바늘잎이 살짝 튀어나오게 */
   pts.push([cx - halfL * 0.3, yTop + h * 0.48]);
@@ -98,11 +98,11 @@ function tierPath(g, rnd, idx) {
     const t0 = (k + 0.5) / lobes;
     const t1 = (k + 1) / lobes;
     const xm = cx - halfL + t0 * (halfL + halfR);
-    const ym = yL + 16 + rnd() * 14;
+    const ym = yL + 16 + rnd() * 17;
     pts.push([xm, ym]);
     if (k < lobes - 1) {
       const xu = cx - halfL + t1 * (halfL + halfR);
-      pts.push([xu, yL - 4 - rnd() * 7]);
+      pts.push([xu, yL - 4 - rnd() * 8.6]);
     }
   }
   pts.push([cx + halfR, yL]);
@@ -123,9 +123,9 @@ function needles(g, rnd) {
     const half = g.halfW * (0.35 + row * 0.2);
     const n = 7 + row * 3;
     for (let i = 0; i < n; i++) {
-      const x = CX - half + (i / (n - 1)) * half * 2 + (rnd() - 0.5) * 8;
-      const len = 9 + rnd() * 11;
-      const dx = (rnd() - 0.5) * 6;
+      const x = CX - half + (i / (n - 1)) * half * 2 + (rnd() - 0.5) * 9.6;
+      const len = 9 + rnd() * 13;
+      const dx = (rnd() - 0.5) * 7.2;
       out += `<path d="M${r(x)},${r(y)}l${r(dx)},${r(len)}" stroke="${rnd() > 0.5 ? P.greenDark : P.greenMid}" stroke-width="${r(1.6 + rnd() * 1.4)}" opacity="${r(0.3 + rnd() * 0.3)}" stroke-linecap="round"/>`;
     }
   }
@@ -145,7 +145,7 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
   for (let i = N - 1; i >= 0; i--) {
     const g = tierGeom(i);
     const d = tierPath(g, rnd, i);
-    const tilt = (rnd() - 0.5) * 1.2;
+    const tilt = (rnd() - 0.5) * 1.5;
     const box = { x: CX - g.halfW - 10, y: g.yTop, w: g.halfW * 2 + 20, h: g.h * 1.1 };
     const tone = [P.green, P.greenMid][i % 2];
     const shades = i % 2
@@ -181,8 +181,15 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
     ];
     rows.forEach((row, ri) => {
       const x0 = CX - row.half, x1 = CX + row.half;
-      out += `<path d="M${r(x0)},${r(row.y)} Q${r(CX)},${r(row.y + row.sag * 2.4)} ${r(x1)},${r(row.y)}"
-        fill="none" stroke="#A9713B" stroke-width="2.4" opacity=".55" stroke-linecap="round"/>`;
+      /* 줄도 한 붓으로 긋지 않는다 — 몇 토막으로 끊어 긋고 중간이 처진다 */
+      const wire = [];
+      for (let k = 0; k <= 6; k++) {
+        const t = k / 6;
+        const x = x0 + (x1 - x0) * t;
+        const y = row.y + Math.sin(Math.PI * t) * row.sag * 1.2;
+        wire.push([x, y]);
+      }
+      out += crayonLine(wire, rnd, { color: '#A9713B', w: 2.6, opacity: 0.6, wobble: 0.8 });
       for (let i = 0; i < row.n; i++) {
         const t = (i + 0.5) / row.n;
         const x = x0 + (x1 - x0) * t;
@@ -192,7 +199,7 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
         out += `<g class="xmas-light bulb" style="--ld:${ld}s">
           <circle cx="${r(x)}" cy="${r(y + 7)}" r="${r(rr * 2.3)}" fill="url(#crayonGlow)" class="halo" opacity=".55"/>
           <path d="M${r(x)},${r(y - 4)}v4" stroke="#B98A4A" stroke-width="1.8" opacity=".75"/>
-          <path d="${blob(x, y + 6, rr, rr * 1.16, rnd, { lobes: 8, amp: 0.1 })}" fill="${i % 3 === 1 ? '#FFF1CE' : '#FFE2A8'}" stroke="#D89A34" stroke-width="1.6"/>
+          <path d="${blob(x, y + 6, rr, rr * 1.16, rnd, { lobes: 8, amp: 0.12 })}" fill="${i % 3 === 1 ? '#FFF1CE' : '#FFE2A8'}" stroke="#D89A34" stroke-width="1.6"/>
           <path d="M${r(x - rr * 0.45)},${r(y + 2.4)} q${r(rr * 0.5)},${r(-rr * 0.45)} ${r(rr * 0.95)},${r(-rr * 0.1)}" fill="none" stroke="#FFFDF2" stroke-width="2" opacity=".95" stroke-linecap="round"/>
           <circle cx="${r(x + rr * 0.2)}" cy="${r(y + rr * 1.28)}" r="${r(rr * 0.24)}" fill="#FFB44A" opacity=".85"/>
         </g>`;
@@ -222,7 +229,7 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
     const pts = [];
     for (let i = 0; i < 10; i++) {
       const rr = i % 2 ? r2 : R;
-      const a = rot + (i * Math.PI) / 5 + (rnd() - 0.5) * 0.035;
+      const a = rot + (i * Math.PI) / 5 + (rnd() - 0.5) * 0.042;
       pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
     }
     return curve(pts, true);
@@ -265,7 +272,7 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
     });
   });
   const baubles = baubleSpots.slice(0, 6).map((b, i) => {
-    const d = blob(b.x, b.y, b.rr, b.rr * 1.02, rnd, { lobes: 11, amp: 0.045 });
+    const d = blob(b.x, b.y, b.rr, b.rr * 1.02, rnd, { lobes: 11, amp: 0.055 });
     const box = { x: b.x - b.rr - 5, y: b.y - b.rr - 5, w: b.rr * 2 + 10, h: b.rr * 2 + 10 };
     const hi = `<path d="M${r(b.x - b.rr * 0.5)},${r(b.y - b.rr * 0.16)}a${r(b.rr * 0.42)},${r(b.rr * 0.5)} 0 0 1 ${r(b.rr * 0.3)},${r(-b.rr * 0.46)}" fill="none" stroke="#FFFDF6" stroke-width="${r(b.rr * 0.22)}" stroke-linecap="round" opacity=".85"/>`;
     const sh = `<path d="M${r(b.x + b.rr * 0.4)},${r(b.y - b.rr * 0.7)}a${r(b.rr * 0.9)},${r(b.rr * 0.95)} 0 0 1 0,${r(b.rr * 1.35)}" fill="none" stroke="${b.edge}" stroke-width="${r(b.rr * 0.5)}" stroke-linecap="round" opacity=".45"/>`;
@@ -378,8 +385,8 @@ function snowOnTier(g, rnd) {
   const n = 5;
   for (let i = 0; i < n; i++) {
     const t = (i + 0.5) / n;
-    const x = CX - g.halfW * 0.5 + t * g.halfW * 1.0 + (rnd() - 0.5) * 12;
-    const y = g.yTop + g.h * (0.46 + Math.abs(t - 0.5) * 0.8) + (rnd() - 0.5) * 8;
+    const x = CX - g.halfW * 0.5 + t * g.halfW * 1.0 + (rnd() - 0.5) * 14.4;
+    const y = g.yTop + g.h * (0.46 + Math.abs(t - 0.5) * 0.8) + (rnd() - 0.5) * 9.6;
     s += `<path d="M${r(x)},${r(y)}q${r(3 + rnd() * 3)},${r(-1.4 - rnd())} ${r(6 + rnd() * 4)},${r(-0.8 - rnd())}" fill="none" stroke="#8FC49A" stroke-width="${r(1.6 + rnd() * 1.4)}" opacity="${r(0.18 + rnd() * 0.18)}" stroke-linecap="round"/>`;
   }
   return `<g class="snow-dust">${s}</g>`;
@@ -389,7 +396,7 @@ function crayonTreeDefs() {
   return `<defs>
     <filter id="treeWobble" x="-6%" y="-6%" width="112%" height="112%">
       <feTurbulence type="fractalNoise" baseFrequency=".02 .028" numOctaves="3" seed="7" result="w"/>
-      <feDisplacementMap in="SourceGraphic" in2="w" scale="4.6" xChannelSelector="R" yChannelSelector="G"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="5.6" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
     <filter id="crayonGrain" x="0" y="0" width="100%" height="100%">
       <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" seed="8" result="n"/>

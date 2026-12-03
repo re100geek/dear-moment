@@ -38,7 +38,7 @@
 <link rel="stylesheet" href="assets/css/round.css">
 <link rel="stylesheet" href="assets/css/motion-ux.css">
 <link rel="stylesheet" href="assets/css/pastel2.css?v=20261202a">
-<link rel="stylesheet" href="assets/css/hand-milky.css?v=20261203i">
+<link rel="stylesheet" href="assets/css/hand-milky.css?v=20261203k">
 
 <script type="application/ld+json">
 {
@@ -98,11 +98,12 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
-    <filter id="crayonEdge" x="-8%" y="-8%" width="116%" height="116%">
+    <!-- 워드마크 크레용 선 — 2026-12-03 삐뚤빼뚤 20% 강화(7→8.4 / 1.6→1.92) -->
+    <filter id="crayonEdge" x="-10%" y="-10%" width="120%" height="120%">
       <feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="3" seed="11" result="w"/>
-      <feDisplacementMap in="SourceGraphic" in2="w" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="8.4" xChannelSelector="R" yChannelSelector="G" result="d"/>
       <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4" result="f"/>
-      <feDisplacementMap in="d" in2="f" scale="1.6" xChannelSelector="R" yChannelSelector="G"/>
+      <feDisplacementMap in="d" in2="f" scale="1.92" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
   </defs>
 </svg>
@@ -162,7 +163,7 @@
       <li class="step rise rise--d1">
         <span class="step__no">01</span>
         <figure class="step__ico" aria-hidden="true">
-          <svg viewBox="0 0 48 48" aria-hidden="true">
+          <svg viewBox="0 0 48 48" aria-hidden="true" data-icon="person">
             <path d="M10 42c0-7.6 6.2-12.4 14-12.4S38 34.4 38 42" fill="#3B8756" stroke="#2A2622" stroke-width="2.6" stroke-linejoin="round"/>
             <path d="M24 23.4c-5.4 0-8.8-4-8.8-9.2 0-4.6 3.4-8.2 8.8-8.2s8.8 3.6 8.8 8.2c0 5.2-3.4 9.2-8.8 9.2Z" fill="#F6D8B4" stroke="#2A2622" stroke-width="2.6"/>
             <path d="M14.6 12.4c1-5 5-7.6 9.4-7.6s8.4 2.6 9.4 7.6c1 3.2-.6 4.6-3.4 4.6H18c-2.8 0-4.4-1.4-3.4-4.6Z" fill="#D8341F" stroke="#2A2622" stroke-width="2.6" stroke-linejoin="round"/>
@@ -178,7 +179,7 @@
       <li class="step rise rise--d2">
         <span class="step__no">02</span>
         <figure class="step__ico" aria-hidden="true">
-          <svg viewBox="0 0 48 48" aria-hidden="true">
+          <svg viewBox="0 0 48 48" aria-hidden="true" data-icon="card">
             <path d="M8 12 38 9.4 39.4 38 9.4 40.6Z" fill="#FFFDF4" stroke="#2A2622" stroke-width="2.6" stroke-linejoin="round"/>
             <path d="M13.6 18.4c7-1.4 13.6-1.4 19.6-2M14 24.6c6.4-1.2 12.6-1.2 17.8-1.8M14.4 30.8c5.2-1 10.4-1 14.6-1.4" stroke="#8A7B66" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>
             <path d="M29.6 38.4 36.8 20l5.6 2.2-7.2 18.4Z" fill="#EFB63F" stroke="#2A2622" stroke-width="2.4" stroke-linejoin="round"/>
@@ -192,7 +193,7 @@
       <li class="step rise rise--d3">
         <span class="step__no">03</span>
         <figure class="step__ico" aria-hidden="true">
-          <svg viewBox="0 0 48 48" aria-hidden="true">
+          <svg viewBox="0 0 48 48" aria-hidden="true" data-icon="mail">
             <path d="M6.6 17.6 24 12.4 41.4 17.6 41.4 40 6.6 40Z" fill="#F7E7C8" stroke="#2A2622" stroke-width="2.6" stroke-linejoin="round"/>
             <path d="M6.6 17.6 24 27.6 41.4 17.6" fill="none" stroke="#2A2622" stroke-width="2.4" stroke-linejoin="round"/>
             <path d="M6.6 40 18.6 26.4M41.4 40 29.4 26.4" fill="none" stroke="#C7A97B" stroke-width="2" opacity=".8"/>
@@ -322,6 +323,6 @@
   </div>
 </footer>
 
-<script type="module" src="assets/js/home.js?v=20261203i"></script>
+<script type="module" src="assets/js/home.js?v=20261203k"></script>
 </body>
 </html>

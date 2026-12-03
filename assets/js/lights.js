@@ -20,26 +20,28 @@ function buildSVG(off) {
         <stop offset="0" stop-color="#8A5B35"/><stop offset=".45" stop-color="#B98A56"/>
         <stop offset="1" stop-color="#6E4425"/>
       </linearGradient>
-      <radialGradient id="cordBead" cx=".36" cy=".3" r=".8">
-        <stop offset="0" stop-color="#E7C08A"/><stop offset=".55" stop-color="#C08A50"/><stop offset="1" stop-color="#8A5A2C"/>
-      </radialGradient>
+      <!-- 2026-12-03: 트리·장식과 같은 크레용 세계로 — 광택 그라디언트를 빼고 선을 삐뚤게 눌러 긋는다 -->
+      <filter id="cordWob" x="-20%" y="-6%" width="140%" height="112%">
+        <feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="2" seed="21" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.9" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
     </defs>
     <g class="cord-rosette">
       <ellipse cx="48" cy="12" rx="11" ry="5" fill="#C79A63" stroke="#7E5330" stroke-width="2"/>
       <path d="M42 11h12" stroke="#F0D3A8" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>
       <circle cx="48" cy="16.5" r="2.6" fill="#8A5A2C"/>
     </g>
-    <g class="cord-rope">
+    <g class="cord-rope" filter="url(#cordWob)">
       <path class="cord-path" d="" fill="none" stroke="#8A5B35" stroke-width="3.4" stroke-linecap="round"/>
       <path class="cord-path cord-path--hi" d="" fill="none" stroke="#EBCFA4" stroke-width="1.5" stroke-linecap="round" opacity=".85" transform="translate(-1.1,0)"/>
       <path class="cord-braid" d="" fill="none" stroke="#5E3A1E" stroke-width="1.4" stroke-linecap="round" opacity=".35"/>
     </g>
-    <g class="cord-bead">
-      <ellipse class="cord-bead__shadow" cx="1" cy="16" rx="10" ry="3.4" fill="#7A4A2C" opacity=".25"/>
-      <path class="cord-bead__body" d="M0 -2c-6 0-9 5-9 9 0 6 4 10 9 10s9-4 9-10c0-4-3-9-9-9Z"
-        fill="url(#cordBead)" stroke="#6E4425" stroke-width="2.2" stroke-linejoin="round"/>
-      <ellipse class="cord-bead__hi" cx="-3" cy="5" rx="3" ry="4" fill="#FFEAC6" opacity=".55"/>
-      <path class="cord-bead__wrap" d="M-6 13.5c4 2 8 2 12 0" stroke="#7E5330" stroke-width="1.4" opacity=".6" fill="none"/>
+    <g class="cord-bead" filter="url(#cordWob)">
+      <ellipse class="cord-bead__shadow" cx="1" cy="16" rx="10" ry="3.4" fill="#7A4A2C" opacity=".22"/>
+      <path class="cord-bead__body" d="M0.4 -2.6c-6 0-9.4 5-9.2 9.2 .2 6 4.2 10 9 10 4.8 0 9-4.4 9-10 0-4.2-3.4-9.4-8.8-9.2Z"
+        fill="#C08A50" stroke="#6E4425" stroke-width="2.3" stroke-linejoin="round"/>
+      <path class="cord-bead__hi" d="M-5.2 2.6c1.2 3.6 1.4 7.4 .2 10.4" stroke="#F1D4A6" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".7"/>
+      <path class="cord-bead__wrap" d="M-6 13.5c4 2 8 2 12 0" stroke="#7E5330" stroke-width="1.5" opacity=".55" fill="none"/>
     </g>
   </svg>`;
 }

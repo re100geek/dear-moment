@@ -27,6 +27,7 @@ import { openLightbox } from './lightbox.js';
 import { dailyPick, dailyAdded, markDaily, nextMidnight, timeLeft } from './daily.js';
 import { snowBurst } from './snow.js';
 import { waxSealSVG } from './stationery.js';
+import { crayonEnvelopeSVG } from './art.js';
 
 const LOCK_MAX_TRIES = 5;
 const LOCK_COOLDOWN_MS = 30000;
@@ -190,6 +191,7 @@ async function bootDemo() {
 /* 공개부만으로 화면을 그린 뒤 공통 마무리 */
 function finishBoot() {
   document.title = `${gift.to}에게 가는 트리 — 디어모먼트`;
+  paintCineEnvelope();
   if (gift.plan === 'free') document.body.classList.add('is-free');
   $('#loading').hidden = true;
   $('#page').hidden = false;
@@ -426,6 +428,13 @@ function paintOrnaments() {
 
 /* ---------------- 밀납 봉인 · 종이 소품 ---------------- */
 function giftKey() { return shortId || gift.id || 'x'; }
+
+/* 개봉 컷씬 봉투 — 비트맵 대신 크레용 SVG. 밀납 중심이 캔버스 50%/61.5% 라
+   `.env2__seal` 버튼 자리와 정확히 포개진다. */
+function paintCineEnvelope() {
+  const host = $('#cineEnvArt');
+  if (host && !host.firstElementChild) host.innerHTML = crayonEnvelopeSVG({ id: 'cine-env' });
+}
 
 function sealId(prefix) { return `${prefix}-${shortId || gift.id || 'x'}`.replace(/[^a-zA-Z0-9_-]/g, ''); }
 
