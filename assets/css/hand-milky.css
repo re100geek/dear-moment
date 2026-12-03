@@ -1,7 +1,7 @@
 /* ================================================================
    디어모먼트 — 손글씨 · 우유색 밀키 화이트 (2026-12-02 개편)
    · 모든 UI 글자를 손글씨(교보손글씨 2021 · 개구체)로 통일
-   · 바탕을 누런 크림에서 맑은 우유색(#FCFCFA)으로 복구
+   · 바탕을 누런 크림에서 맑은 우유색으로 복구 → 2026-12-03 순백(#FFFFFF)으로 한 단계 더
    · 이 파일은 항상 맨 마지막에 얹는다.
    ================================================================ */
 
@@ -14,26 +14,26 @@
 }
 
 :root {
-  /* 바탕 — 우유 */
-  --bg: #FCFCFA;
-  --bg-soft: #F6F5F1;
+  /* 바탕 — 맑은 흰색 (2026-12-03 명도 2차 상향: 노란 기운 0) */
+  --bg: #FFFFFF;
+  --bg-soft: #FAFAFA;
   --bg-softer: #FFFFFF;
   --surface: #FFFFFF;
-  --surface-2: #FAF9F6;
+  --surface-2: #FBFBFB;
 
   /* 종이 */
-  --paper: #FDFDFB;
-  --paper-2: #F7F6F2;
+  --paper: #FFFFFF;
+  --paper-2: #FAFAFA;
   --paper-3: #FFFFFF;
-  --paper-line: #E8E6E0;
+  --paper-line: #ECECEA;
 
   /* 잉크 */
   --ink: #16150F;
   --ink-2: #2C2A25;
   --ink-3: #5F5A51;
   --ink-4: #918B80;
-  --line: #E7E5DF;
-  --line-2: #D6D3CA;
+  --line: #EDEDEB;
+  --line-2: #DCDCD9;
 
   /* 글꼴 — 화면의 모든 글자를 교보손글씨 2021 한 가지로 통일한다.
      예전 제목 글꼴이던 개구체는 한글 글리프 좌우 여백이 들쭉날쭉하고 공백 글리프가 없어
@@ -55,42 +55,52 @@ body.page-home,
 body.page-gift,
 body.page-create,
 body.page-letter {
-  background-color: #FCFCFA !important;
+  background-color: #FFFFFF !important;
   background-image: none !important;
 }
 
-/* 누런 기운을 만들던 겹침·주름·그라데이션 레이어 제거 */
+/* 누런 기운을 만들던 겹침·주름·그라데이션 레이어 제거
+   2026-12-03: multiply 종이 결은 흰 바탕을 회색으로 죽여서 '누렇게' 보이게 했다.
+   결 레이어를 아예 끄고 바탕을 순백으로 둔다. */
 body.page-home::before,
 body.page-gift::before,
-body.page-create::before {
-  background: none !important;
-}
+body.page-create::before,
+body.page-letter::before,
 body::before {
+  content: none !important;
   background: none !important;
+  display: none !important;
 }
-/* 아주 옅은 종이 결만 남긴다 (누렇게 뜨지 않게 multiply 대신 soft-light) */
 body.page-home::after,
 body.page-gift::after,
-body.page-create::after {
-  opacity: .10 !important;
-  mix-blend-mode: multiply !important;
+body.page-create::after,
+body.page-letter::after,
+body::after {
+  content: none !important;
+  background: none !important;
+  display: none !important;
+  opacity: 0 !important;
 }
 
 /* 전체 화면 면·개봉 컷씬도 우유색 */
 .cine, .cine__intro, .cine__stage, .sealed, .opened, .opened__wrap, .stage, .gstage, .cinema, .gift-stage {
-  background-color: #FCFCFA !important;
+  background-color: #FFFFFF !important;
   background-image: none !important;
 }
 .cine[hidden] { display: none !important; }
 
 .section--soft,
-.foot,
 .reply,
 .nav,
-.nav.is-stuck,
+.nav.is-stuck {
+  background-color: #FFFFFF !important;
+}
+/* 바닥면은 흰색과 구분되도록 중성 회색 한 단계만 */
+.foot,
+.gfoot,
 .wizhead,
 .gnav {
-  background-color: #FCFCFA !important;
+  background-color: #FFFFFF !important;
 }
 
 /* ---------------- 글꼴: 전체 손글씨 ---------------- */
@@ -505,7 +515,7 @@ p, li, dd, dt, blockquote { font-size: 1.03em; }
 /* ================================================================
    운영자 전용 페이지 (admin.html) — 일반 페이지에는 나오지 않는다
    ================================================================ */
-body.page-admin { background: #FCFCFA !important; }
+body.page-admin { background: #FFFFFF !important; }
 .admin-wrap { max-width: 960px; padding: 40px 20px 80px; }
 .admin-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
 .admin-head h1 { font-size: clamp(24px, 4vw, 32px); margin: 0; }
@@ -536,3 +546,165 @@ body.page-admin { background: #FCFCFA !important; }
 .wiz__wrap { max-width: 820px !important; }
 .wrap--narrow { max-width: 780px !important; }
 .letter-paper, .vletter { max-width: 760px; }
+
+/* ================================================================
+   2026-12-03 — 바탕 명도 2차 상향 (순백)
+   · 페이지 바탕을 #FCFCFA(따뜻한 우유)에서 순백 #FFFFFF 로 올린다.
+   · 크림·아이보리(#FFFDF5 · #FFFCF2 · #FFF3E8 …)가 남아 있던 칩·쪽지·
+     라벨·아이콘·개봉 무대를 중성 흰색으로 맞춘다.
+   · 무대 뒤 따뜻한 노을빛 그라데이션은 크림 기운의 주범이라 끈다.
+   · 카드 경계는 미세한 회색 선(rgba(0,0,0,.06~.1))만 남긴다.
+   ================================================================ */
+:root {
+  --bg: #FFFFFF;
+  --bg-soft: #FAFAFA;
+  --bg-softer: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-2: #FBFBFB;
+  --paper: #FFFFFF;
+  --paper-2: #FAFAFA;
+  --paper-3: #FFFFFF;
+  --paper-line: #ECECEA;
+  --line: #EDEDEB;
+  --line-2: #DCDCD9;
+  --kline: rgba(0, 0, 0, .08);
+}
+
+html, body, body.page-home, body.page-gift, body.page-create, body.page-letter, body.page-admin {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+}
+
+/* 따뜻한 무대 글로우·종이 결 — 크림 기운을 만든다 */
+.gstage::before, .stage::before, .hero__stage::before,
+.hero__glow, .seal__env::before, .seal__art::before {
+  background: none !important;
+  background-image: none !important;
+}
+
+/* 크림 바탕을 쓰던 칩·쪽지·라벨·아이콘 */
+.step__ico,
+.plan-chip,
+.chip,
+.wizsteps li,
+.wizsteps__pill,
+.stage__pill,
+.sealed__preview,
+.tool-badge,
+.publish,
+.ep__heart,
+.tl__heart,
+.orn-card,
+.lock-input,
+.countdown,
+.sealcard .countdown,
+.calcard,
+.mem-tip,
+.env2__letter,
+.vletter__body .is-ps,
+.letter-paper__body .is-ps {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+}
+.btn--paper, .btn--gold, .btn--paper:hover, .btn--gold:hover,
+.sealed__preview:hover, .chip:hover, .plan-chip:hover {
+  background-color: #FFFFFF !important;
+}
+.btn--paper:hover, .sealed__preview:hover, .chip:hover, .plan-chip:hover {
+  background-color: #FAFAFA !important;
+  border-color: var(--line-2) !important;
+}
+/* 선택 상태는 노랑 대신 먹색 테두리 + 중성 바탕 */
+.chip[aria-pressed='true'],
+.chip.is-on,
+.plan-chip[aria-pressed='true'],
+.step__pill.is-on,
+.wizsteps li.is-on {
+  background-color: #F6F6F4 !important;
+  background-image: none !important;
+  border-color: rgba(216, 52, 31, .85) !important;
+  color: #A8220F !important;
+}
+
+/* 편지지·봉인 카드 — 테두리만 남기고 바탕은 종이 흰색 */
+.sealcard, .lockcard, .countdown, .sealcard .countdown {
+  border-color: var(--kline) !important;
+}
+.sealcard__sticker { box-shadow: 0 0 0 6px #FFFFFF, 3px 4px 0 rgba(168, 34, 15, .25) !important; }
+.lockcard__ico { background: #F7F7F5 !important; }
+
+/* 봉투·트리 주변의 노란 후광 */
+.xmas-light .halo, .bulb .halo { opacity: .45 !important; }
+
+/* 봉투 그림은 가장자리가 거의 흰 종이(253,253,253)라 흰 바탕에서 사각 박스로 보인다.
+   multiply 로 얹으면 흰 종이는 바탕에 사라지고 그림만 남는다. */
+.env2__body { mix-blend-mode: multiply; }
+.env2__body, .env-pastel, .seal__env img { filter: brightness(1.04) saturate(.94); }
+
+/* ---------------- 예시 트리 표식 ---------------- */
+.demo-chip {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border: 1.4px dashed rgba(216, 52, 31, .6);
+  border-radius: 10px 12px 9px 13px;
+  font-size: 12px;
+  letter-spacing: .02em;
+  color: #A8220F;
+  vertical-align: middle;
+}
+.is-demo .sealcard__label::after { content: ' · 예시로 보는 중'; font-size: .86em; color: var(--ink-3); }
+
+/* ---------------- 개봉 화면: 어디를 누르는지 가리키는 손그림 화살표 ---------------- */
+.env2__point {
+  position: absolute;
+  left: 63%;
+  top: 63.5%;
+  width: min(30%, 120px);
+  pointer-events: none;
+  z-index: 6;
+  transform: rotate(-3deg);
+  animation: dmPoint 1.9s ease-in-out infinite;
+}
+.env2__point svg { display: block; width: 100%; height: auto; overflow: visible; }
+.env2__point b {
+  position: absolute;
+  left: 46%;
+  top: 82%;
+  font-family: var(--hand-title);
+  font-weight: 400;
+  font-size: 14px;
+  color: #C0392B;
+  white-space: nowrap;
+  -webkit-text-stroke: .4px currentColor;
+  text-shadow: 0 0 4px #FFF, 0 0 3px #FFF, 0 0 2px #FFF;
+  transform: rotate(3deg);
+}
+@keyframes dmPoint {
+  0%, 100% { transform: rotate(-3deg) translate(0, 0); opacity: .92; }
+  50% { transform: rotate(-1deg) translate(-3px, 4px); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .env2__point { animation: none; }
+}
+
+/* 봉인 카드의 '미리 열어보기' 를 가리키는 화살표 */
+.sealed__point {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 6px auto 2px;
+  color: #C0392B;
+  font-size: 13.5px;
+  -webkit-text-stroke: .3px currentColor;
+}
+.sealed__point svg { width: 46px; height: 34px; transform: rotate(96deg); }
+.sealed__point b { font-weight: 400; }
+
+/* 개봉 힌트 문구는 손글씨 그대로, 조금 또렷하게 */
+.env2__hint {
+  color: #6A5344 !important;
+  font-size: 14.5px !important;
+  -webkit-text-stroke: .3px currentColor;
+}

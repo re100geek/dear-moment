@@ -3,6 +3,7 @@
    (외부 이미지·AI 생성 없음. 필터로 종이 결·번짐만 얹습니다.) */
 
 import { seeded, hashStr } from './core.js';
+import { crayonPath, crayonLine } from './crayon.js';
 
 export const INK = '#1b211d';
 export const INK_SOFT = '#4a5450';
@@ -744,98 +745,154 @@ export function envelopeSceneSVG({ p = 'ev' } = {}) {
 }
 
 /* ---------------------------------------------------------------- 장식 */
-/* 크레용 장식 — 원점이 중심, 약 46x54. 두꺼운 외곽선 + 분필 하이라이트. */
+/* 크레용 장식 — 원점이 중심, 약 46x54.
+   2026-12-03: TOAST DAY 포스터 레퍼런스로 전면 개편.
+   · 색은 100% 채우지 않는다 → 종이 틈(paperGaps)과 겹획이 남는다
+   · 테두리는 두 번 그은 크레용 선 (고르지 않은 굵기)
+   · 같은 장식은 늘 같은 그림이 나오게 난수를 path 에서 만든다 */
 const OL = '#2A2622';
-const CREAM = '#FFF6E2';
+const CREAM = '#FFF9EC';
+
+/* hex 색을 흰색 쪽으로 섞는다 — 크레용의 밝은 결 */
+function mix(hex, t = 0.45, to = '#FFFDF6') {
+  const h1 = String(hex).replace('#', '');
+  const h2 = String(to).replace('#', '');
+  const a = [0, 2, 4].map(i => parseInt(h1.slice(i, i + 2), 16));
+  const b = [0, 2, 4].map(i => parseInt(h2.slice(i, i + 2), 16));
+  const c = a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+}
+
+function cfill(d, box, {
+  fill, shades, outline = '#3A322A', angle = -38, gap = 3.1, gapN = 18, w = 2,
+  opacity = [0.32, 0.78], hi = '', sh = ''
+} = {}) {
+  const rnd = seeded(hashStr(d.slice(0, 72)) + Math.round(box.w * 7 + box.h));
+  return crayonPath(d, box, rnd, {
+    fill, shades, outline, outlineW: w, angle, gap, gapN, opacity,
+    highlight: hi || null, shadow: sh || null, grain: false, baseOpacity: 0.86
+  });
+}
 
 const ORN = {
   bauble(tint = '#D8341F', tint2 = '#8E2114') {
+    const light = mix(tint, 0.5);
+    const body = 'M0,-16.4c-8.8,0-15.4,6.6-15.4,15.2C-15.4,7.6-8.8,14.4 0,14.4s15.4-6.8,15.4-15.6C15.4,-9.8,8.8,-16.4,0,-16.4Z';
     return `
-      <path d="M-2.6,-22.6h5.2v3.4h-5.2z" fill="#C99A4E" stroke="${OL}" stroke-width="1.4"/>
-      <path d="M0,-19.2c-2.4,0-3,1.6-3,3" fill="none" stroke="${OL}" stroke-width="1.6" opacity=".65"/>
-      <path d="M0,-16.4c-8.8,0-15.4,6.6-15.4,15.2C-15.4,7.6-8.8,14.4 0,14.4s15.4-6.8 15.4-15.6C15.4,-9.8,8.8,-16.4,0,-16.4Z"
-        fill="${tint}" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M13.4,-7.2c2,5.2 -.4,12.4 -7.6,17.6C-2.6,15.6 -8.8,15 -12,11.4 6.4,12.4 13.4,4.2 13.4,-7.2Z"
-        fill="${tint2}" opacity=".55"/>
-      <path d="M-9.8,-8.2C-7.6,-11.6 -4,-13.6 0,-13.8" fill="none" stroke="${CREAM}" stroke-width="3.4" stroke-linecap="round" opacity=".85"/>
-      <path d="M-6.6,-2.6c1.6,-2.4 4.4,-3.6 7.2,-3.4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>`;
+      <path d="M0,-19.6c-2.6,0-3.4,1.8-3.4,3.2" fill="none" stroke="${OL}" stroke-width="1.5" opacity=".6"/>
+      ${cfill(body, { x: -16, y: -17, w: 32, h: 32 }, {
+        fill: tint, shades: [tint2, tint, light], angle: -42, gap: 3.6, gapN: 10,
+        hi: `<path d="M-10,-9.2C-7.6,-12.8 -3.6,-14.4 0.6,-14.2" fill="none" stroke="#FFFCF2" stroke-width="3.6" stroke-linecap="round" opacity=".85"/><path d="M-6.4,-2.4c1.8,-2.6 4.8,-3.8 7.6,-3.4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>`,
+        sh: `<path d="M12.6,-8c1.8,5.2 -.8,12 -8,17C-3,15.6 -9.4,14.8 -12.6,11 6.6,12.2 13.6,3.4 12.6,-8Z" fill="${tint2}" opacity=".5"/>`
+      })}
+      <path d="M-3.2,-21.8h6.4v4.6h-6.4z" fill="#C99A4E" stroke="#3A322A" stroke-width="1.2"/>
+      <path d="M-2.6,-21.2h5.2" stroke="#F0D8A4" stroke-width="1.1" opacity=".8"/>`;
   },
   bell() {
+    const body = 'M0,-18.4c8.6,0 12.4,7 13.6,16.2 .4,3 1.8,4.6 3.4,5.8H-17c1.6,-1.2 3,-2.8 3.4,-5.8 1.2,-9.2 5,-16.2 13.6,-16.2Z';
+    const band = 'M-20,3.4c2,-2.2 3.4,-4.4 5,-4.4H15c1.6,0 3,2.2 5,4.4 -2.6,2.4 -5.4,3.4 -8.6,3.4H-11.6c-3.2,0 -6,-1 -8.4,-3.4Z';
     return `
-      <path d="M-2.4,-22h4.8v3.2h-4.8z" fill="#C99A4E" stroke="${OL}" stroke-width="1.4"/>
-      <path d="M0,-18.4c8.6,0 12.4,7 13.6,16.2 .4,3 1.8,4.6 3.4,5.8H-17c1.6,-1.2 3,-2.8 3.4,-5.8 1.2,-9.2 5,-16.2 13.6,-16.2Z"
-        fill="#EFB63F" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M-14.6,2.4c1.4,-2 2.2,-4.6 2.6,-8.4 .8,-6.6 3.6,-10.4 7.6,-11.6" fill="none" stroke="${CREAM}" stroke-width="3" stroke-linecap="round" opacity=".75"/>
-      <path d="M-20,3.4c2,-2.2 3.4,-4.4 5,-4.4H15c1.6,0 3,2.2 5,4.4 -2.6,2.4 -5.4,3.4 -8.6,3.4H-11.6c-3.2,0 -6,-1 -8.4,-3.4Z"
-        fill="#D89A34" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>
+      ${cfill(body, { x: -19, y: -19, w: 38, h: 31 }, {
+        fill: '#EFB63F', shades: ['#C98F22', '#EFB63F', '#FFDD8A'], angle: -46, gap: 4.2, gapN: 9,
+        hi: `<path d="M-13.6,1.6c1.2,-2.2 2,-4.8 2.4,-8.6 .8,-6.4 3.4,-10 7.4,-11.4" fill="none" stroke="#FFF7DA" stroke-width="3.2" stroke-linecap="round" opacity=".8"/>`,
+        sh: `<path d="M9.4,-13.6c3.2,3.6 4.8,8 5.4,12.6 -4.6,2.2 -11,2.6 -15.4,.6 5.4,-2.4 8.6,-7.2 10,-13.2Z" fill="#C98F22" opacity=".45"/>`
+      })}
+      ${cfill(band, { x: -21, y: -2, w: 42, h: 10 }, {
+        fill: '#D89A34', shades: ['#B67A22', '#D89A34', '#F5C777'], angle: -18, gap: 3.2, gapN: 6, w: 2
+      })}
       <circle cx="0" cy="9.4" r="4.2" fill="#8A5A2C" stroke="${OL}" stroke-width="1.8"/>
-      <path d="M-9.4,-6.4c1,-3.4 3.4,-5.8 6.4,-6.4" fill="none" stroke="#FFF1C8" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>`;
+      <ellipse cx="-1.2" cy="8" rx="1.4" ry="1" fill="#C79A6A" opacity=".6"/>
+      <path d="M-2.4,-22h4.8v3.4h-4.8z" fill="#C99A4E" stroke="${OL}" stroke-width="1.3"/>`;
   },
   sock() {
+    const body = 'M-10.6,-13.2h16.2v15.8c0,6.4 4,10.4 9.6,10.4h3.6v8.4h-7c-12,0-22.4-7.2-22.4-16.8Z';
     return `
-      <path d="M-11.4,-21.6h18.6v8.4h-18.6z" fill="${CREAM}" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>
-      <path d="M-11.4,-17.4h18.6M-11.4,-13.6h18.6" stroke="#E0C9A4" stroke-width="1.6"/>
-      <path d="M-10.6,-13.2h16.2v15.8c0,6.4 4,10.4 9.6,10.4h3.6v8.4h-7c-12,0-22.4-7.2-22.4-16.8Z"
-        fill="#D8341F" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M13.4,12.4h5.6v8.6h-5.6z" fill="${CREAM}" stroke="${OL}" stroke-width="1.8"/>
-      <path d="M-6.8,-9.6c-.6,9.4 1.2,15 4.6,19" fill="none" stroke="#F6B7A2" stroke-width="1.8" opacity=".6" stroke-linecap="round"/>
-      <path d="M-3,-13.2v11M2.6,-13.2v7.6" stroke="${OL}" stroke-width="1.2" opacity=".3"/>
-      <path d="M-9,-21.6h14" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".55"/>`;
+      ${cfill(body, { x: -12, y: -14, w: 34, h: 38 }, {
+        fill: '#D8341F', shades: ['#A8220F', '#D8341F', '#F0725A'], angle: -54, gap: 4.4, gapN: 10,
+        hi: `<path d="M-6.6,-10.6c-.4,9.6 1.6,15.4 5,19.4" fill="none" stroke="#FFD3C4" stroke-width="2.2" stroke-linecap="round" opacity=".65"/>`
+      })}
+      <path d="M-11.4,-21.6h18.6v8.6h-18.6z" fill="${CREAM}" stroke="${OL}" stroke-width="2.1" stroke-linejoin="round"/>
+      <path d="M-11.4,-17.2h18.6M-11.4,-13.4h18.6" stroke="#E0C9A4" stroke-width="1.5"/>
+      <path d="M13.4,12.4h5.6v8.6h-5.6z" fill="${CREAM}" stroke="${OL}" stroke-width="1.7"/>
+      <path d="M-9,-21.6h14" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".6"/>`;
   },
   ribbon() {
+    const tailL = 'M-3.2,-5.4 -11.6,18.6l6.2,-1.6 4,5.4 4.6,-24.6Z';
+    const tailR = 'M3.2,-5.4 11.6,18.6l-6.2,-1.6 -4,5.4 -4.6,-24.6Z';
+    const loopL = 'M-2.6,-7.2C-10.4,-16.4 -20.6,-17 -21,-8.4c-.4,8 9.6,9.8 18.4,1.2Z';
+    const loopR = 'M2.6,-7.2C10.4,-16.4 20.6,-17 21,-8.4c.4,8 -9.6,9.8 -18.4,1.2Z';
+    const co = { fill: '#D8341F', shades: ['#A8220F', '#D8341F', '#F2745C'], angle: -50, gap: 3.6, gapN: 6, w: 2.1 };
     return `
-      <path d="M-3.2,-5.4 -11.6,18.6l6.2,-1.6 4,5.4 4.6,-24.6Z" fill="#C0492E" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>
-      <path d="M3.2,-5.4 11.6,18.6l-6.2,-1.6 -4,5.4 -4.6,-24.6Z" fill="#D8341F" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>
-      <path d="M-2.6,-7.2C-10.4,-16.4 -20.6,-17 -21,-8.4c-.4,8 9.6,9.8 18.4,1.2Z" fill="#D8341F" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M2.6,-7.2C10.4,-16.4 20.6,-17 21,-8.4c.4,8 -9.6,9.8 -18.4,1.2Z" fill="#D8341F" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M-15.4,-10c-1.2,1.8 -.8,4 .8,5.2M15.4,-10c1.2,1.8 .8,4 -.8,5.2" fill="none" stroke="${CREAM}" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+      ${cfill(tailL, { x: -13, y: -6, w: 14, h: 26 }, { ...co, angle: -66 })}
+      ${cfill(tailR, { x: 2, y: -6, w: 14, h: 26 }, { ...co, angle: -18 })}
+      ${cfill(loopL, { x: -22, y: -18, w: 22, h: 14 }, { ...co, gapN: 5 })}
+      ${cfill(loopR, { x: 0, y: -18, w: 22, h: 14 }, { ...co, gapN: 5 })}
+      <path d="M-15,-10.6c-1.2,1.8 -.8,4 .8,5.2M15,-10.6c1.2,1.8 .8,4 -.8,5.2" fill="none" stroke="${CREAM}" stroke-width="2" stroke-linecap="round" opacity=".7"/>
       <ellipse cx="0" cy="-6.6" rx="5" ry="6" fill="#A8220F" stroke="${OL}" stroke-width="2"/>
-      <ellipse cx="-1.4" cy="-8.4" rx="1.6" ry="2" fill="${CREAM}" opacity=".5"/>`;
+      <ellipse cx="-1.4" cy="-8.6" rx="1.6" ry="2" fill="${CREAM}" opacity=".45"/>`;
   },
   star() {
+    const d = 'M0,-19.4 5.6,-6.6 18.8,-5.2 8.8,3.8 11.8,17 0,10 -11.8,17 -8.8,3.8 -18.8,-5.2 -5.6,-6.6Z';
     return `
-      <path d="M0,-19.4 5.6,-6.6 18.8,-5.2 8.8,3.8 11.8,17 0,10 -11.8,17 -8.8,3.8 -18.8,-5.2 -5.6,-6.6Z"
-        fill="#EFB63F" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M0,-12 3.2,-4.6 10.8,-3.8 5,1.4 6.6,8.8 0,5 -6.6,8.8 -5,1.4 -10.8,-3.8 -3.2,-4.6Z"
-        fill="#F8D67E" opacity=".8"/>
-      <path d="M-4.6,-11.4 -2.2,-3.6" stroke="#FFF8E2" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>`;
+      ${cfill(d, { x: -20, y: -20, w: 40, h: 40 }, {
+        fill: '#EFB63F', shades: ['#C98F22', '#EFB63F', '#FFE08F'], angle: -40, gap: 3.6, gapN: 9,
+        hi: `<path d="M-4.8,-11.4 -2,-3" stroke="#FFFCF0" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".85"/>`,
+        sh: `<path d="M6,2 8.6,13.2 0,7.6Z" fill="#C98F22" opacity=".5"/>`
+      })}`;
   },
   gift() {
+    const box = 'M-15.6,-4.6h31.2v21.4h-31.2z';
+    const lid = 'M-16.6,-9.8h33.2v5.6h-33.2z';
     return `
-      <path d="M-15.6,-4.6h31.2v21.4h-31.2z" fill="#2C7047" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M-16.6,-9.6h33.2v5.4h-33.2z" fill="#3B8756" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>
-      <path d="M-3.4,-9.6h6.8v26.4h-6.8z" fill="#EFB63F" stroke="${OL}" stroke-width="1.6"/>
-      <path d="M-3.4,-9.6c-7.4,-6.8 -13.2,-3.2 -10.8,1.6 2.4,4.6 9,.8 10.8,-1.6Z" fill="#EFB63F" stroke="${OL}" stroke-width="1.6"/>
-      <path d="M3.4,-9.6c7.4,-6.8 13.2,-3.2 10.8,1.6 -2.4,4.6 -9,.8 -10.8,-1.6Z" fill="#EFB63F" stroke="${OL}" stroke-width="1.6"/>
-      <path d="M-12,10.6h24" stroke="#17452C" stroke-width="2" opacity=".35"/>
-      <path d="M-12.6,-4.6h9" stroke="${CREAM}" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>`;
+      ${cfill(box, { x: -17, y: -6, w: 34, h: 24 }, {
+        fill: '#2C7047', shades: ['#17452C', '#2C7047', '#4E9A69'], angle: -58, gap: 4, gapN: 9,
+        hi: `<path d="M-12.4,-2.4 -12.4,14" stroke="#8FD0A4" stroke-width="2.4" stroke-linecap="round" opacity=".45" fill="none"/>`
+      })}
+      ${cfill(lid, { x: -18, y: -11, w: 36, h: 7 }, {
+        fill: '#3B8756', shades: ['#22573A', '#3B8756', '#6BAE80'], angle: -14, gap: 3, gapN: 5, w: 2
+      })}
+      <path d="M-3.4,-9.8h6.8v26.4h-6.8z" fill="#EFB63F" stroke="${OL}" stroke-width="1.5"/>
+      <path d="M-3.4,-9.8c-7.4,-6.8 -13.2,-3.2 -10.8,1.6 2.4,4.6 9,.8 10.8,-1.6Z" fill="#EFB63F" stroke="${OL}" stroke-width="1.5"/>
+      <path d="M3.4,-9.8c7.4,-6.8 13.2,-3.2 10.8,1.6 -2.4,4.6 -9,.8 -10.8,-1.6Z" fill="#EFB63F" stroke="${OL}" stroke-width="1.5"/>
+      <path d="M-12.2,10.2h9" stroke="${CREAM}" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>`;
   },
   snow() {
-    return `
-      <g fill="none" stroke="#2E5FA3" stroke-width="3" stroke-linecap="round">
-        <path d="M0,-19V19M-16.4,-9.5 16.4,9.5M-16.4,9.5 16.4,-9.5"/>
-        <path d="M0,-19l-4.8,4.8M0,-19l4.8,4.8M0,19l-4.8,-4.8M0,19l4.8,-4.8"/>
-        <path d="M-16.4,-9.5l-1.6,-6M-16.4,-9.5l-6,-1.6M16.4,9.5l1.6,6M16.4,9.5l6,1.6"/>
-        <path d="M16.4,-9.5l1.6,-6M16.4,-9.5l6,-1.6M-16.4,9.5l-1.6,6M-16.4,9.5l-6,1.6"/>
-      </g>
-      <circle cx="0" cy="0" r="3.4" fill="#DCEBF7" stroke="#2E5FA3" stroke-width="1.6"/>`;
+    const arms = [[[0, -19], [0, 19]], [[-16.4, -9.5], [16.4, 9.5]], [[-16.4, 9.5], [16.4, -9.5]]];
+    let lines = '';
+    arms.forEach((pts, i) => {
+      lines += crayonLine(pts, seeded(700 + i), { color: '#2E5FA3', w: 3.2, opacity: 0.9, wobble: 0.7 });
+    });
+    const ticks = [
+      [[0, -19], [-4.8, -14.4]], [[0, -19], [4.8, -14.4]],
+      [[0, 19], [-4.8, 14.2]], [[0, 19], [4.8, 14.2]],
+      [[-16.4, -9.5], [-15.2, -15]], [[-16.4, -9.5], [-10.6, -11.4]],
+      [[16.4, 9.5], [15.2, 15]], [[16.4, 9.5], [10.6, 11.4]],
+      [[16.4, -9.5], [15.2, -15]], [[16.4, -9.5], [10.6, -11.4]],
+      [[-16.4, 9.5], [-15.2, 15]], [[-16.4, 9.5], [-10.6, 11.4]]
+    ];
+    ticks.forEach((pts, i) => { lines += crayonLine(pts, seeded(800 + i), { color: '#2E5FA3', w: 2.4, opacity: 0.8, wobble: 0.4 }); });
+    return `${lines}
+      <circle cx="0" cy="0" r="4" fill="#DCEBF7" stroke="#2E5FA3" stroke-width="1.6"/>
+      <circle cx="-1" cy="-1" r="1.3" fill="#FFFFFF" opacity=".8"/>`;
   },
   candy() {
+    const cane = 'M-2,19V-3c0,-8 5.4,-14 13,-14 7.2,0 12,5 12,11.4 0,5.6 -4,9.6 -9,9.6';
     return `
-      <path d="M-2,19V-3c0,-8 5.4,-14 13,-14 7.2,0 12,5 12,11.4 0,5.6 -4,9.6 -9,9.6"
-        fill="none" stroke="${CREAM}" stroke-width="9.4" stroke-linecap="round"/>
-      <path d="M-2,19V-3c0,-8 5.4,-14 13,-14 7.2,0 12,5 12,11.4 0,5.6 -4,9.6 -9,9.6"
-        fill="none" stroke="#D8341F" stroke-width="9.4" stroke-linecap="round" stroke-dasharray="3.4 5.6"/>
-      <path d="M-2,19V-3c0,-8 5.4,-14 13,-14 7.2,0 12,5 12,11.4"
-        fill="none" stroke="${OL}" stroke-width="1.6" opacity=".45"/>
-      <path d="M-5,17.6c1.6,1.2 4.4,1.2 6,0" fill="none" stroke="${OL}" stroke-width="1.6" opacity=".35"/>`;
+      <path d="${cane}" fill="none" stroke="${CREAM}" stroke-width="9.8" stroke-linecap="round"/>
+      <path d="${cane}" fill="none" stroke="#D8341F" stroke-width="9.8" stroke-linecap="round" stroke-dasharray="4 5.4" opacity=".95"/>
+      <path d="${cane}" fill="none" stroke="#F2745C" stroke-width="3.2" stroke-linecap="round" opacity=".55"/>
+      <path d="${cane}" fill="none" stroke="${OL}" stroke-width="1.5" opacity=".4"/>
+      <path d="M-5,17.4c1.8,1.4 4.6,1.4 6.2,0" fill="none" stroke="${OL}" stroke-width="1.5" opacity=".3"/>
+      <path d="M-4.4,6.6c1,-3 1.4,-5.4 1.2,-8.4" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".5"/>`;
   },
   pinecone() {
+    const body = 'M0,-19c8.8,0 13,8.4 13,17 0,8.6 -5.4,15.6 -13,15.6S-13,6.6 -13,-2c0,-8.6 4.2,-17 13,-17Z';
     return `
-      <path d="M0,-19c8.8,0 13,8.4 13,17 0,8.6 -5.4,15.6 -13,15.6S-13,6.6 -13,-2c0,-8.6 4.2,-17 13,-17Z"
-        fill="#8A5B39" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>
-      ${[0, 1, 2, 3, 4].map((i) => `<path d="M${-9.6 + i * 1.4},${-10 + i * 5.4}c4,-3.2 9,-3.2 13.2,0" fill="none" stroke="${OL}" stroke-width="1.6" opacity=".55"/>`).join('')}
-      <path d="M-8,-12c2.6,-3 6,-4.6 9,-4.8" fill="none" stroke="${CREAM}" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>
+      ${cfill(body, { x: -14, y: -20, w: 28, h: 36 }, {
+        fill: '#8A5B39', shades: ['#5E3620', '#8A5B39', '#B9895E'], angle: -64, gap: 4, gapN: 9,
+        hi: `<path d="M-7.6,-12.4c2.6,-3 6,-4.6 9,-4.8" fill="none" stroke="#E6C7A6" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>`
+      })}
+      ${[0, 1, 2, 3, 4].map((i) => `<path d="M${-9.6 + i * 1.4},${-10 + i * 5.4}c4,-3.2 9,-3.2 13.2,0" fill="none" stroke="#4E2C1A" stroke-width="1.5" opacity=".5"/>`).join('')}
       <path d="M0,-19c-2,-5 -1,-8.4 2.4,-10.4" fill="none" stroke="#2C7047" stroke-width="3" stroke-linecap="round"/>`;
   }
 };

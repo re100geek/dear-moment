@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>선물이 도착했어요 — 디어모먼트 DearMoment</title>
 <meta name="description" content="12월 25일에 열리는 크리스마스 트리 선물.">
-<meta name="theme-color" content="#FCFBFA">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F6F2'/%3E%3Cpath d='M16 5l6.4 10.4h-4.2L24 27H8l5.8-11.6H9.6z' fill='%232F7A4E'/%3E%3Ccircle cx='16' cy='4.6' r='1.9' fill='%23DE3B22'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/base.css?v=20261203h">
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="assets/css/round.css">
 <link rel="stylesheet" href="assets/css/motion-ux.css">
 <link rel="stylesheet" href="assets/css/pastel2.css?v=20261202a">
-<link rel="stylesheet" href="assets/css/hand-milky.css?v=20261203h">
+<link rel="stylesheet" href="assets/css/hand-milky.css?v=20261203i">
 </head>
 <body class="page-gift">
 
@@ -97,6 +97,15 @@
           </div>
 
           <button type="button" class="link-btn sealed__preview" id="previewBtn">미리 열어보기</button>
+          <p class="sealed__point" aria-hidden="true">
+            <svg viewBox="0 0 104 84" fill="none" stroke="#C0392B" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M94 76C80 70 66 56 54 36" opacity=".9"/>
+              <path d="M54 36 68 40" />
+              <path d="M54 36 57 50" />
+              <path d="M90 72C78 66 66 54 56 38" stroke="#E8763A" stroke-width="1.6" opacity=".55"/>
+            </svg>
+            <b>여기서 미리 볼 수 있어요</b>
+          </p>
 
           <div class="calcard" id="calCard" hidden>
             <span class="calcard__ico" aria-hidden="true">
@@ -285,11 +294,20 @@
           <circle class="cine__hold-fill" cx="68" cy="68" r="64" pathLength="1"></circle>
         </svg>
       </button>
-      <span class="env2__hint">꾹 눌러서 봉인을 떼요</span>
+      <span class="env2__hint">인장을 톡 눌러도, 꾹 눌러도 열려요</span>
+      <span class="env2__point" aria-hidden="true">
+        <svg viewBox="0 0 104 84" fill="none" stroke="#C0392B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M96 78C80 72 64 56 50 34" opacity=".92"/>
+          <path d="M50 34 65 39"/>
+          <path d="M50 34 53 49"/>
+          <path d="M92 74C78 68 64 54 52 36" stroke="#E8763A" stroke-width="1.8" opacity=".5"/>
+        </svg>
+        <b>여기!</b>
+      </span>
     </div>
   </div>
 </div>
 
-<script type="module" src="assets/js/gift.js"></script>
+<script type="module" src="assets/js/gift.js?v=20261203i"></script>
 </body>
 </html>

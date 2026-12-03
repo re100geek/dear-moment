@@ -162,9 +162,9 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
 
     tiers += `<g class="tier-g" transform="rotate(${r(tilt)} ${CX} ${r(g.yTop + g.h * 0.6)})">
       ${crayonPath(d, box, rnd, {
-        fill: tone, shades, angle: -50 + i * 5, gap: 7.6, outline: P.greenDeep,
-        outlineW: 4.4, highlight: hi, shadow: sh, grainOp: 0.22,
-        opacity: [0.45, 0.85]
+        fill: tone, shades, angle: -50 + i * 5, gap: 9.5, outline: P.greenDeep,
+        outlineW: 4.4, highlight: hi, shadow: sh, grainOp: 0.14,
+        opacity: [0.3, 0.68], cross: 34 + i * 4, gapN: 34, strokeW: [5, 11]
       })}
       <g class="needles">${needles(g, rnd)}</g>
       ${snowOnTier(g, rnd)}
@@ -190,10 +190,10 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
         const ld = ((i * 7 + ri * 11) % 23) / 10;
         const rr = row.r * (0.9 + ((i * 5 + ri) % 3) * 0.08);
         out += `<g class="xmas-light bulb" style="--ld:${ld}s">
-          <circle cx="${r(x)}" cy="${r(y + 7)}" r="${r(rr * 3.2)}" fill="url(#crayonGlow)" class="halo"/>
+          <circle cx="${r(x)}" cy="${r(y + 7)}" r="${r(rr * 2.3)}" fill="url(#crayonGlow)" class="halo" opacity=".55"/>
           <path d="M${r(x)},${r(y - 4)}v4" stroke="#B98A4A" stroke-width="1.8" opacity=".75"/>
-          <path d="${blob(x, y + 6, rr, rr * 1.16, rnd, { lobes: 8, amp: 0.1 })}" fill="${i % 3 === 1 ? '#FFE9B2' : '#FFD07A'}" stroke="#D89A34" stroke-width="1.6"/>
-          <path d="M${r(x - rr * 0.45)},${r(y + 2.4)} q${r(rr * 0.5)},${r(-rr * 0.45)} ${r(rr * 0.95)},${r(-rr * 0.1)}" fill="none" stroke="#FFF8E2" stroke-width="2" opacity=".95" stroke-linecap="round"/>
+          <path d="${blob(x, y + 6, rr, rr * 1.16, rnd, { lobes: 8, amp: 0.1 })}" fill="${i % 3 === 1 ? '#FFF1CE' : '#FFE2A8'}" stroke="#D89A34" stroke-width="1.6"/>
+          <path d="M${r(x - rr * 0.45)},${r(y + 2.4)} q${r(rr * 0.5)},${r(-rr * 0.45)} ${r(rr * 0.95)},${r(-rr * 0.1)}" fill="none" stroke="#FFFDF2" stroke-width="2" opacity=".95" stroke-linecap="round"/>
           <circle cx="${r(x + rr * 0.2)}" cy="${r(y + rr * 1.28)}" r="${r(rr * 0.24)}" fill="#FFB44A" opacity=".85"/>
         </g>`;
       }
@@ -216,24 +216,37 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
       fill="none" stroke="${P.brown}" stroke-width="2.8" stroke-linecap="round" opacity=".4"/>
   </g>`;
 
-  /* 꼭대기 별 */
-  const star = `<g class="star-topper" transform="translate(${CX},${TIP - 40}) rotate(-7)">
-    <circle cx="0" cy="0" r="52" fill="url(#crayonGlow)" opacity=".7"/>
-    <path d="M0,-42 L12.4,-13.4 43,-9.6 20.4,11.8 26.6,42 0,27.2 -26.6,42 -20.4,11.8 -43,-9.6 -12.4,-13.4 Z"
-      fill="${P.yellow}" stroke="#C08A22" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M0,-30 L8,-9.6 27,-6.8 12.8,6.6 16.4,27 0,17.4 -16.4,27 -12.8,6.6 -27,-6.8 -8,-9.6 Z"
-      fill="#F7D06A" opacity=".75"/>
-    <path d="M-6,-24 L-2,-12" stroke="#FFF6D8" stroke-width="4" opacity=".7" stroke-linecap="round"/>
-    <path d="M0,-42 v-12" stroke="#C08A22" stroke-width="4" stroke-linecap="round" opacity=".8"/>
-    <g stroke="#EFB63F" stroke-width="3.4" stroke-linecap="round" opacity=".85">
-      <path d="M-52,-18 l-11,-6"/><path d="M52,-18 l11,-6"/>
-      <path d="M-58,12 l-13,2"/><path d="M58,12 l13,2"/>
+  /* 꼭대기 별 — 크레용으로 칠한 별 (꼭대기가 잘리지 않게 y 를 조금 넓혔다) */
+  const starD = (() => {
+    const R = 44, r2 = 17.6, cx = 0, cy = 0, rot = -Math.PI / 2;
+    const pts = [];
+    for (let i = 0; i < 10; i++) {
+      const rr = i % 2 ? r2 : R;
+      const a = rot + (i * Math.PI) / 5 + (rnd() - 0.5) * 0.035;
+      pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+    }
+    return curve(pts, true);
+  })();
+  const star = `<g class="star-topper" transform="translate(${CX},${TIP - 34}) rotate(-7)">
+    <circle cx="0" cy="0" r="46" fill="url(#crayonGlow)" opacity=".5"/>
+    ${crayonPath(starD, { x: -46, y: -46, w: 92, h: 92 }, rnd, {
+      fill: P.yellow, shades: ['#D99B23', P.yellow, '#FFE49B'], angle: -38, gap: 4.6,
+      outline: '#B8811C', outlineW: 3.4, opacity: [0.4, 0.82], gapN: 10, grain: false,
+      highlight: `<path d="M-16,-4 L-6,-16" fill="none" stroke="#FFF8E2" stroke-width="6" stroke-linecap="round" opacity=".8"/>`
+    })}
+    <path d="M0,-46 v-9" stroke="#C08A22" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+    <g stroke="#E9AE37" stroke-width="3.2" stroke-linecap="round" opacity=".8">
+      <path d="M-52,-16 l-9,-6"/><path d="M52,-16 l9,-6"/>
+      <path d="M-56,12 l-10,3"/><path d="M56,12 l10,3"/>
     </g>
   </g>`;
 
-  /* 달아 둔 방울 — 가지 끝에 자연스럽게 */
+  /* 달아 둔 방울 — 가지 끝에 자연스럽게.
+     2026-12-03: 밋밋한 원 대신 크레용으로 칠한 유리구 — 종이 틈·겹획·고리까지 */
   const baubleCols = [
-    [P.red, P.redDark], [P.blue, '#1E4173'], [P.yellow, '#C08A22']
+    [P.red, P.redDark, '#F2735B'],
+    [P.blue, '#1E4173', '#7FA3D6'],
+    [P.yellow, '#C08A22', '#FFE39B']
   ];
   const baubleSpots = [];
   [1, 2, 3, 4].forEach((tier, k) => {
@@ -246,41 +259,55 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
         y: hem - 16 - ((k + j) % 3) * 9,
         rr: 14 + ((k + j) % 3) * 1.6,
         c: baubleCols[(k + j + tier) % baubleCols.length][0],
-        edge: baubleCols[(k + j + tier) % baubleCols.length][1]
+        edge: baubleCols[(k + j + tier) % baubleCols.length][1],
+        light: baubleCols[(k + j + tier) % baubleCols.length][2]
       });
     });
   });
-  const baubles = baubleSpots.slice(0, 6).map((b, i) => `
+  const baubles = baubleSpots.slice(0, 6).map((b, i) => {
+    const d = blob(b.x, b.y, b.rr, b.rr * 1.02, rnd, { lobes: 11, amp: 0.045 });
+    const box = { x: b.x - b.rr - 5, y: b.y - b.rr - 5, w: b.rr * 2 + 10, h: b.rr * 2 + 10 };
+    const hi = `<path d="M${r(b.x - b.rr * 0.5)},${r(b.y - b.rr * 0.16)}a${r(b.rr * 0.42)},${r(b.rr * 0.5)} 0 0 1 ${r(b.rr * 0.3)},${r(-b.rr * 0.46)}" fill="none" stroke="#FFFDF6" stroke-width="${r(b.rr * 0.22)}" stroke-linecap="round" opacity=".85"/>`;
+    const sh = `<path d="M${r(b.x + b.rr * 0.4)},${r(b.y - b.rr * 0.7)}a${r(b.rr * 0.9)},${r(b.rr * 0.95)} 0 0 1 0,${r(b.rr * 1.35)}" fill="none" stroke="${b.edge}" stroke-width="${r(b.rr * 0.5)}" stroke-linecap="round" opacity=".45"/>`;
+    return `
     <g class="bulb" style="--d:${r(i * 0.6)}s">
       <path d="M${r(b.x)},${r(b.y - b.rr - 18)} q-2,10 0,18" stroke="#A9713B" stroke-width="2" fill="none" opacity=".8"/>
-      <circle cx="${r(b.x)}" cy="${r(b.y)}" r="${b.rr}" fill="${b.c}" stroke="${b.edge}" stroke-width="3.2"/>
-      <path d="M${r(b.x - b.rr * 0.6)},${r(b.y + b.rr * 0.24)} a${r(b.rr * 0.74)},${r(b.rr * 0.74)} 0 0 0 ${r(b.rr * 0.92)},${r(b.rr * 0.48)}" fill="none" stroke="${b.edge}" stroke-width="3" opacity=".5"/>
-      <ellipse cx="${r(b.x - b.rr * 0.34)}" cy="${r(b.y - b.rr * 0.38)}" rx="${r(b.rr * 0.31)}" ry="${r(b.rr * 0.25)}" fill="#FFF8E8" opacity=".85" transform="rotate(-28 ${r(b.x - b.rr * 0.34)} ${r(b.y - b.rr * 0.38)})"/>
-      <rect x="${r(b.x - 3.6)}" y="${r(b.y - b.rr - 6)}" width="7.2" height="5.4" rx="1.8" fill="#C99A4E" stroke="#8A6329" stroke-width="1.3"/>
-    </g>`).join('');
+      ${crayonPath(d, box, rnd, {
+        fill: b.c, shades: [b.edge, b.c, b.light], angle: -42, gap: 4.2,
+        outline: b.edge, outlineW: 2.3, opacity: [0.4, 0.8],
+        highlight: hi, shadow: sh, gapN: 9, grain: false
+      })}
+      <rect x="${r(b.x - 3.8)}" y="${r(b.y - b.rr - 6.4)}" width="7.6" height="5.6" rx="1.9" fill="#C99A4E" stroke="#8A6329" stroke-width="1.3"/>
+    </g>`;
+  }).join('');
 
-  /* 밑동 선물 */
+  /* 밑동 선물 — 상자는 크레용으로 칠하고 리본만 또렷하게 */
+  const giftBox = (cx, cy, w, h, rot, fill, shades, edge, ribbon, ribbonW) => {
+    const d = curve([[-w, -h], [w * 0.2, -h * 1.12], [w, -h], [w * 1.06, h], [0, h * 1.1], [-w * 0.94, h]], true);
+    const box = { x: cx - w - 10, y: cy - h - 10, w: w * 2 + 20, h: h * 2 + 20 };
+    return `<g transform="translate(${cx},${cy}) rotate(${rot})">
+      ${crayonPath(d, box, rnd, {
+        fill, shades, angle: -52, gap: 5.4, outline: edge, outlineW: 3.2,
+        opacity: [0.42, 0.82], gapN: 12, grain: false,
+        highlight: `<path d="M${-w * 0.8},${-h * 0.6} L${w * 0.5},${-h * 0.86}" stroke="#FFFFFF" stroke-width="3" opacity=".35" stroke-linecap="round" fill="none"/>`
+      })}
+      <path d="M${-6},${-h - 4}v${h * 2 + 8}" stroke="${ribbon}" stroke-width="${ribbonW}" stroke-linecap="round"/>
+      <path d="M${-w * 0.96},${h * 0.12}h${w * 1.94}" stroke="${ribbon}" stroke-width="${ribbonW * 0.9}" stroke-linecap="round"/>
+    </g>`;
+  };
   const gifts = `<g class="base-gifts">
-    <g transform="translate(${CX - 202},${BASE + 18}) rotate(-4)">
-      <path d="${curve([[ -36, -28 ], [ 6, -32 ], [ 36, -27 ], [ 38, 26 ], [ 0, 30 ], [ -34, 26 ]], true)}" fill="${P.red}" stroke="${P.brownDark}" stroke-width="3.4" stroke-linejoin="round"/>
-      <path d="M-5,-30v58" stroke="${P.cream}" stroke-width="7"/>
-      <path d="M-36,0h74" stroke="${P.cream}" stroke-width="7"/>
+    <g transform="translate(${CX - 202},${BASE + 20}) rotate(-4)">
+      ${giftBox(0, 0, 36, 28, 0, P.red, [P.redDark, P.red, '#EF6A4A'], P.brownDark, P.cream, 7)}
       <path d="M-5,-30c-14,-16 -24,-4 -12,4 8,6 14,0 17,-4" fill="${P.cream}" stroke="${P.brownDark}" stroke-width="2.4"/>
       <path d="M-5,-30c14,-16 24,-4 12,4 -8,6 -14,0 -17,-4" fill="${P.cream}" stroke="${P.brownDark}" stroke-width="2.4"/>
-      <path d="M-30,10 l60,0" stroke="${P.redDark}" stroke-width="3" opacity=".4"/>
     </g>
-    <g transform="translate(${CX + 6},${BASE + 30}) scale(.92)">
-      <path d="${curve([[ -28, -24 ], [ 4, -27 ], [ 28, -24 ], [ 30, 22 ], [ 0, 25 ], [ -28, 22 ]], true)}" fill="${P.brown}" stroke="${P.brownDark}" stroke-width="3.2"/>
-      <path d="M-28,-8h58" stroke="${P.cream}" stroke-width="5.4" opacity=".9"/>
-      <path d="M-6,-26v48" stroke="${P.orange}" stroke-width="5.4" opacity=".85"/>
+    <g transform="translate(${CX + 6},${BASE + 32}) scale(.92)">
+      ${giftBox(0, 0, 28, 24, 0, P.brown, ['#5E3620', P.brown, '#9A6440'], P.brownDark, P.cream, 5.4)}
     </g>
-    <g transform="translate(${CX + 168},${BASE + 8}) rotate(2)">
-      <path d="${curve([[ -46, -36 ], [ 8, -41 ], [ 46, -35 ], [ 48, 30 ], [ 0, 34 ], [ -45, 30 ]], true)}" fill="${P.orange}" stroke="${P.brownDark}" stroke-width="3.6" stroke-linejoin="round"/>
-      <path d="M-46,-24h94" stroke="#C9561F" stroke-width="9"/>
-      <path d="M0,-38v72" stroke="${P.cream}" stroke-width="8"/>
+    <g transform="translate(${CX + 168},${BASE + 10}) rotate(2)">
+      ${giftBox(0, 0, 46, 35, 0, P.orange, ['#C9561F', P.orange, '#F49C63'], P.brownDark, P.cream, 8)}
       <path d="M0,-38c-16,-20 -30,-8 -20,5" fill="none" stroke="${P.red}" stroke-width="6" stroke-linecap="round"/>
       <path d="M0,-38c16,-20 30,-8 20,5" fill="none" stroke="${P.red}" stroke-width="6" stroke-linecap="round"/>
-      <path d="M-14,8 h28" stroke="#FFD9B8" stroke-width="3" opacity=".5" stroke-linecap="round"/>
     </g>
   </g>`;
 
@@ -328,7 +355,7 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
   });
 
   return `
-  <svg class="tree-svg ${open ? 'is-open' : ''}" viewBox="0 0 640 860" role="img" aria-label="크리스마스 트리">
+  <svg class="tree-svg ${open ? 'is-open' : ''}" viewBox="0 -46 640 912" role="img" aria-label="크리스마스 트리">
     ${crayonTreeDefs()}
     <g class="tree-art" filter="url(#treeWobble)">
       ${shadow}
@@ -345,15 +372,15 @@ export function treeSVG({ ornaments = [], open = false, seed = 'han', animate = 
   </svg>`;
 }
 
-/* 가지 위 눈 — 위쪽 표면에만 짧게 */
+/* 가지 위 결 — 크림색 긴 획은 긁힌 자국처럼 보여서 짧은 옅은 결로 바꿨다 */
 function snowOnTier(g, rnd) {
   let s = '';
-  const n = 7;
+  const n = 5;
   for (let i = 0; i < n; i++) {
     const t = (i + 0.5) / n;
-    const x = CX - g.halfW * 0.55 + t * g.halfW * 1.1 + (rnd() - 0.5) * 14;
-    const y = g.yTop + g.h * (0.42 + Math.abs(t - 0.5) * 0.9) + (rnd() - 0.5) * 6;
-    s += `<path d="M${r(x)},${r(y)}q${r(4 + rnd() * 5)},${r(-2 - rnd() * 2)} ${r(11 + rnd() * 8)},${r(-1 - rnd() * 2)}" fill="none" stroke="${P.cream}" stroke-width="${r(2.6 + rnd() * 2.4)}" opacity="${r(0.28 + rnd() * 0.22)}" stroke-linecap="round"/>`;
+    const x = CX - g.halfW * 0.5 + t * g.halfW * 1.0 + (rnd() - 0.5) * 12;
+    const y = g.yTop + g.h * (0.46 + Math.abs(t - 0.5) * 0.8) + (rnd() - 0.5) * 8;
+    s += `<path d="M${r(x)},${r(y)}q${r(3 + rnd() * 3)},${r(-1.4 - rnd())} ${r(6 + rnd() * 4)},${r(-0.8 - rnd())}" fill="none" stroke="#8FC49A" stroke-width="${r(1.6 + rnd() * 1.4)}" opacity="${r(0.18 + rnd() * 0.18)}" stroke-linecap="round"/>`;
   }
   return `<g class="snow-dust">${s}</g>`;
 }
@@ -370,13 +397,20 @@ function crayonTreeDefs() {
       <feComponentTransfer><feFuncA type="linear" slope=".85" intercept="-.1"/></feComponentTransfer>
       <feComposite in2="SourceGraphic" operator="in"/>
     </filter>
+    <!-- 종이 결에 눌린 흰 점 — 크레용칠이 100% 차지 않게 한다 -->
+    <filter id="crayonTooth" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="2" seed="17" result="t"/>
+      <feColorMatrix in="t" type="saturate" values="0" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.15 0 0 0 -0.58" result="a"/>
+      <feComposite in="SourceGraphic" in2="a" operator="out"/>
+    </filter>
     <filter id="crayonBlur" x="-30%" y="-60%" width="160%" height="220%">
       <feGaussianBlur stdDeviation="8"/>
     </filter>
     <radialGradient id="crayonGlow" cx=".5" cy=".5" r=".5">
-      <stop offset="0" stop-color="#FFE7A8" stop-opacity=".95"/>
-      <stop offset=".45" stop-color="#FFD37E" stop-opacity=".4"/>
-      <stop offset="1" stop-color="#FFC96B" stop-opacity="0"/>
+      <stop offset="0" stop-color="#FFF6DF" stop-opacity=".85"/>
+      <stop offset=".45" stop-color="#FFEFC6" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#FFEFC6" stop-opacity="0"/>
     </radialGradient>
   </defs>`;
 }

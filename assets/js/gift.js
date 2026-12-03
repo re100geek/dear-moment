@@ -10,7 +10,7 @@ import {
   fmtDate, relLabel, query, todayISO
 } from './core.js';
 import { treeSVG, ornamentSVG, ORNAMENT_META, ORNAMENT_TYPES } from './tree.js';
-import { buildLetter, buildQuiz, checkAnswer, addressOf, normalizeLetter } from './letter.js';
+import { buildLetter, buildQuiz, checkAnswer, addressOf, normalizeLetter, demoGift } from './letter.js';
 import { openPlans } from './plans.js';
 import { grantReplyCoupon } from './promos.js';
 import { musicBox } from './audio.js';
@@ -31,6 +31,10 @@ import { waxSealSVG } from './stationery.js';
 const LOCK_MAX_TRIES = 5;
 const LOCK_COOLDOWN_MS = 30000;
 
+/* 공개 예시 트리 — 잠금 정답을 아무도 모르는 데모라, 예시 편지로 열어 준다.
+   (실사용 선물의 잠금 동작은 그대로 둔다) */
+const EXAMPLE_GIFT_ID = 'pbr6rh98';
+
 let gift = null;         /* 공개부 + (해제 후) 비밀부 */
 let env = null;          /* 암호 봉투 (해제 후에만 존재) */
 let lock = null;         /* {type, question, isPin} */
@@ -44,21 +48,35 @@ let letterBook = null;
 let dailyTimer = null;
 let openHold = null;
 let lights = null;
+let demo = false;        /* 예시 트리 모드 — 잠금 없이 예시 편지로 열린다 */
+let opening = false;     /* 개봉 중복 실행 방지 */
 
 /* ---------------- boot ---------------- */
 (async function boot() {
   shortId = String(query('id') || '').trim();
   const code = hashGift();
 
+  /* 예시 진입: ?demo=1 · ?open=1225 단독 · 예시 트리 id 인데 코드가 없는 경우 */
+  if (String(query('demo') || '') === '1') { await bootDemo(); return; }
+
   if (shortId) { await bootShort(); return; }
 
-  if (!code) { fail('no-code'); return; }
+  if (!code) {
+    if (query('open') === '1225') { await bootDemo(); return; }
+    fail('no-code'); return;
+  }
   try {
     if (isEnvelope(code)) {
       env = await decodeEnvelope(code);
       if (!env || (env.v !== 2 && env.v !== 3) || !env.p || !env.k || !env.ct || !env.iv) throw new Error('bad envelope');
       gift = sanitizePublic(env.p);
       lock = lockInfo(env);
+      /* 랜딩의 예시 트리(id: demo)는 안내된 열쇠(1225)로 바로 열린다.
+         '예시 트리 열어보기'를 눌렀는데 또 비밀번호를 묻던 흐름을 없앤다. */
+      if (gift.id === 'demo' && lock && lock.isPin) {
+        const g = await unseal(env, '1225');
+        if (g) { gift = sanitizeGift(g); unlocked = true; demo = true; }
+      }
       const previewKey = safeSession('hangru.preview.' + gift.id);
       if (previewKey) {
         const g = await unseal(env, previewKey);
@@ -102,6 +120,29 @@ async function bootShort() {
     isPin: data.lockType !== 'question',
     iterations: 0
   };
+
+  /* 예시 트리 — 공개 링크인데 잠금 정답이 공개돼 있지 않아 아무도 열 수 없다.
+     서버의 공개부(이름·트리·장식)는 그대로 쓰고, 편지 본문만 예시 편지로 채운다. */
+  if (shortId === EXAMPLE_GIFT_ID) {
+    const d = demoGift();
+    const pub = gift;
+    gift = sanitizeGift({
+      ...d,
+      id: shortId,
+      title: pub.title || d.title,
+      to: pub.to || d.to,
+      from: pub.from || d.from,
+      rel: pub.rel || d.rel,
+      plan: pub.plan || d.plan,
+      openAt: pub.openAt || d.openAt,
+      created: pub.created || d.created,
+      ornaments: orns.length ? mapOrnaments(orns) : d.ornaments
+    });
+    lock = null;
+    demo = true;
+    unlocked = true;
+    document.body.classList.add('is-demo');
+  }
   opened = isOpen();
 
   /* 보낸 사람이 자기 트리를 미리 열어볼 때 — 세션에 둔 열쇠로 조용히 해제 */
@@ -125,6 +166,25 @@ async function bootShort() {
   startPolling();
   track('visit');
   track('recipient_open', { giftId: shortId });
+}
+
+/* 공개 예시 트리 — ?demo=1 · ?open=1225 단독 · 랜딩의 '예시 보기' */
+async function bootDemo() {
+  /* 모듈 뒤쪽의 상수(FORBIDDEN 등)가 초기화된 뒤에 실행되게 한 틱 미룬다 */
+  await Promise.resolve();
+  shortId = '';
+  const d = demoGift();
+  gift = sanitizeGift({ ...d });
+  lock = null;
+  demo = true;
+  unlocked = true;
+  opened = isOpen();
+  document.body.classList.add('is-demo');
+  paintIntro();
+  paintTree();
+  paintOrnaments();
+  finishBoot();
+  bind();
 }
 
 /* 공개부만으로 화면을 그린 뒤 공통 마무리 */
@@ -797,8 +857,22 @@ function hideCine() {
 }
 
 function startOpen() {
-  if (!unlocked) { hideCine(); showLockForm(); scrollToLock(); return; }
-  playCutscene(() => { showOpened({ animate: true }); scrollToLetter(); });
+  if (opening) return;
+  if (!unlocked && !demo) {
+    opening = true;
+    hideCine();
+    showLockForm();
+    scrollToLock();
+    opening = false;
+    toast('열쇠를 넣으면 편지가 열려요');
+    return;
+  }
+  opening = true;
+  playCutscene(() => {
+    showOpened({ animate: true });
+    scrollToLetter();
+    opening = false;
+  });
 }
 
 function playCutscene(then) {
@@ -1037,8 +1111,11 @@ function burstCenter() {
 function bind() {
   $('#shareBtn').addEventListener('click', shareGift);
 
-  /* 개봉 — 꾹 눌러서 확인(1,200ms). 손을 떼면 원복 */
-  openHold = holdToConfirm($('#openGift'), {
+  /* 개봉 — 꾹 눌러서 확인(1,200ms). 손을 떼면 원복
+     2026-12-03: 모바일에서 '탭했는데 아무 일도 안 일어난다'는 제보로
+     짧은 탭도 바로 열리게 했다. (탭 = 즉시, 꾹 = 진행률 애니메이션) */
+  const sealBtn = $('#openGift');
+  openHold = holdToConfirm(sealBtn, {
     duration: 1200,
     wrap: false,
     labels: { success: '열었어요' },
@@ -1048,6 +1125,39 @@ function bind() {
       startOpen();
     }
   });
+
+  /* 손가락이 닿은 순간을 재서 450ms 안에 떼면 탭으로 본다 */
+  let tapAt = 0;
+  sealBtn.addEventListener('pointerdown', () => { tapAt = performance.now(); }, true);
+  sealBtn.addEventListener('pointerup', () => {
+    const dt = performance.now() - tapAt;
+    if (dt > 0 && dt < 450) {
+      try { openHold.reset(); } catch (e) { /* noop */ }
+      startOpen();
+    }
+  }, true);
+
+  /* 인장을 정확히 못 짚어도 봉투(무대) 아무 데나 탭하면 열린다 */
+  const cineStage = $('#cineStage');
+  if (cineStage) {
+    cineStage.addEventListener('click', (e) => {
+      if (e.target.closest('#openGift')) return;
+      startOpen();
+    });
+  }
+
+  /* 예시 모드 — 잠금 대신 예시 편지 안내 */
+  if (demo) {
+    const pv = $('#previewBtn');
+    if (pv) pv.textContent = '예시 편지 열어보기';
+    const kicker = $('#fromLine');
+    if (kicker && !document.querySelector('.demo-chip')) {
+      const chip = document.createElement('span');
+      chip.className = 'demo-chip';
+      chip.textContent = '예시 트리';
+      kicker.appendChild(chip);
+    }
+  }
 
   /* 조명 줄 — 당기면 트리 전구가 꺼지고 켜진다 */
   const cord = $('#pullCord');
