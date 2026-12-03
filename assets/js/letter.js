@@ -783,7 +783,7 @@ const P6_PARENT = {
       `읽어 줘서 고마워.`,
       `올해는 좀 빨리 지나갔어.`,
       `{c}가 해 준 밥 생각이 자주 나.`,
-      `집에 있을 때는 몰랐는지 지금은 좀 다르게 느껴져.`,
+      `집에 있을 때는 몰랐는데 지금은 좀 다르게 느껴져.`,
       `요즘은 {c}한테 말을 더 하고 싶어.`,
       `올해도 집에 자주 못 갔어. 그게 좀 아쉬워.`,
       `요즘은 사소한 게 다 고맙게 느껴져.`,
@@ -1475,7 +1475,13 @@ const DEEP6 = {
     `그날 선생님이 아무것도 안 물어보신 게 고마웠어요.`,
     `그 일 끝나고 교실에 혼자 앉아 있었어요. 한참요.`,
     `그 뒤로 저는 그 자리에 가면 좀 천천히 걸어요.`,
-    `그날은 수업이 끝나도 교실에 좀 남아 있었어요.`
+    `그날은 수업이 끝나도 교실에 좀 남아 있었어요.`,
+    `그날은 집에 가는 길에 그 말씀을 한 번 더 곱씹었어요.`,
+    `그 뒤로 저는 그 자리에 가면 좀 오래 서 있어요.`,
+    `그날은 집에서도 그 얘기만 했어요.`,
+    `그 뒤로 저는 먼저 인사드리는 일이 늘었어요.`,
+    `그날은 하루가 좀 길게 느껴졌어요.`,
+    `그 일은 제가 지금도 들고 다니는 얘기예요.`
   ],
   friend: [
     `그날은 집에 가는 길에 네 얼굴을 한 번 그려 봤어.`,
@@ -1638,25 +1644,27 @@ function withExtras(base, honor, warmBase) {
   return out;
 }
 
-/* 어른(할머니·이모 등)에게 쓰는 편지에는 '선생님·수업' 문장이 어울리지 않는다 */
-function dropTeacherRefs(pool) {
-  const TEACH = /(선생님|수업|교실|학교생활)/;
+/* 관계에 안 맞는 문장 걸러 내기
+   · 어른(할머니·이모 등)에게는 '선생님·수업·교실'
+   · 부모에게는 '네 얼굴·너라서' 같은 또래 호칭 */
+const TEACH_REF = /(선생님|수업|교실|학교생활)/;
+const YOU_REF = /(네 얼굴|네 얘기|네 하루|네 쪽|네 소식|너라서|너한테|너를|네가 있어서|너랑|네 마음)/;
+
+function stripRefs(list, re) {
+  if (!re || !Array.isArray(list)) return list;
+  return list.filter((x) => !re.test(Array.isArray(x) ? x.join(' ') : String(x)));
+}
+
+function stripPoolRefs(pool, re) {
+  if (!re) return pool;
   const out = {};
-  for (const k of Object.keys(pool || {})) {
-    const v = pool[k];
-    out[k] = Array.isArray(v)
-      ? v.filter((x) => !(Array.isArray(x) ? TEACH.test(x.join(' ')) : TEACH.test(String(x))))
-      : v;
-  }
+  for (const k of Object.keys(pool || {})) out[k] = stripRefs(pool[k], re);
   return out;
 }
 
 function voice6(rel, tone, honor) {
   const t = ['warm', 'playful', 'plain'].includes(tone) ? tone : 'warm';
-  if (honor) {
-    const base = P6_TEACHER[t === 'playful' ? 'warm' : t] || P6_TEACHER.warm;
-    return withExtras(rel === 'teacher' ? base : dropTeacherRefs(base), true);
-  }
+  if (honor) return withExtras(P6_TEACHER[t === 'playful' ? 'warm' : t] || P6_TEACHER.warm, true);
   if (rel === 'mom' || rel === 'dad') return withExtras(P6_PARENT[t] || P6_PARENT.warm, false, t === 'plain' ? P6_PARENT.warm : null);
   if (rel === 'lover') return withExtras(P6_LOVER[t] || P6_LOVER.warm, false, t === 'plain' ? P6_LOVER.warm : null);
   if (rel === 'sibling') return withExtras({ ...P6_FRIEND[t], ...(P6_SIB[t] || P6_SIB.warm) }, false);
@@ -1966,7 +1974,9 @@ function localLetter(input) {
   const rel = input.relation || 'friend';
   const name = nickname || recipient || '너';
   const mode = ['short', 'medium', 'long'].includes(input.length) ? input.length : 'medium';
-  const voice = voice6(rel, tone, honor);
+  /* 어른(할머니 등)에게 '선생님·수업', 부모에게 '네 얼굴·너라서'가 섞이지 않게 */
+  const refRe = (honor && rel !== 'teacher') ? TEACH_REF : ((rel === 'mom' || rel === 'dad') ? YOU_REF : null);
+  const voice = stripPoolRefs(voice6(rel, tone, honor), refRe);
 
   const seedKey = [
     rel, tone, name, input.sender || '', mode, String(input.nonce || 0),
@@ -2003,9 +2013,9 @@ function localLetter(input) {
   /* 기억이 하나뿐이면 그날을 더 꺼내는 풀까지 쓴다 */
   const devAll = () => {
     const base = dev6(honor, rel, tone);
-    if (items.length > 1 && mode !== 'long') return base;
+    if (items.length > 1 && mode !== 'long') return stripRefs(base, refRe);
     const key = honor ? 'honor' : (rel === 'mom' || rel === 'dad') ? 'parent' : (rel === 'lover' ? 'lover' : 'friend');
-    return [...base, ...(DEEP6[key] || [])];
+    return stripRefs([...base, ...(DEEP6[key] || [])], refRe);
   };
 
   const blocks = [];   // { p, s, rank }  rank: 클수록 먼저 버린다
@@ -2118,7 +2128,7 @@ function localLetter(input) {
 
   /* ---------- 2문단: 첫 기억을 풀어 쓴다 ---------- */
   const vkey = honor ? 'teacher' : (rel === 'mom' || rel === 'dad') ? 'parent' : (rel === 'lover' ? 'lover' : 'friend');
-  const afterPool = after6(vkey, tone);
+  const afterPool = stripRefs(after6(vkey, tone), refRe);
   if (items[0]) {
     const c = { ...ctx0, when: items[0].when, whenE: items[0].whenE, scene: items[0].sceneNom };
     const size = mode === 'short' ? 3 : mode === 'long' ? 4 : 3;
@@ -2169,7 +2179,7 @@ function localLetter(input) {
         : `${t1} 얘기 하다가 ${t2} 얘기까지 왔네.`;
       push(3, tl, 12);
     } else if (i > 1 || mode !== 'short') {
-      const lk = pick6(rnd, link6(honor, rel, tone), used, c);
+      const lk = pick6(rnd, stripRefs(link6(honor, rel, tone), refRe), used, c);
       if (lk) push(3, lk, 12);
     }
     const unit = pick6Unit(rnd, voice.memNext, used, c, size);
@@ -2221,7 +2231,7 @@ function localLetter(input) {
   }
 
   /* ---------- 상대 쪽 이야기 청하기 ---------- */
-  const talkPool = talk6(honor, rel, tone);
+  const talkPool = stripRefs(talk6(honor, rel, tone), refRe);
   if (mode !== 'short') {
     push(4, pick6(rnd, talkPool, used, ctx0), 5);
     push(4, pick6(rnd, talkPool, used, ctx0), 5);
@@ -2256,7 +2266,7 @@ function localLetter(input) {
   };
   /* 사람 손글씨 처리(조사 생략·붙여 쓰기)로 10~25자가 줄어드는 몫을 미리 얹는다 */
   const [minLenRaw, maxLen] = LEN6[mode];
-  const minLen = minLenRaw + 36;
+  const minLen = minLenRaw + 46;
   let text = render();
 
   const shuffle6 = (arr) => {
