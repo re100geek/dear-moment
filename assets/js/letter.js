@@ -1402,8 +1402,7 @@ function localLetter(input) {
   const p5 = [];
   put(p5, take(v.close, (x) => fillC(x)));
   if (mode !== 'short') {
-    const xm = take([V7_XMAS[vkey]], (x) => fillC(x));
-    if (xm) p5.push(xm);
+    put(p5, take([V7_XMAS[vkey]], (x) => fillC(x)));
   }
   if (mode !== 'short') put(p5, take(v.close, (x) => fillC(x)));
   if (mode === 'long') put(p5, take(v.close, (x) => fillC(x)));
