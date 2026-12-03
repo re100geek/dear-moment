@@ -1,6 +1,6 @@
 /* 디어모먼트 — plan / checkout sheet + stamp widget */
 
-import { sheet, toast, esc, $ } from './core.js';
+import { sheet, toast, esc, $, store } from './core.js';
 import { PLANS, priceOf, calcTotal, won, promo, savePromo, useTicket, ticketReady, STAMP_GOAL, FLOOR, COUPON } from './promos.js';
 import { track, trackStamp } from './analytics.js';
 
@@ -220,6 +220,14 @@ export function openPlans({ selected = 'single', onConfirm, reason = '' } = {}) 
             savePromo(s);
             trackStamp();
           }
+
+          /* 결제는 끝났는데 '계속 만들기'를 누르지 않고 화면을 떠나도 이어서 만들 수 있게 표시해 둔다 */
+          store.set('paidPending', { at: Date.now(), plan: state.plan, total: total.total });
+          /* 무엇을 샀는지도 바로 남긴다 — '계속 만들기'를 누르지 않고 화면을 떠나도 이어서 만들 수 있게 */
+          store.set('plan', state.plan);
+          if (state.extra) store.set('giftcardExtra', state.extra);
+          const draft = store.get('draft', null);
+          if (draft) { draft.plan = state.plan; store.set('draft', draft); }
 
           const html = `
             <div class="pay-done">

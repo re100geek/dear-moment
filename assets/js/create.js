@@ -28,6 +28,9 @@ let state = store.get('draft', null);
 if (!state || !state.episodes) state = fresh();
 const qPlan = params.get('plan');
 if (qPlan && PLANS[qPlan]) state.plan = qPlan;
+/* 결제만 하고 만들기 화면을 떠났던 사람 — 저장된 결제 플랜으로 이어서 만든다 */
+const paidPlan = store.get('plan', null);
+if (!qPlan && paidPlan && PLANS[paidPlan] && state.plan === 'free') state.plan = paidPlan;
 if (params.get('coupon') === 'reply') { grantReplyCoupon(); }
 
 const save = debounce(() => store.set('draft', state), 350);
@@ -54,6 +57,9 @@ function paintPlan() {
     : `${p.name} · ${won(pr.now)}${p.extra ? '+α' : ''} · 사진 ${photoCount()}장`;
 }
 paintPlan();
+
+/* 만들기 화면에 들어왔으면 상단 '바로 만들기' 탭은 더 필요 없다 */
+if (state.plan && state.plan !== 'free') store.del('paidPending');
 
 $('#planChip').addEventListener('click', openPlanSheet);
 $('#upgradeBtn').addEventListener('click', openPlanSheet);
