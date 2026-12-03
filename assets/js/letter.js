@@ -2294,7 +2294,6 @@ function localLetter(input) {
     const add = { 1: 0, 2: 0, 3: 0, 4: 0 };
     for (const cand of shuffle6(pool)) {
       if (text.length >= minLen) break;
-      if (globalThis.__dmDebug) globalThis.__dmDebug(`pool1 ${cand.s} | len=${text.length}`);
       const p = cand.p;
       if (!cap[p] || add[p] >= cap[p]) continue;
       if (!cand.s || text.includes(cand.s) || dupNear(cand.s)) continue;
@@ -2321,7 +2320,6 @@ function localLetter(input) {
     let extraUsed = 0;
     for (const cand of shuffle6(pool2)) {
       if (text.length >= minLen) break;
-      if (globalThis.__dmDebug && (!cand.s || text.includes(cand.s) || dupNear(cand.s))) globalThis.__dmDebug(`pool2 reject ${cand.s}`);
       if (!cand.s || text.includes(cand.s) || dupNear(cand.s)) continue;
       if (cand.extra && extraUsed >= 4) continue;
       const target = blocks.some((b) => b.p === cand.p && !b.dead) ? cand.p : 3;
@@ -2333,7 +2331,6 @@ function localLetter(input) {
     }
   }
 
-  if (globalThis.__dmStats) globalThis.__dmStats({ len: text.length, minLen, blocks: blocks.length });
   /* 마지막 안전망 — 그래도 모자라면 그날 이야기를 몇 문장 더 붙인다 */
   if (text.length < minLen) {
     const spare = [];
