@@ -259,7 +259,8 @@ html body .hero__tree:not(:has(.tree-svg))::after { content: none; }
   html body .hero__tree {
     position: relative !important; left: auto !important; bottom: auto !important; transform: none !important;
     margin: 4px auto 0 !important; width: 100% !important; max-width: none !important;
-    height: clamp(220px, calc(100svh - 478px), 420px) !important;
+    --th: clamp(220px, calc(100svh - 478px), 420px);
+    height: var(--th) !important;
     display: flex !important; justify-content: center; align-items: flex-end;
   }
   html body .hero__tree .tree-svg,
@@ -267,9 +268,14 @@ html body .hero__tree:not(:has(.tree-svg))::after { content: none; }
     height: 100% !important; width: auto !important; max-width: 74% !important;
     max-height: none !important;
   }
-  /* 트리를 살짝 왼쪽으로 — 오른쪽 빈자리에 봉투를 기대 세운다 */
-  html body .hero__tree { justify-content: flex-start !important; padding-left: 6% !important; }
-  html body .hero__tree::after { width: 30%; right: 0; bottom: 10px; transform: rotate(-11deg); }
+  /* 트리를 살짝 왼쪽으로 — 오른쪽에 봉투를 기대 세운다.
+     봉투 크기·자리는 트리 높이(--th)에 맞춰, 짧은 폰에서 트리만 작아지고 봉투가 커 보이지 않게 */
+  html body .hero__tree svg { transform: translateX(calc(var(--th) * -.1)); }
+  html body .hero__tree::after {
+    width: auto; height: calc(var(--th) * .26);
+    right: auto; left: calc(50% + var(--th) * .15); bottom: 10px;
+    transform: rotate(-11deg);
+  }
   html body .hero__cta { margin-top: 16px !important; gap: 10px !important; }
   html body .hero__cta .btn { min-height: 50px !important; }
   html body .hero__fine { margin-top: 10px !important; font-size: var(--fs-15) !important; text-align: center; }
@@ -280,7 +286,12 @@ html body .hero__tree:not(:has(.tree-svg))::after { content: none; }
 }
 @media (min-width: 900px) {
   html body .hero__tree::before { bottom: 5%; }
-  html body .hero__tree::after { width: 24%; right: -13%; bottom: calc(5% + 4px); }
+  html body .hero__tree::after { width: 20%; right: -3%; bottom: calc(5% + 4px); }
+}
+/* 넓은 화면 — 트리 오른쪽 여백이 넉넉하니 봉투를 선물과 겹치지 않게 바깥으로 */
+@media (min-width: 1280px) {
+  html body .hero__tree::after { width: 22%; right: -21%; bottom: calc(5% + 2px); }
+  html body .hero__tree::before { right: -24%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
