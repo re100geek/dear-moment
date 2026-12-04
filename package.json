@@ -4,6 +4,8 @@
   "type": "module",
   "description": "디어모먼트 정적 프론트엔드 — 빌드 없음. tools/ 의 node 검사용으로만 쓴다.",
   "scripts": {
-    "check:envelope": "node tools/envelope-check.mjs"
+    "check:envelope": "node tools/envelope-check.mjs",
+    "check:letter": "node tools/letter-check.mjs",
+    "check": "node tools/envelope-check.mjs && node tools/letter-check.mjs"
   }
 }

@@ -226,7 +226,7 @@ const V7_MOOD_RULES = [
   ['hard', /(울|슬프|힘들|아팠|아프|다퉜|싸웠|미안|서운|그립|보고\s?싶|병원|입원|장례|이별|헤어)/],
   ['funny', /(웃|웃기|장난|놀|까먹|늦|뛰|넘어|실수|삐|투정|노래|춤|개그|드립|허둥|헤매|놓쳐|떠들|떠든|수다|폭소|빵\s?터)/],
   ['proud', /(발표|시험|합격|상을|상\s?받|1등|일등|이겼|우승|칭찬|성적|장학|수상|해냈)/],
-  ['warm', /(나눠|챙겨|도와|기다|데려|데리|해줬|해준|해주|주신|주셨|싸준|싸주|선물|생일|축하|위로|안아|업어|손|같이|함께|고마|처음\s?만나)/]
+  ['warm', /(보내준|보내줬|보내주|싸서|쪽지|응원|상담|편지|영화|귤|옛날\s?사진|나눠|챙겨|도와|기다|데려|데리|해줬|해준|해주|주신|주셨|싸준|싸주|선물|생일|축하|위로|안아|업어|손|같이|함께|고마|처음\s?만나)/]
 ];
 
 function v7Mood(mem) {
@@ -384,7 +384,7 @@ const V7 = {
     meta: [
       '그래서 이 편지에 그날을 먼저 적었는데 순서는 상관없이 이게 제일 먼저 떠올랐어.',
       '그날 얘기는 꼭 한 번 해두고 싶었는데 말로는 못 해서 이렇게라도 썼어.',
-      '이 편지를 다시 꺼내볼 테니까 다시 꺼내볼 테니까 너도 한 번씩 꺼내줘.'
+      '이 편지는 나도 가끔 꺼내 볼 거니까 너도 한 번씩 꺼내 봐.'
     ],
     status: [
       '나는 그럭저럭 잘 지내고 연말이라 마음이 좀 들떠 있어.',
@@ -465,7 +465,7 @@ const V7 = {
       warm: [
         '그날은 {C}가 고마웠고 그 마음이 아직도 내 안에 그대로 남아 있다.',
         '그날은 별거 아닌데 마음이 좋았고 지금 이렇게 적으면서도 그 기분이 올라온다.',
-        '그날 {C}가 해준 거 아직도 마음에 남고 그때 고맙다는 말을 못 한 게 지금도 좀 남는다.',
+        '그날 {C}가 해준 거 아직도 마음에 남고 그때 고맙다는 말을 못 한 게 지금도 좀 걸린다.',
         '그날은 그냥 좋았는데 어떻게 좋았는지 설명은 못 하겠고 그 마음만은 기억한다.'
       ],
       hard: [
@@ -512,7 +512,7 @@ const V7 = {
     meta: [
       '그래서 이 편지에 그날을 먼저 적었는데 순서는 상관없이 이게 제일 먼저 떠올랐어.',
       '그날 얘기는 꼭 한 번 해두고 싶었는데 말로는 못 해서 이렇게라도 썼어.',
-      '이 편지를 다시 꺼내볼 테니까 다시 꺼내볼 테니까 {C}도 한 번씩 꺼내줘.'
+      '이 편지는 나도 가끔 꺼내 볼 거니까 {C}도 한 번씩 꺼내 봐.'
     ],
     status: [
       '나는 잘 지내고 {C} 덕에 별일 없이 지내고 있어. 걱정할 일은 없어.',
@@ -557,7 +557,7 @@ const V7 = {
         '네한테 고맙다는 말을 해두고 싶었어. 요즘 자주 못 했잖아.',
         '그냥 네가 생각나서 썼어. 다른 이유는 없어.'
       ],
-      p: ['크리스마스라고 선물은 없고 편지라도 줄까 해서. 마음은 선물보다 크다.'],
+      p: ['크리스마스라고 선물은 없고 편지라도 줄까 해서. 이게 내 선물이야.'],
       n: ['연말이라 생각난 김에 썼어. 길게는 안 쓸게.']
     },
     preview: {
@@ -639,7 +639,7 @@ const V7 = {
     meta: [
       '그래서 이 편지에 그날을 먼저 적었는데 순서는 상관없이 이게 제일 먼저 떠올랐어.',
       '그날 얘기는 꼭 한 번 해두고 싶었는데 말로는 못 해서 이렇게라도 썼어.',
-      '이 편지를 다시 꺼내볼 테니까 다시 꺼내볼 테니까 너도 한 번씩 꺼내줘.'
+      '이 편지는 나도 가끔 꺼내 볼 거니까 너도 한 번씩 꺼내 봐.'
     ],
     status: [
       '나는 잘 지내고 연말이라 좀 들떠 있어서 네 생각이 자주 나.',
@@ -681,7 +681,7 @@ const V7 = {
         '한 해 동안 {C}께 받은 게 많아서 고맙다는 말을 드리고 싶었어요. 말로는 못 했지만.',
         '연말이라 {C} 생각이 자주 났고 그 마음을 어디엔가 적어두려고요.',
         '말로 하면 어색할 것 같아서 글로 적어요. 이게 더 편해서요.',
-        '그냥 {C}이 보고 싶어서요. 다른 이유는 없어요.'
+        '그냥 {C가} 보고 싶어서요. 다른 이유는 없어요.'
       ],
       p: ['{C}께 고맙다고 말할 기회가 없어서 이렇게라도 써요.'],
       n: ['연말이라 생각난 김에 적어요. 별일은 아니에요.']
@@ -714,7 +714,7 @@ const V7 = {
       ],
       warm: [
         '그날은 고맙다는 생각이 들었고 그 마음은 아직도 남아 있어요. 그때 말씀 못 드렸지만.',
-        '그날 일은 아직도 기억에 남아요. 그때 말씀 못 드린 게 지금도 좀 남아요.',
+        '그날 일은 아직도 또렷해요. 그때 말씀 못 드린 게 지금도 좀 마음에 걸려요.',
         '그날은 하루가 짧게 느껴졌고 지금도 그렇게 기억해요. 좋은 날이었어요.'
       ],
       hard: [
@@ -737,7 +737,7 @@ const V7 = {
         '그날도 별거 아닌 걸로 한참 웃었고 그게 지금도 생각나요.'
       ],
       warm: [
-        '그날도 고맙다는 생각이 들었고 지금도 그 마음은 같아요. 그날의 {C}께.',
+        '그날도 고맙다는 생각이 들었고 지금도 그 마음은 같아요.',
         '그날도 별일 없었는데 기분은 좋았고 그게 오래 남았어요. 그런 날이 좋아요.'
       ],
       hard: [
@@ -761,7 +761,7 @@ const V7 = {
     meta: [
       '그래서 이 편지에 그날을 먼저 적었는데 순서는 상관없이 이게 먼저 떠올랐어요.',
       '그날 얘기는 꼭 한 번 드리고 싶었는데 말로는 못 해서 이렇게라도 썼어요.',
-      '이 편지를 다시 꺼내볼 테니까 다시 꺼내볼게요. 저도 한 번씩 꺼내 보려고요.'
+      '이 편지는 저도 가끔 꺼내 보려고요. {C}도 한 번씩 꺼내 보세요.'
     ],
     status: [
       '저는 잘 지내고 있어요. 덕분에 한 해 잘 보냈어요. 걱정하실 일은 없어요.',
@@ -930,7 +930,7 @@ const V7 = {
       ],
       warm: [
         '그날은 고맙다는 생각이 들었고 그 마음은 아직도 남아 있어요. 그때 말씀 못 드렸지만.',
-        '그날 일은 아직도 기억에 남아요. 그때 말씀 못 드린 게 지금도 좀 남아요.',
+        '그날 일은 아직도 또렷해요. 그때 말씀 못 드린 게 지금도 좀 마음에 걸려요.',
         '그날은 하루가 짧게 느껴졌고 지금도 그렇게 기억해요. 좋은 날이었어요.'
       ],
       hard: [
@@ -1054,7 +1054,7 @@ const V7_REFLECT = {
     '이렇게 적어 보니까 한 해 일이 생각보다 선명하게 남아 있어서 좀 놀랐어요.',
     '그날 일들은 그때는 그냥 지나갔는데 지금은 하나씩 다 기억이 나요.',
     '편지를 쓰다 보면 말로는 못 드렸던 것들이 자꾸 나와서 좀 부끄러워요.',
-    '올해는 유난히 {C}이 자주 생각난 해였던 것 같아요.',
+    '올해는 유난히 {C가} 자주 생각난 해였던 것 같아요.',
     '이런 얘기를 글로 쓰는 게 어색한데 쓰다 보니까 좀 익숙해졌어요.',
     '다음에 뵈면 이 얘기부터 꺼낼 것 같아서 좀 웃겨요.'
   ],
@@ -1070,7 +1070,7 @@ const V7_REFLECT = {
     '이렇게 적어 보니까 한 해 일이 생각보다 선명하게 남아 있어서 좀 놀랐어요.',
     '그날 일들은 그때는 그냥 지나갔는데 지금은 하나씩 다 기억이 나요.',
     '편지를 쓰다 보면 말로는 못 드렸던 것들이 자꾸 나와서 좀 부끄러워요.',
-    '올해는 유난히 {C}이 자주 생각난 해였던 것 같아요.',
+    '올해는 유난히 {C가} 자주 생각난 해였던 것 같아요.',
     '이런 얘기를 글로 쓰는 게 어색한데 쓰다 보니까 좀 익숙해졌어요.',
     '다음에 뵈면 이 얘기부터 꺼낼 것 같아서 좀 웃겨요.'
   ]
@@ -1080,7 +1080,7 @@ const V7_LONG_TAIL = {
   friend: ['벌써 크리스마스라니 올해도 진짜 빨리 갔다.', '요즘은 하루가 짧게 느껴지고 연말이라 마음이 좀 분주하다.', '내년에는 어떤 일이 있을지 가끔 생각해 본다.', '그때도 지금처럼 네가 보고 싶으면 또 편지를 쓸 것 같다.', '연말이라 그런지 괜히 마음이 급해지고 정리가 잘 안 된다.', '내년 계획은 아직 없는데 네가 있으면 좀 나을 것 같다.', '올해 끝나기 전에 한 번은 꼭 보자. 그게 내 소원이다.', '연말이라 그런지 괜히 지난 일이 자꾸 생각나는 밤이다.'],
   parent: ['벌써 크리스마스라니 한 해가 진짜 빨리 갔다.', '요즘은 하루가 짧게 느껴지고 연말이라 마음이 좀 분주하다.', '내년에는 {C}랑 좋은 일이 더 많았으면 좋겠다.', '그때도 지금처럼 {C} 생각이 나면 또 편지를 쓸 것 같다.', '연말이라 그런지 괜히 마음이 급해지고 정리가 잘 안 된다.', '내년 계획은 아직 없는데 {C}랑 같이 세워 보고 싶다.', '올해 끝나기 전에 한 번은 꼭 뵙고 싶어.', '연말이라 그런지 괜히 지난 일이 자꾸 생각나는 밤이다.'],
   lover: ['벌써 크리스마스라니 올해도 진짜 빨리 갔다.', '요즘은 하루가 짧게 느껴지고 연말이라 마음이 좀 분주해.', '내년에도 지금처럼 너랑 같이 지내고 싶다.', '그때도 지금처럼 네 생각이 나면 또 편지를 쓸 것 같아.', '연말이라 그런지 괜히 마음이 급해지고 정리가 잘 안 된다.', '내년 계획은 아직 없는데 너랑 같이 세워 보고 싶다.', '올해 끝나기 전에 한 번은 꼭 보자. 그게 내 소원이다.', '연말이라 그런지 괜히 지난 일이 자꾸 생각나는 밤이다.'],
-  teacher: ['벌써 크리스마스라니 한 해가 진짜 빨리 갔어요.', '요즘은 하루가 짧게 느껴지고 연말이라 마음이 좀 분주해요.', '내년에는 {C}께 좋은 일이 더 많았으면 좋겠어요.', '그때도 지금처럼 {C} 생각이 나면 또 편지를 쓸 것 같아요.', '연말이라 그런지 괜히 마음이 급해지고 정리가 잘 안 돼요.', '내년 계획은 아직 없는데 {C}랑 같이 세워 보고 싶어요.', '올해 끝나기 전에 한 번은 꼭 뵙고 싶어요.', '연말이라 그런지 괜히 지난 일이 자꾸 생각나는 밤이에요.'],
+  teacher: ['벌써 크리스마스라니 한 해가 진짜 빨리 갔어요.', '요즘은 하루가 짧게 느껴지고 연말이라 마음이 좀 분주해요.', '내년에는 {C}께 좋은 일이 더 많았으면 좋겠어요.', '그때도 지금처럼 {C} 생각이 나면 또 편지를 쓸 것 같아요.', '연말이라 그런지 괜히 마음이 급해지고 정리가 잘 안 돼요.', '내년 계획은 아직 없는데 {C랑} 같이 세워 보고 싶어요.', '올해 끝나기 전에 한 번은 꼭 뵙고 싶어요.', '연말이라 그런지 괜히 지난 일이 자꾸 생각나는 밤이에요.'],
   sibling: ['벌써 크리스마스라니 올해도 진짜 빨리 갔다.', '요즘은 하루가 짧게 느껴지고 연말이라 마음이 좀 분주하다.', '내년에는 네랑 좋은 일이 더 많았으면 좋겠다.', '그때도 지금처럼 네가 보고 싶으면 또 편지를 쓸 것 같다.', '연말이라 그런지 괜히 마음이 급해지고 정리가 잘 안 된다.', '내년 계획은 아직 없는데 네가 있으면 좀 나을 것 같다.', '올해 끝나기 전에 한 번은 꼭 보자. 그게 내 소원이다.', '연말이라 그런지 괜히 지난 일이 자꾸 생각나는 밤이다.'],
   other: ['벌써 크리스마스라니 한 해가 진짜 빨리 갔어요.', '요즘은 하루가 짧게 느껴지고 연말이라 마음이 좀 분주해요.', '내년에는 {C}께 좋은 일이 더 많았으면 좋겠어요.', '그때도 지금처럼 {C} 생각이 나면 또 편지를 쓸 것 같아요.']
 };
@@ -1089,7 +1089,7 @@ const V7_XMAS = {
   friend: '25일에 보면 이 얘기 더 할게. 그날까지 잘 지내.',
   parent: '{C}도 25일에 보면 좋겠다. 그날까지 건강하게 지내.',
   lover: '25일에 보자. 그날까지 잘 지내. 사랑해.',
-  teacher: '25일 연말에 인사드리러 갈게요. 그날까지 건강하게 지내세요.',
+  teacher: '25일에는 따뜻한 데서 푹 쉬셨으면 좋겠어요. 그날까지 건강하게 지내세요.',
   sibling: '25일에 보면 이 얘기 더 할게. 그때까지 잘 지내.',
   other: '{C}도 25일에 뵈면 좋겠어요. 그날까지 건강하게 지내세요.'
 };
@@ -1151,8 +1151,8 @@ const V7_EXTRA = {
   },
   teacher: {
     landing: ['올해를 돌아보면 {C} 생각이 제일 먼저 나요.', '한 해 동안 {C}께 받은 게 제일 컸어요.'],
-    us: ['{C}과 있으면 별일 아닌 게 오래 남더라고요.', '그런 작은 일이 제일 오래 기억에 남아요.'],
-    askMem: ['그날 {C}는 무슨 생각을 하셨는지 궁금해요.', '그날 일은 아직도 {C} 기억에 남아 있나요.'],
+    us: ['{C와} 있으면 별일 아닌 게 오래 남더라고요.', '그런 작은 일이 제일 오래 기억에 남아요.'],
+    askMem: ['그날 {C는} 무슨 생각을 하셨는지 궁금해요.', '그날 일은 아직도 {C} 기억에 남아 있나요.'],
     deep: ['그날 {C}께서 무슨 생각을 하셨는지 궁금해요.', '그날 일은 이 편지에 다 못 쓸 만큼 남아 있어요.', '그날을 다시 떠올려 보니까 좋았어요.']
   },
   sibling: {
@@ -1163,9 +1163,9 @@ const V7_EXTRA = {
   },
   other: {
     landing: ['올해를 돌아보면 {C} 생각이 제일 먼저 나요.', '한 해 동안 {C} 덕분에 잘 지냈어요.'],
-    us: ['{C}과 있으면 별일 아닌 게 오래 남더라고요.', '그런 작은 일이 제일 오래 기억에 남아요.'],
-    askMem: ['그날 {C}는 무슨 생각을 하셨는지 궁금해요.'],
-    deep: ['그날 {C}는 무슨 생각을 하셨는지 궁금해요.', '그날 일은 이 편지에 다 못 쓸 만큼 남아 있어요.']
+    us: ['{C와} 있으면 별일 아닌 게 오래 남더라고요.', '그런 작은 일이 제일 오래 기억에 남아요.'],
+    askMem: ['그날 {C는} 무슨 생각을 하셨는지 궁금해요.'],
+    deep: ['그날 {C는} 무슨 생각을 하셨는지 궁금해요.', '그날 일은 이 편지에 다 못 쓸 만큼 남아 있어요.']
   }
 };
 
@@ -1173,16 +1173,19 @@ const V7_PREVIEW_ONE = {
   friend: ['올해 있었던 일 중에 제일 자주 생각나는 날이 하나 있어. 그 얘기만 할게.'],
   parent: ['올해 {C}랑 있었던 일 중에 자주 생각나는 게 하나 있어. 그 얘기만 할게.'],
   lover: ['올해 우리 있었던 일 중에 제일 자주 생각나는 날이 하나 있어. 그 얘기만 할게.'],
-  teacher: ['올해 {C}과 있었던 일 중에 자주 생각나는 게 하나 있어요. 그 얘기만 할게요.'],
+  teacher: ['올해 {C와} 있었던 일 중에 자주 생각나는 게 하나 있어요. 그 얘기만 할게요.'],
   sibling: ['올해 있었던 일 중에 제일 자주 생각나는 날이 하나 있어. 그 얘기만 할게.'],
-  other: ['올해 {C}과 있었던 일 중에 자주 생각나는 게 하나 있어요. 그 얘기만 할게요.']
+  other: ['올해 {C와} 있었던 일 중에 자주 생각나는 게 하나 있어요. 그 얘기만 할게요.']
 };
 
 const V7_BAN = /(그날 공기|공기는 아직|버텨졌|내 쪽에|그해 안에|시간 좀 지나도|몰랐는데|지금 보면 그날|별일 아니었는데 왜|마음이 좀 놓여|쌓여서 지금|그게 다다|진심으로|소중한|잊지 못할|언제나|항상|특별한 날|그런 날들이 모여|의미 있는 전환|유서|하루하루 지나가는|사소한 게 더 눈에|별거 아닌 날이 제일)/;
 
 const V7_WORD_CAP = [
   ['그날', 9], ['올해', 4], ['별일', 4], ['별거', 4], ['좋았', 5], ['고마', 5], ['기억', 5], ['생각', 6],
-  ['웃', 4], ['마음', 4], ['하루', 4], ['시간', 3], ['네가', 4], ['해줘', 3]
+  ['웃', 4], ['마음', 4], ['하루', 4], ['시간', 3], ['네가', 4], ['해줘', 3],
+  /* 같은 감정을 다른 낱말로 되풀이하는 것도 막는다 (어른 관계에서 특히 잦았다) */
+  ['남아|남았|남는|남더|남고', 2], ['기억 ?나|기억 ?난|기억 ?해|기억에 남|떠올|떠오르|떠오른|생각 ?나|생각 ?난|생각 ?났|생각이 나|생각이 난|생각 ?해', 3], ['고마웠|고맙|고마워|고마운|감사', 3],
+  ['찾아뵐|인사드리러|인사드릴', 1], ['말씀 못|말 못 했|말을 못', 1]
 ];
 
 function v7Voc(name, rel) {
@@ -1217,7 +1220,8 @@ function localLetter(input) {
   const voc = call === 'name' ? v7Voc(name || '너', rel) : cName;
 
   const memAll = (input.memories || []).filter((m) => m && String(m.text || '').trim());
-  const mem = mode === 'short' ? memAll.slice(0, 2) : memAll;
+  /* 짧게여도 적어 준 기억은 모두 쓴다 — 대신 기억마다 붙는 말을 줄인다 */
+  const mem = memAll;
   const rnd = seeded(hashStr([rel, tone, name, input.sender || '', mode, String(input.nonce || 0),
     ...mem.map((m) => `${m.date}|${m.text}|${m.heart || ''}`)].join('#')));
 
@@ -1302,11 +1306,16 @@ function localLetter(input) {
       const t = f(raw);
       if (!t || used.has(t)) continue;
       if (/[,、，]/.test(t) || V7_BAN.test(t)) continue;
+      if (!wordOk(t)) continue;
       used.add(t); noteWords(t); return t;
     }
     return '';
   };
-  const fillC = (s, it) => String(s)
+  /* 작년·재작년 기억에 '올해 일 중에…'를 붙이면 앞뒤가 안 맞는다 — 그런 문장은 고르지 않는다 */
+  /* 받는 사람이 해 준 기억(보내준·해주신)에 '우리'를 붙이면 주어가 틀린다 */
+  const giver = (it) => it && /(준|줬|주신|주셨|해주)\s*(날|때)?$/.test(it.scene);
+  const fillC = (s, it) => (it && /올해/.test(s) && /(작년|재작년|몇 해|년 )/.test(it.when.text) ? '' : String(giver(it) ? String(s).replace(/우리 (\{sf?\})/g, '$1') : s)
+    .replace(/\{C랑\}/g, `${cName}${V7_JOSA(cName, '이랑', '랑')}`)
     .replace(/\{C가\}/g, `${cName}${V7_JOSA(cName, '이', '가')}`)
     .replace(/\{C와\}/g, `${cName}${V7_JOSA(cName, '과', '와')}`)
     .replace(/\{C는\}/g, `${cName}${V7_JOSA(cName, '은', '는')}`)
@@ -1317,7 +1326,7 @@ function localLetter(input) {
     .replace(/\{s\}/g, it ? it.sceneNom : '')
     .replace(/\{sf\}/g, it ? it.sceneFin : '')
     .replace(/\s{2,}/g, ' ')
-    .trim();
+    .trim());
 
   const tonePool = (slot) => {
     if (!slot) return [];
@@ -1327,6 +1336,14 @@ function localLetter(input) {
     return slot.w || [];
   };
   const put = (arr, s) => { if (s) { arr.push(s); sents.push(s); } };
+  /* 기억을 적은 문장 — 분량을 줄일 때도 빼지 않는다 */
+  const core = new Set();
+  const putCore = (arr, s) => { if (s) { put(arr, s); core.add(s); } };
+  const popLoose = (arr, floor) => {
+    if (!arr || arr.length <= floor) return false;
+    for (let k = arr.length - 1; k >= 0; k -= 1) if (!core.has(arr[k])) { arr.splice(k, 1); return true; }
+    return false;
+  };
   const pickFeel = (it) => take((v.feel[it.mood] || []).length ? v.feel[it.mood] : v.feel.neutral, (x) => fillC(x, it));
   const pickMore = (it) => take((v.moreFeel[it.mood] || []).length ? v.moreFeel[it.mood] : v.moreFeel.neutral, (x) => fillC(x, it));
 
@@ -1354,7 +1371,10 @@ function localLetter(input) {
   const p2 = [];
   if (items[0]) {
     const it = items[0];
-    put(p2, take(v.recall, (x) => fillC(x, it)));
+    /* 첫 기억은 반드시 문장으로 들어간다 — 고를 문장이 막히면 기억 그대로 적는다 */
+    putCore(p2, take(v.recall, (x) => fillC(x, it))
+      || takeLoose(v.recall, (x) => fillC(x, it))
+      || `${it.whenE ? it.whenE + ' ' : ''}${it.scene}${josa(it.scene, '이', '가')} ${honor ? '있었어요.' : '있었지.'}`);
     put(p2, pickFeel(it));
     if (mode === 'long') put(p2, pickFeel(it));
     const h = heartLine(it.heart);
@@ -1385,8 +1405,8 @@ function localLetter(input) {
       cand.push(`${lead}${w2e} ${it.scene}${endB}`);
     }
     cand.push(`${lead}${it.scene}${endA}`);
-    put(p3, take(cand));
-    put(p3, pickMore(it));
+    putCore(p3, take(cand) || takeLoose(cand));
+    if (mode !== 'short' || i === 0) put(p3, pickMore(it));
     if (mode === 'long') put(p3, pickMore(it));
     if (i === 0) put(p3, take(exx.us, (x) => fillC(x, it)));
     if (i === 1) put(p3, take(exx.askMem, (x) => fillC(x, it)));
@@ -1485,7 +1505,7 @@ function localLetter(input) {
     for (let pi = 3; pi >= 0; pi -= 1) {
       const arr = paras[pi];
       const floor = pi === 1 ? 2 : pi === 2 ? 2 : 1;
-      if (arr && arr.length > floor) { arr.pop(); removed = true; break; }
+      if (popLoose(arr, floor)) { removed = true; break; }
     }
     if (!removed) break;
     text = render();
@@ -1495,7 +1515,7 @@ function localLetter(input) {
     for (let pi = 4; pi >= 0 && text.length > maxLen; pi -= 1) {
       const arr = paras[pi];
       const floor = pi >= 3 ? 0 : 1;
-      while (arr && arr.length > floor && text.length > maxLen - 12) { arr.pop(); text = render(); }
+      while (text.length > maxLen - 12 && popLoose(arr, floor)) text = render();
     }
   }
 
@@ -1504,40 +1524,34 @@ function localLetter(input) {
   letter = v7Touch(letter, honor, rnd);
   letter = v7Laugh(letter, tone, honor);
   letter = capLaugh(letter, tone, honor);
-  letter = v7RecallTrim(letter);
+  letter = v7RecallTrim(letter, items.map((it) => it.scene), mode === 'long' ? 5 : mode === 'medium' ? 4 : 3);
   letter = v7FeelRun(letter);
+  if (!honor) letter = v7Spoken(letter);
   return { letter, quiz: [], model: 'local-engine-v7', engine: 'local' };
 }
 
-/* 회상 어근(기억나·떠올·생각나)이 편지에 3번 넘게 나오면 뒤쪽부터 말을 바꾼다 */
-function v7RecallTrim(text) {
+/* 회상 어근(기억나·떠올·생각나)이 분량별 상한(3·4·5)을 넘으면 뒤쪽 꾸밈 문장부터 뺀다 */
+function v7RecallTrim(text, scenes = [], limit = 3) {
   const NL = String.fromCharCode(10);
-  const RE = /(기억 ?나|기억 ?해|떠올|생각 ?나|생각 ?해|잊혀|잊히)/g;
+  /* 한글은 음절 단위로 맞춰진다 — '생각나'는 '생각난다'의 '난'과 다르므로 ㄴ 꼴도 따로 적는다 */
+  const RE = /(기억 ?나|기억 ?난|기억 ?해|기억에 남|떠올|떠오르|떠오른|생각 ?나|생각 ?난|생각 ?났|생각 ?해|잊혀|잊히)/g;
   const out = String(text || '');
-  if ((out.match(RE) || []).length <= 2) return out;
-  const SWAP = [
-    ['생각나는', '마음에 남는'], ['생각나면', '떠오르면'], ['생각나요', '마음에 남아요'], ['생각나', '마음에 남아'],
-    ['생각하는', '여기는'], ['생각해요', '여겨요'], ['생각해', '여겨'],
-    ['기억해요', '알고 있어요'], ['기억해', '알고 있어'], ['기억나는', '남아 있는'], ['기억나요', '남아 있어요'], ['기억나', '남아 있어'],
-    ['떠올리면', '그려 보면'], ['떠올려도', '다시 봐도'], ['떠올려', '그려'], ['떠올', '그려']
-  ];
+  const LIMIT = limit;
+  if ((out.match(RE) || []).length <= LIMIT) return out;
+  /* 낱말을 바꿔 쓰면('눈에 밟히다' 등) 사건과 안 맞는 문장이 된다. 기억을 적은 문장은 두고 꾸밈 문장만 뺀다. */
+  const heads = scenes.map((x) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, 6)).filter((x) => x.length >= 4);
+  const isMemoryLine = (s) => heads.some((h) => s.includes(h)) || /있었(어|지|죠|잖아|는데)/.test(s);
   const paragraphs = out.split(NL + NL);
   let n = (out.match(RE) || []).length;
-  for (let pi = paragraphs.length - 1; pi >= 0 && n > 2; pi -= 1) {
+  for (let pi = paragraphs.length - 1; pi >= 0 && n > LIMIT; pi -= 1) {
     const parts = paragraphs[pi].split(/(?<=[.!?]) +/);
-    for (let i = parts.length - 1; i >= 0 && n > 2; i -= 1) {
+    for (let i = parts.length - 1; i >= 0 && n > LIMIT; i -= 1) {
       let s2 = parts[i];
-      if (/\?\s*$/.test(s2)) continue;
-      RE.lastIndex = 0;
-      if (!RE.test(s2)) continue;
-      for (const [a, b] of SWAP) {
-        if (n <= 2) break;
-        if (!s2.includes(a)) continue;
-        const hits = s2.split(a).length - 1;
-        s2 = s2.split(a).join(b);
-        n -= hits;
-      }
-      parts[i] = s2;
+      if (/\?\s*$/.test(s2) || /^—/.test(s2)) continue;
+      const hits = (s2.match(RE) || []).length;
+      if (!hits || isMemoryLine(s2) || parts.length <= 2) continue;
+      parts.splice(i, 1);
+      n -= hits;
     }
     paragraphs[pi] = parts.join(' ');
   }
@@ -1561,6 +1575,71 @@ function v7FeelRun(text) {
     }
     return out.join(' ');
   }).join(NL + NL);
+}
+
+/* ---------------- 반말 편지의 '~다.' 종결을 말하는 끝맺음으로 ----------------
+   편지는 일기가 아니라 말을 거는 글이다. '갔다·남는다·신기하다'처럼 끝나면 일기체로 읽힌다.
+   문장 끝 한 어절만 바꾼다: 갔다→갔어 · 남는다→남아 · 올라온다→올라와 · 신기하다→신기해 · 밤이다→밤이야.
+   말로도 자연스러운 '좋겠다·싶다'는 그대로 둔다. */
+const HG = 0xac00;
+const hSplit = (ch) => { const c = ch.charCodeAt(0) - HG; return c < 0 || c > 11171 ? null : { cho: Math.floor(c / 588), jung: Math.floor((c % 588) / 28), jong: c % 28 }; };
+const hJoin = (cho, jung, jong = 0) => String.fromCharCode(HG + cho * 588 + jung * 28 + jong);
+const J = { A: 0, AE: 1, EO: 4, E: 5, YEO: 6, O: 8, WA: 9, WAE: 10, OE: 11, U: 13, WO: 14, WI: 16, EU: 18, I: 20 };
+const BRIGHT = (jung) => jung === J.A || jung === J.O || jung === 2 /* ㅑ */;
+/* 받침 없는 어간 한 글자에 '-아/-어'를 붙인 꼴 */
+function hOpenInformal(stem) {
+  const last = stem.slice(-1);
+  const head = stem.slice(0, -1);
+  const s = hSplit(last);
+  if (!s) return null;
+  const prev = head ? hSplit(head.slice(-1)) : null;
+  if (last === '하') return head + '해';
+  if (s.jung === J.EU) {
+    if (s.cho === 5 /* ㄹ */ && prev) { /* 르 불규칙: 모르→몰라 */
+      const p = hSplit(head.slice(-1));
+      return head.slice(0, -1) + hJoin(p.cho, p.jung, 8) + hJoin(5, BRIGHT(p.jung) ? J.A : J.EO);
+    }
+    return head + hJoin(s.cho, prev && BRIGHT(prev.jung) ? J.A : J.EO);
+  }
+  const map = { [J.O]: J.WA, [J.U]: J.WO, [J.I]: J.YEO, [J.OE]: J.WAE };
+  if (map[s.jung] !== undefined) return head + hJoin(s.cho, map[s.jung]);
+  if ([J.A, J.EO, J.AE, J.E].includes(s.jung)) return stem;
+  return stem + '어';
+}
+const B_IRREG = /(고맙|반갑|즐겁|부끄럽|어렵|귀엽|무섭|아깝|가볍|무겁|쉽|덥|춥|그립|아쉽|서럽|부럽)$/;
+function spokenEnd(word) {
+  if (!/다$/.test(word) || /(좋겠다|싶다)$/.test(word)) return null;
+  const stem = word.slice(0, -1);
+  if (!stem) return null;
+  if (/(그렇|이렇|저렇)$/.test(stem)) return stem.slice(0, -1) + hJoin(hSplit(stem.slice(-1)).cho, J.AE);
+  if (B_IRREG.test(stem)) { const l = hSplit(stem.slice(-1)); return stem.slice(0, -1) + hJoin(l.cho, l.jung) + '워'; }
+  const last = hSplit(stem.slice(-1));
+  if (!last) return null;
+  /* 남는다·먹는다 → 남아·먹어 */
+  if (stem.endsWith('는') && stem.length >= 2) {
+    const base = stem.slice(0, -1);
+    const b = hSplit(base.slice(-1));
+    if (b && b.jong) return base + (BRIGHT(b.jung) ? '아' : '어');
+  }
+  /* 명사 + 이다 → 이야 (밤이다·소원이다) */
+  if (stem.endsWith('이') && stem.length >= 2) { const p = hSplit(stem.slice(-2, -1)); if (p && p.jong) return stem + '야'; }
+  if (last.jong === 20 /* ㅆ */ || last.jong === 18 /* ㅄ */) return stem + '어';
+  if (last.jong === 4 /* ㄴ: 온다·된다·한다 */) {
+    const base = stem.slice(0, -1) + hJoin(last.cho, last.jung);
+    return hOpenInformal(base);
+  }
+  if (last.jong) return stem + (BRIGHT(last.jung) ? '아' : '어');
+  /* 받침 없는 꼴: 형용사(크다·신기하다·웃기다)는 활용, 그 밖(그대로다·크리스마스다)은 명사로 본다 */
+  if (/(하|기|쁘|프|크|르|되|리|지)$/.test(stem)) return hOpenInformal(stem);
+  return stem + '야';
+}
+export { spokenEnd as _spokenEnd };
+function v7Spoken(text) {
+  return String(text || '').split('\n').map((line) => {
+    if (/^\s*[—–]/.test(line)) return line;
+    /* '웃기다 ㅋㅋ.'처럼 웃음 표시가 끼어도 끝맺음으로 본다 */
+    return line.replace(/([가-힣]+다)((?: ?[ㅋㅎ]{2,})?)\.(?=\s|$)/g, (m, w, laugh) => { const r = spokenEnd(w); return r ? `${r}${laugh}.` : m; });
+  }).join('\n');
 }
 
 /* 장난스러운 말투는 ㅋㅋ가 두 번은 있어야 장난으로 읽힌다 */
