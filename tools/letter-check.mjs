@@ -90,6 +90,25 @@ for (const rel of ['teacher', 'mom', 'dad', 'friend', 'lover']) {
   }
 }
 
+/* 경계 입력 — 기억 0·1개, 아주 긴 기억, 형제·기타 관계, 이름으로 부르는 존댓말 */
+const EDGE = [
+  ['기억 없음', { rel: 'friend', episodes: [] }],
+  ['기억 1개', { rel: 'teacher', episodes: [MEM.teacher[0]] }],
+  ['긴 기억', { rel: 'mom', episodes: [{ date: '2026-03-02', text: '아침에 늦잠 자서 허둥지둥 나가는데 현관에서 우산이랑 도시락이랑 버스 카드까지 챙겨서 뛰어나와 준 날 '.repeat(2).trim() }] }],
+  ['형제', { rel: 'sibling', episodes: MEM.friend }],
+  ['기타 존댓말', { rel: 'other', to: '김부장님', episodes: MEM.teacher }]
+];
+for (const [label, g] of EDGE) {
+  for (const length of ['short', 'medium', 'long']) {
+    total++;
+    let t;
+    try { t = L.buildLetter({ to: g.to || '지우', from: '민서', tone: 'warm', length, nick: { to: '' }, ...g }, { nonce: 1 }); } catch (e) { fail(`경계/${label}/${length}`, `예외: ${e.message}`); continue; }
+    if (!t || t.length < 80) fail(`경계/${label}/${length}`, `너무 짧음 ${t ? t.length : 0}자`, t);
+    if (/undefined|null|\{[A-Za-z가-힣]+\}/.test(t)) fail(`경계/${label}/${length}`, '채워지지 않은 자리표시', t.match(/undefined|null|\{[A-Za-z가-힣]+\}/)[0]);
+    for (const m of g.episodes) if (!t.includes(m.text.split(/\s+/).slice(0, 2).join(' '))) fail(`경계/${label}/${length}`, '기억 누락');
+  }
+}
+
 if (fails.length) {
   console.log(`편지 검사 실패 — ${total}통 중 문제 발견 (앞 ${fails.length}건)`);
   for (const f of fails) console.log(' ✗', f);

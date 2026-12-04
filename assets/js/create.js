@@ -674,7 +674,7 @@ const makeHold = holdToConfirm($('#makeLink'), {
   onComplete: () => publishGift(makeHold)
 });
 
-async function publishGift(hold) {
+async function publishGift(hold, { upgraded = false } = {}) {
   state.letter = ta.value;
   const gift = collect();
 
@@ -733,7 +733,7 @@ async function publishGift(hold) {
   hold.success('봉인했어요');
   await new Promise(r => setTimeout(r, 460));
   hold.reset();
-  openShare(url, gift, { shortId, reason: shortId ? '' : publishErr });
+  openShare(url, gift, { shortId, reason: shortId ? '' : publishErr, upgraded });
 }
 
 function openShare(url, gift, meta = {}) {
@@ -767,6 +767,7 @@ function openShare(url, gift, meta = {}) {
       <div class="share-url" id="shareUrl">${esc(url)}</div>
       <div class="share-meta"><span>${short ? '짧은 링크 · 서버 저장됨' : `링크 무게 · ${weight} (${kb}KB)`}</span><span>사진 ${photoCount()}장</span></div>
       ${planLine}
+      ${meta.upgraded ? '<p class="share-up__d share-up__d--swap">워터마크 없는 새 링크예요. 앞서 무료 링크를 보냈다면 이 링크를 다시 보내 주세요.</p>' : ''}
       <div class="calcard" id="calCard">
         <span class="calcard__ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/><path d="M9 14.2l2 2 4-4"/></svg>
@@ -837,7 +838,7 @@ function openShare(url, gift, meta = {}) {
         paintPlan(); renderEps(); save();
         s.close();
         toast('워터마크 없이 다시 봉인할게요');
-        await publishGift(makeHold);
+        await publishGift(makeHold, { upgraded: true });
       }
     });
   });

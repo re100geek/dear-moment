@@ -878,3 +878,4 @@ html, body, body.page-home, body.page-gift, body.page-create, body.page-letter, 
 .share-up__d { margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: var(--ink-3); word-break: keep-all; }
 /* 받는 화면의 무료 표시 — 편지를 가리지 않게 카드 맨 아래 작게 */
 .vletter__free { margin: 10px 0 0; text-align: center; font-size: 13px; letter-spacing: .02em; color: #9A958B; }
+.share-up__d--swap { margin: -4px 0 14px; color: var(--ink); }
