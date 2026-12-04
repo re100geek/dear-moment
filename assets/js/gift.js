@@ -191,7 +191,11 @@ async function bootDemo() {
 function finishBoot() {
   document.title = `${gift.to}에게 가는 트리 — 디어모먼트`;
   paintCineEnvelope();
-  if (gift.plan === 'free') document.body.classList.add('is-free');
+  if (gift.plan === 'free') {
+    document.body.classList.add('is-free');
+    const wm = $('#letterFree');
+    if (wm) wm.hidden = false;   /* 무료 체험 표시 — 유료로 다시 봉인하면 사라진다 */
+  }
   $('#loading').hidden = true;
   $('#page').hidden = false;
 

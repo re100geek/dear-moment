@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>OG 카드 원본 — 1200×630</title>
+<!-- 공유 미리보기(카톡·인스타·X) 이미지 원본.
+     정적 서버에서 열고(python3 -m http.server) 1200×630으로 스크린샷을 찍어 assets/og/ 에 저장한다.
+     ?v=home  → og-home.png  (랜딩·만들기)
+     ?v=gift  → og-gift.png  (선물 링크)
+     사이트와 같은 재료만 쓴다: 순백 바탕 · 크레용 트리(treeSVG) · 교보손글씨 · 크레용 빨강 #D8341F. -->
+<style>
+  @font-face { font-family: 'KyoboHand'; src: url('../assets/fonts/KyoboHandwriting2021sjy.woff2') format('woff2'); }
+  html, body { margin: 0; background: #FFFFFF; }
+  .card {
+    width: 1200px; height: 630px; box-sizing: border-box; padding: 72px 64px 64px 88px;
+    display: grid; grid-template-columns: 1fr 470px; align-items: center;
+    font-family: 'KyoboHand', sans-serif; color: #16150F; background: #FFFFFF; overflow: hidden;
+  }
+  .brand { font-size: 30px; letter-spacing: .02em; margin: 0 0 40px; }
+  .brand span { color: #A7A39A; font-size: 20px; letter-spacing: .24em; margin-left: 12px; }
+  h1 { font-weight: 400; font-size: 78px; line-height: 1.32; margin: 0; }
+  h1 em { font-style: normal; color: #D8341F; }
+  .sub { font-size: 32px; line-height: 1.5; color: #57534B; margin: 36px 0 0; }
+  .tree { height: 560px; display: flex; align-items: flex-end; justify-content: center; }
+  .tree svg { height: 100%; width: auto; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div>
+    <p class="brand">디어모먼트<span>DEARMOMENT</span></p>
+    <h1 id="t"></h1>
+    <p class="sub" id="s"></p>
+  </div>
+  <div class="tree" id="tree"></div>
+</div>
+<script type="module">
+  import { treeSVG } from '../assets/js/tree.js';
+  const v = new URLSearchParams(location.search).get('v') || 'home';
+  const COPY = {
+    home: ['한 사람에게<br><em>한 그루</em>를 선물해요', '사진 두 장과 기억 세 줄로 3분이면 완성.<br>12월 25일 0시에 편지가 열려요.'],
+    gift: ['크리스마스 선물이<br><em>도착</em>했어요', '트리에 장식을 달아 주세요.<br>12월 25일 0시에 편지가 열려요.']
+  };
+  const [t, s] = COPY[v] || COPY.home;
+  document.getElementById('t').innerHTML = t;
+  document.getElementById('s').innerHTML = s;
+  const orn = ['star', 'bauble', 'sock', 'bell', 'ribbon', 'candy', 'snow'].map((type) => ({ type, by: '', note: '', at: '' }));
+  document.getElementById('tree').innerHTML = treeSVG({ ornaments: orn, seed: 'hero-2026', animate: false });
+  document.fonts.ready.then(() => document.body.setAttribute('data-ready', '1'));
+</script>
+</body>
+</html>

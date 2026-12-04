@@ -743,12 +743,14 @@ function openShare(url, gift, meta = {}) {
 
   /* 무료/유료 차이 한 줄 — 요금제에 적힌 조건과 같은 말로 적는다 */
   const paidPrice = won(priceOf('single').now);
+  /* 무료로 먼저 만들어 보고, 마음에 들면 같은 열쇠로 워터마크 없이 다시 봉인한다 */
   const planLine = gift.plan === 'free'
     ? `
-      <p class="share-plan">
-        <b>무료 체험</b>
-        <span>사진 2장·기억 5줄까지 · 유료 ${esc(paidPrice)}이면 사진·기억 무제한, 퀴즈·BGM까지</span>
-      </p>`
+      <div class="share-up">
+        <p class="share-up__t"><b>무료 체험으로 만들었어요</b><span>받는 편지 아래에 '무료 체험으로 만든 편지'라고 작게 남아요.</span></p>
+        <button type="button" class="btn btn--paper btn--block" id="upgradeSend">${esc(paidPrice)}에 워터마크 없이 보내기</button>
+        <p class="share-up__d">같은 편지·같은 열쇠로 다시 봉인해서 새 링크를 드려요. 사진·기억 무제한, 퀴즈·BGM도 열려요.</p>
+      </div>`
     : `
       <p class="share-plan">
         <b>${esc(PLANS[gift.plan] ? PLANS[gift.plan].name : gift.plan)}</b>
@@ -819,6 +821,25 @@ function openShare(url, gift, meta = {}) {
     const r = await shareLink(url, `${gift.to}에게 가는 트리`, '12월 25일에 열리는 선물이야.');
     if (r === 'copied') toast('링크를 복사했어요');
     grant();
+  });
+  const upBtn = s.el.querySelector('#upgradeSend');
+  if (upBtn) upBtn.addEventListener('click', () => {
+    track('upgrade_click', { from: 'share', giftId: meta.shortId || gift.id });
+    openPlans({
+      selected: 'single',
+      reason: '워터마크 없이 보내고, 사진·기억도 무제한으로 쓸 수 있어요.',
+      onConfirm: async ({ plan, extra }) => {
+        if (!plan || plan === 'free') return;
+        state.plan = plan;
+        if (extra) store.set('giftcardExtra', extra);
+        store.set('plan', plan);
+        store.del('paidPending');   /* 바로 다시 봉인하므로 '바로 만들기' 탭은 필요 없다 */
+        paintPlan(); renderEps(); save();
+        s.close();
+        toast('워터마크 없이 다시 봉인할게요');
+        await publishGift(makeHold);
+      }
+    });
   });
   const keyBtn = s.el.querySelector('#copyKey');
   if (keyBtn) keyBtn.addEventListener('click', async () => {

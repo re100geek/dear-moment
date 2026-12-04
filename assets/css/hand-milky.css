@@ -868,3 +868,13 @@ html, body, body.page-home, body.page-gift, body.page-create, body.page-letter, 
   width: max(100%, 44px); height: max(100%, 44px);
   transform: translate(-50%, -50%);
 }
+
+/* ---------------- 무료 → 1,900원 전환 · 무료 표시 (2026-12-04) ---------------- */
+.share-up { margin: 0 0 14px; padding: 14px 0 0; border-top: 1px solid var(--line); }
+.share-up__t { margin: 0 0 10px; display: grid; gap: 2px; word-break: keep-all; }
+.share-up__t b { font-weight: 400; font-size: 17px; color: var(--ink); }
+.share-up__t span { font-size: 15px; line-height: 1.5; color: var(--ink-3); }
+.share-up .btn { min-height: 48px; }
+.share-up__d { margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: var(--ink-3); word-break: keep-all; }
+/* 받는 화면의 무료 표시 — 편지를 가리지 않게 카드 맨 아래 작게 */
+.vletter__free { margin: 10px 0 0; text-align: center; font-size: 13px; letter-spacing: .02em; color: #9A958B; }
