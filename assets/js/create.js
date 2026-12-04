@@ -516,24 +516,31 @@ async function runGenerate({ regenerate = false } = {}) {
     res = { ok: false };
   }
 
-  const text = normalizeLetter(
-    res.ok && res.text ? res.text : buildLetter(state, { nonce: state.nonce, clean: state.clean }),
-    state.from
-  );
-
-  ta.value = '';
-  await typeIn(text);
-  state.letter = ta.value;
-  state.letterTouched = true;
-  autosize(); paintLetterMeta(); save();
+  /* 어떤 경우에도 버튼이 '쓰는 중…'에 멈추지 않게 한다 */
+  try {
+    const text = normalizeLetter(
+      res.ok && res.text ? res.text : buildLetter(state, { nonce: state.nonce, clean: state.clean }),
+      state.from
+    );
+    ta.value = '';
+    await typeIn(text);
+    state.letter = ta.value;
+    state.letterTouched = true;
+    autosize(); paintLetterMeta(); save();
+  } catch (e) {
+    console.error('[create] letter failed', e);
+    res = { ok: false, failed: true };
+  }
 
   generating = false;
   genBtn.disabled = false;
   genBtn.textContent = label;
   genStatus.classList.remove('is-busy');
-  genStatus.textContent = res.ok && res.source === 'server'
-    ? '적어주신 기억으로 썼어요.'
-    : '기억 세 줄로 썼어요.';
+  genStatus.textContent = res.failed
+    ? '편지를 쓰지 못했어요. 한 번 더 눌러 주세요.'
+    : res.ok && res.source === 'server'
+      ? '적어주신 기억으로 썼어요.'
+      : '기억 세 줄로 썼어요.';
   updateQuiz();
 }
 

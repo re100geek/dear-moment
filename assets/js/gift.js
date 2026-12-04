@@ -581,6 +581,7 @@ function showOpened({ animate = true } = {}) {
   paintTree();
   paintOrnaments();
 
+  /* 편지를 비워 둔 채 봉인했으면 기억으로 여기서 쓴다 (buildLetter 는 예외를 던지지 않는다) */
   const letter = normalizeLetter(gift.letter && gift.letter.trim() ? gift.letter : buildLetter(gift), gift.from || '');
   const paras = letter.split(/\n+/).map(p => p.trim()).filter(Boolean).map(p => ({
     text: p,

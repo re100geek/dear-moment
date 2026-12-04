@@ -219,6 +219,9 @@ function gapLead(prevIso, nextIso, rnd = Math.random, usedLeads = new Set()) {
    문장은 40~65자 안팎의 한 문장. 10자 안팎의 짧은 문장은 한 편지에 두세 번만.
    ================================================================ */
 
+/* 이름 뒤 조사 — {C가}·{C와}·{C는} 자리표시를 채울 때 쓴다 (받침 있으면 앞, 없으면 뒤) */
+const V7_JOSA = (word, withBatchim, withoutBatchim) => josa(word, withBatchim, withoutBatchim);
+
 const V7_MOOD_RULES = [
   ['hard', /(울|슬프|힘들|아팠|아프|다퉜|싸웠|미안|서운|그립|보고\s?싶|병원|입원|장례|이별|헤어)/],
   ['funny', /(웃|웃기|장난|놀|까먹|늦|뛰|넘어|실수|삐|투정|노래|춤|개그|드립|허둥|헤매|놓쳐|떠들|떠든|수다|폭소|빵\s?터)/],
@@ -1644,8 +1647,29 @@ function giftToInput(gift, nonce = 0) {
 
 export function buildLetter(gift, { clean = true, nonce = 0 } = {}) {
   const input = giftToInput(gift || {}, nonce);
-  const { letter } = localLetter(input);
+  let letter;
+  try {
+    letter = localLetter(input).letter;
+  } catch (e) {
+    /* 엔진이 깨져도 빈 편지가 나가지 않게 — 적어 준 기억만으로 짧게 쓴다 */
+    console.error('[letter] local engine failed, using safe letter', e);
+    return safeLetter(input);
+  }
   return clean ? deCliche(letter).text : letter;
+}
+
+/* 마지막 안전망. 사실은 적어 준 기억만 쓰고, 꾸미는 말은 붙이지 않는다. */
+function safeLetter(input) {
+  const info = REL_INFO[input.relation] || REL_INFO.other;
+  const honor = info.honor;
+  const name = String(input.nickname || input.recipient || '').trim();
+  const call = info.call || name || (honor ? '' : '너');
+  const scenes = (input.memories || []).map((m) => cleanSceneText(m.text)).filter(Boolean);
+  const mem = scenes.map((s, i) => `${i ? '그리고 ' : ''}${s}${honor ? '도 있었어요.' : '도 있었지.'}`).join(' ');
+  const body = honor
+    ? [`${call ? call + ', ' : ''}한 해가 끝나 가서 인사드리려고 편지를 써요.`, mem, '올 한 해 정말 고마웠어요. 따뜻한 연말 보내세요.']
+    : [`${call ? call + ', ' : ''}한 해 끝나 가니까 생각나서 편지 써.`, mem, '올해 옆에 있어 줘서 고마워. 메리 크리스마스.'];
+  return body.filter(Boolean).join('\n\n') + (input.sender ? `\n\n— ${input.sender}` : '');
 }
 
 /* AI 초안은 문장마다 줄바꿈을 넣어 오기도 한다. 그대로 두면 받는 화면에서
