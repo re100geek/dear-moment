@@ -4,7 +4,7 @@
     <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4" result="n"/>
     <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/>
     <feTurbulence type="fractalNoise" baseFrequency="1.7" seed="9" result="g"/>
-    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.9" result="ga"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.8" result="ga"/>
     <feComposite in="d" in2="ga" operator="in"/>
   </filter>
   <g fill="none" stroke="#D8341F" stroke-linecap="round" filter="url(#c)">

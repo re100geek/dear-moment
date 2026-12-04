@@ -472,3 +472,42 @@ html body .quiz-lock {
 }
 html body .tl__date { font-size: var(--fs-13) !important; color: var(--ink-3) !important; letter-spacing: .02em !important; }
 html body .tl__text { font-size: var(--fs-15) !important; }
+
+/* ================================================================
+   블라인드 비평 수정 (2026-12-04) — 결함 번호는 보고서와 같다
+   ================================================================ */
+/* D1 첫 화면 작은 문구가 자간 1.5px 로 벌어져 '부 담 스 럽 지'처럼 읽힘 */
+html body .hero__fine { letter-spacing: 0 !important; }
+/* D2 번호 도장과 라벨 사이가 29px 로 떨어져 보임(자간 2.7px + 오른쪽 여백 9px) */
+html body .label-no i { margin: 0 !important; padding: 0 !important; letter-spacing: 0 !important; box-sizing: border-box; }
+/* D3 제목 밑 빨간 밑줄이 2px 점선처럼 보임 → 한 번 문지른 굵기로 */
+html body .sec-head .h2::after,
+html body .seal__copy .h2::after { width: 104px; height: 13px; bottom: -2px; }
+/* D4 요금제 시트의 초록 선택 표시 — 강조색은 빨강 하나(R3). 선택은 먹색 테두리로 */
+html body .plan-row.is-on { background: #FFFFFF !important; box-shadow: inset 0 0 0 1.5px var(--line-ink) !important; border-radius: 14px !important; }
+html body .plan-row.is-on .plan-dot { border-color: var(--ink) !important; }
+html body .plan-row.is-on .plan-dot::after,
+html body .plan-row.is-on .plan-dot i { background: var(--ink) !important; }
+html body .check input:checked + .check-box { background: var(--ink) !important; border-color: var(--ink) !important; }
+html body .check input:focus-visible + .check-box { outline-color: var(--red) !important; }
+html body .stamp-count { color: var(--red-ink) !important; }
+html body .stamp-dots i.on { background: var(--red) !important; border-color: var(--red) !important; }
+/* D5 마지막 단계 아래 빈 띠(약 100px) — 섹션 간격 한 값만 남긴다 */
+html body .steps > .step:last-child { padding-bottom: 0 !important; }
+html body .seal__actions { margin-bottom: 0 !important; }
+/* D6 장식 회색(#8A857B, 3.7:1)이 13px 글자에 쓰여 AA 미달 → 4.6:1 로 */
+:root { --ink-4: #7A756C; }
+html body .brand__latin { color: var(--ink-4) !important; }
+/* D7 공유 시트: 캘린더 상자와 '링크 복사' 버튼이 붙어 있음, 링크 무게 글자 11px */
+html body .calcard { margin: 16px 0 !important; padding: 16px !important; }
+html body .share-actions { margin-top: 16px !important; gap: 8px !important; }
+html body .share-meta, html body .share-meta span { font-size: var(--fs-13) !important; color: var(--ink-3) !important; }
+html body .share-url { border-radius: var(--r-in) !important; border: 1.5px solid var(--line) !important; }
+/* D8 요금 카드 '12월 특가'·요금제 시트 분홍 알약이 서로 다른 모양 → 빨강 테두리 알약 하나로 */
+html body .plan-cut {
+  background: #FFFFFF !important; color: var(--red-ink) !important;
+  border: 1px solid var(--red) !important; border-radius: var(--r-pill) !important;
+}
+/* D9 번호 도장이 결 빈틈이 많아 분홍빛으로 흐림 → stamp.svg 결 빈틈을 줄임 (그림 파일 쪽 수정) */
+/* D10 트리 바닥 띠가 흐려 '바닥에 세운' 느낌이 약함 → ground.svg 진하게, 높이 키움 */
+@media (max-width: 899px) { html body .hero__tree::before { height: 34px; bottom: -4px; } }
