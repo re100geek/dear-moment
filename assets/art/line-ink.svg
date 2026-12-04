@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 16" preserveAspectRatio="none">
+  <!-- 크레용 한 획 구분선 — 굵기가 들쭉날쭉하고 결이 비친다 (docs/crayon-paper-texture.md) -->
+  <filter id="c" x="-1%" y="-80%" width="102%" height="260%">
+    <feTurbulence type="fractalNoise" baseFrequency=".9 .7" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="3" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.9" result="ga"/>
+    <feComposite in="d" in2="ga" operator="in"/>
+  </filter>
+  <g fill="none" stroke="#16150F" stroke-linecap="round" filter="url(#c)">
+    <path d="M4 8.5 C220 6.2 430 9.8 640 7.6 S1000 6.4 1196 8.2" stroke-width="2.3" opacity=".78"/>
+    <path d="M30 9.4 C300 8 560 10.2 820 8.4 S1080 8 1170 9" stroke-width="1.2" opacity=".32"/>
+  </g>
+</svg>

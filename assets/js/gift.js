@@ -438,7 +438,7 @@ function paintCineEnvelope() {
   const host = $('#cineEnvArt');
   if (host && !host.firstElementChild) {
     host.innerHTML =
-      '<img class="env2__img" src="assets/art/envelope-pastel.webp?v=4" width="1100" height="827" alt="" decoding="async">';
+      '<img class="env2__img" src="assets/art/envelope-pastel.webp?v=5" width="1100" height="827" alt="" decoding="async">';
   }
 }
 
