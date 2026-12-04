@@ -79,7 +79,7 @@ export function countdown(target = OPEN_AT, from = new Date()) {
   const hours = Math.floor(diff / 3600000) % 24;
   const mins = Math.floor(diff / 60000) % 60;
   const secs = Math.floor(diff / 1000) % 60;
-  return { diff, days, hours, mins, secs, open: diff === 0 };
+  return { diff, calendarDays: Math.ceil(diff / 86400000), days, hours, mins, secs, open: diff === 0 };
 }
 
 /* url-safe base64 */
@@ -169,7 +169,7 @@ export function sheet({ title = '', body = '', foot = '', cls = '', onMount } = 
   wrap.className = 'sheet-wrap';
   wrap.innerHTML = `
     <div class="sheet-backdrop" data-close></div>
-    <div class="sheet ${cls}" role="dialog" aria-modal="true" aria-label="${esc(title || '안내')}">
+    <div class="sheet ${cls}" role="dialog" tabindex="-1" aria-modal="true" aria-label="${esc(title || '안내')}">
       <div class="sheet-grip" aria-hidden="true"></div>
       ${title ? `<div class="sheet-head"><h2 class="sheet-title">${title}</h2><button class="sheet-x" type="button" aria-label="닫기" data-close>✕</button></div>` : '<button class="sheet-x sheet-x--float" type="button" aria-label="닫기" data-close>✕</button>'}
       <div class="sheet-body">${body}</div>
@@ -188,8 +188,7 @@ export function sheet({ title = '', body = '', foot = '', cls = '', onMount } = 
   document.addEventListener('keydown', onKey);
   requestAnimationFrame(() => wrap.classList.add('is-on'));
   document.body.classList.add('no-scroll');
-  const focusable = wrap.querySelector('button:not([data-close]), input, select, textarea');
-  if (focusable) setTimeout(() => focusable.focus({ preventScroll: true }), 240);
+  wrap.querySelector('[role="dialog"]').focus({ preventScroll: true });
   if (onMount) onMount(wrap, close);
   return { el: wrap, close };
 }

@@ -53,6 +53,13 @@ const fails = [];
 let total = 0;
 const fail = (key, why, text) => { if (fails.length < Number(process.env.LETTER_MAXF || 25)) fails.push(`${key} · ${why}${text ? `\n    ${text.slice(0, 140)}` : ''}`); };
 
+function checkPhrasing(key, body) {
+  const fragment = body.match(/[^.!?\n]*(?:지만요?|는데)(?: [ㅋㅎ]{2,})?\.(?=\s|$)/);
+  if (fragment) fail(key, '독립 말끝 조각', fragment[0].trim());
+  const missedWords = body.match(/말(?:로는|로|씀을?|을)?\s*(?:다\s*)?못/g) || [];
+  if (missedWords.length > 2) fail(key, '말을 못 전했다는 표현 2회 초과', missedWords.join(' / '));
+}
+
 for (const rel of ['teacher', 'mom', 'dad', 'friend', 'lover']) {
   for (const tone of ['warm', 'plain', 'playful']) {
     for (const length of ['short', 'medium', 'long']) {
@@ -67,6 +74,7 @@ for (const rel of ['teacher', 'mom', 'dad', 'friend', 'lover']) {
         try { t = L.buildLetter(gift, { nonce: i }); } catch (e) { fail(key, `예외: ${e.message}`); continue; }
         if (!t || t.length < 200) { fail(key, `너무 짧음 ${t ? t.length : 0}자`); continue; }
         const body = t.replace(/\n—.*$/s, '');
+        checkPhrasing(key, body);
         const sents = body.split(/(?<=[.?!])\s+/);
         const bad = sents.find((s) => BAN_END.test(s + ' '));
         if (bad) fail(key, '일기체 종결', bad);
@@ -103,6 +111,7 @@ for (const [label, g] of EDGE) {
     total++;
     let t;
     try { t = L.buildLetter({ to: g.to || '지우', from: '민서', tone: 'warm', length, nick: { to: '' }, ...g }, { nonce: 1 }); } catch (e) { fail(`경계/${label}/${length}`, `예외: ${e.message}`); continue; }
+    checkPhrasing(label, t.replace(/\n—.*$/s, ''));
     if (!t || t.length < 80) fail(`경계/${label}/${length}`, `너무 짧음 ${t ? t.length : 0}자`, t);
     if (/undefined|null|\{[A-Za-z가-힣]+\}/.test(t)) fail(`경계/${label}/${length}`, '채워지지 않은 자리표시', t.match(/undefined|null|\{[A-Za-z가-힣]+\}/)[0]);
     for (const m of g.episodes) if (!t.includes(m.text.split(/\s+/).slice(0, 2).join(' '))) fail(`경계/${label}/${length}`, '기억 누락');
@@ -114,4 +123,4 @@ if (fails.length) {
   for (const f of fails) console.log(' ✗', f);
   process.exit(1);
 }
-console.log(`편지 검사 통과 — ${total}통 · 예외 0 · 일기체 0 · 오타 0 · 감정 반복 상한 이내 · 기억 누락 0`);
+console.log(`편지 검사 통과 — ${total}통 · 예외 0 · 일기체 0 · 오타 0 · 독립 조각 0 · 지정 어간 2회 초과 0 · 감정 반복 상한 이내 · 기억 누락 0`);

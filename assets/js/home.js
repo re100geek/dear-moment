@@ -139,10 +139,10 @@ snow($('#closingSnow'), 26);
 const OPEN = seasonOpenAt(S.id);
 function tick() {
   const c = countdown(OPEN);
-  const label = c.open ? (isGrad ? '오늘 열림' : '오늘 개봉') : `D-${c.days}`;
+  const label = c.open ? (isGrad ? '오늘 열림' : '오늘 개봉') : `D-${c.calendarDays}`;
   ['#heroDday', '#heroDday2'].forEach(sel => { const n = $(sel); if (n) n.textContent = label; });
   const sd = $('#sealDday');
-  if (sd) sd.textContent = c.open ? '0' : String(c.days);
+  if (sd) sd.textContent = c.open ? '0' : String(c.calendarDays);
 }
 tick();
 setInterval(tick, 30000);

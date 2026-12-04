@@ -378,10 +378,11 @@ function paintTree(newIndex = -1) {
     : '아직 비어 있는 트리예요 · 첫 장식을 달면 여기서부터 자라요';
   const pill = $('#ddayPill');
   const od = parseDate(gift.openAt) || OPEN_AT;
+  /* 개봉일이 지난 뒤에는 D-day 대신 열린 날짜를 보여 준다 */
   if (opened) pill.textContent = `열림 · ${String(od.getMonth() + 1).padStart(2, '0')}.${String(od.getDate()).padStart(2, '0')}`;
   else {
     const c = countdown(od);
-    pill.textContent = c.open ? '오늘 개봉' : `D-${c.days}`;
+    pill.textContent = c.open ? '오늘 개봉' : `D-${c.calendarDays}`;
   }
   $('#stage').classList.toggle('is-open', opened);
 }
