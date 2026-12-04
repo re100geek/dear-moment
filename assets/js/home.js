@@ -180,7 +180,7 @@ if (range && growHost) {
    삐뚤빼뚤하게 다듬은 판본이라, 종이 질감·접힘선·밀납 인장은 원본 그대로다. */
 const envHost = $('#sealEnvelope');
 if (envHost) envHost.innerHTML =
-  '<img class="env-pastel" src="assets/art/envelope-pastel.webp?v=4" width="1100" height="827" alt="붉은 밀납으로 봉인된 편지 봉투" loading="lazy" decoding="async">';
+  '<img class="env-pastel" src="assets/art/envelope-pastel.webp?v=5" width="1100" height="827" alt="붉은 밀납으로 봉인된 편지 봉투" loading="lazy" decoding="async">';
 
 /* ---------- plans ---------- */
 $$('[data-open-plans]').forEach(btn => {

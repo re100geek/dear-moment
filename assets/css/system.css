@@ -1,0 +1,524 @@
+/* ================================================================
+   system.css — 마지막에 읽히는 정돈 층 (2026-12-04)
+   설계: docs/design/2026-12-04-refresh.md
+   앞의 10겹을 지우지 않고, 값만 토큰 하나로 모은다.
+   앞 층이 !important 를 많이 써서 여기서도 같은 무게(html body + !important)로 덮는다.
+   ================================================================ */
+
+:root {
+  --paper: #FFFFFF;
+  --ink: #16150F;
+  --ink-2: #3A372F;
+  --ink-3: #5F5A51;
+  --ink-4: #8A857B;
+  --line: #E8E6E1;
+  --line-ink: #16150F;
+  --red: #D8341F;
+  --red-ink: #A8220F;
+
+  --fs-13: 13px; --fs-15: 15px; --fs-17: 17px; --fs-20: 20px;
+  --fs-24: 24px; --fs-30: 30px; --fs-40: 40px; --fs-56: 56px;
+
+  --r-in: 10px;   /* 입력·칩 */
+  --r-card: 18px; /* 카드 */
+  --r-pill: 999px;/* 버튼·알약 */
+
+  --sp-section: clamp(56px, 8vw, 96px);
+  --press: 3px 4px 0 rgba(22, 21, 15, .16);
+
+  --stroke-ink: url("../art/line-ink.svg");
+  --stroke-red: url("../art/line-red.svg");
+}
+
+/* ---------- 헤더 — 검은 직선 대신 크레용 한 획 ---------- */
+html body .nav,
+html body .gnav,
+html body .wizhead { border-bottom: 0 !important; box-shadow: none !important; }
+html body .nav { position: sticky; }
+html body .nav::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: -6px; height: 10px;
+  background: var(--stroke-ink) center / 100% 100% no-repeat;
+  opacity: .32; pointer-events: none;
+}
+/* 'DEARMOMENT' 모노 자간 라벨 → 손글씨 회색 작은 글씨 */
+html body .brand__latin {
+  font-family: var(--hand-body, var(--hand)) !important;
+  font-size: var(--fs-13) !important;
+  letter-spacing: .04em !important;
+  text-transform: none !important;
+  color: var(--ink-4) !important;
+}
+
+/* ---------- 섹션 — 간격 한 값, 구분선은 크레용 한 획 ---------- */
+html body .section {
+  padding-top: var(--sp-section) !important;
+  padding-bottom: var(--sp-section) !important;
+  border-top: 0 !important;
+  position: relative;
+}
+html body .section + .section::before {
+  content: "";
+  position: absolute; top: 0; left: 50%;
+  width: min(1240px - 2 * clamp(18px, 4.2vw, 44px), calc(100% - 2 * clamp(18px, 4.2vw, 44px)));
+  height: 10px; transform: translateX(-50%);
+  background: var(--stroke-ink) center / 100% 100% no-repeat;
+  opacity: .26; pointer-events: none;
+}
+html body .steps,
+html body .faq { border-top: 0 !important; }
+
+/* 섹션 머리 — 번호는 크레용 도장, 제목 아래 빨간 크레용 밑줄 */
+html body .label-no {
+  display: inline-flex !important; align-items: center; gap: 10px;
+  font-size: var(--fs-15) !important; color: var(--ink-3) !important;
+  margin: 0 0 14px !important;
+}
+html body .label-no i {
+  display: inline-grid !important; place-items: center;
+  width: 44px !important; height: 44px !important;
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  background: url("../art/stamp.svg") center / 100% 100% no-repeat !important;
+  color: var(--red-ink) !important; font-style: normal;
+  font-size: var(--fs-15) !important; line-height: 1 !important;
+  transform: rotate(var(--stamp-r, -4deg));
+}
+html body #how { --stamp-r: -5deg; }
+html body #seal { --stamp-r: 4deg; }
+html body #price { --stamp-r: -2deg; }
+html body #faq { --stamp-r: 6deg; }
+
+html body .sec-head .h2,
+html body .seal__copy .h2 {
+  font-size: clamp(var(--fs-24), 6.4vw, var(--fs-40)) !important;
+  margin: 0 !important; padding-bottom: 14px; position: relative;
+}
+html body .sec-head .h2::after,
+html body .seal__copy .h2::after {
+  content: "";
+  position: absolute; left: -2px; bottom: 0;
+  width: 88px; height: 9px;
+  background: var(--stroke-red) left center / 100% 100% no-repeat;
+  transform: rotate(-1.2deg);
+}
+html body .sec-head .lead,
+html body .seal__copy .lead { margin-top: 14px !important; color: var(--ink-3) !important; }
+html body .sec-head { margin-bottom: 32px !important; border-bottom: 0 !important; }
+
+/* ---------- 버튼 — 알약 하나, 그림자 하나 ---------- */
+html body .btn {
+  border-radius: var(--r-pill) !important;
+  min-height: 48px;
+}
+html body .btn--ink {
+  background: var(--ink) !important; color: #FFFFFF !important;
+  border: 1.5px solid var(--ink) !important;
+  box-shadow: var(--press) !important;
+}
+html body .btn--paper {
+  background: #FFFFFF !important; color: var(--ink) !important;
+  border: 1.5px solid var(--line-ink) !important;
+  box-shadow: var(--press) !important;
+}
+html body .btn--ghost {
+  border: 1.5px solid var(--line) !important; box-shadow: none !important;
+  color: var(--ink-2) !important;
+}
+html body .btn:active { box-shadow: none !important; transform: translate(2px, 3px); }
+
+/* ---------- 만드는 법 — 아이콘 동그라미 그림자 없앰, 단계 사이 크레용 선 ---------- */
+html body .step {
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  padding: 24px 0 !important; position: relative;
+}
+html body .steps > .step + .step::before {
+  content: ""; position: absolute; top: -4px; left: 0; right: 0; height: 8px;
+  background: var(--stroke-ink) center / 100% 100% no-repeat; opacity: .18;
+}
+html body .step__ico {
+  box-shadow: none !important;
+  background: #FFFFFF !important;
+  border: 1.5px solid var(--line) !important;
+}
+html body .step__t { font-size: var(--fs-20) !important; margin-top: 12px !important; }
+
+/* ---------- 요금 카드 — 테두리 한 종류, 모서리 18 ---------- */
+html body .pcard {
+  border: 1.5px solid var(--line) !important;
+  border-radius: var(--r-card) !important;
+  box-shadow: none !important;
+  background: #FFFFFF !important;
+}
+html body .pcard.is-featured {
+  border: 1.5px solid var(--line-ink) !important;
+  box-shadow: none !important;
+}
+/* '가장 많이 골라요' — 빨강 한 가지로 찍은 도장 */
+html body .pcard__flag {
+  background: #FFFFFF !important;
+  color: var(--red-ink) !important;
+  border: 1.5px solid var(--red) !important;
+  border-radius: var(--r-pill) !important;
+  box-shadow: none !important;
+  font-size: var(--fs-13) !important;
+  transform: rotate(-3deg);
+}
+html body .pcard__cut {
+  background: #FFFFFF !important; color: var(--red-ink) !important;
+  border: 1px solid var(--red) !important; border-radius: var(--r-pill) !important;
+  font-size: var(--fs-13) !important;
+}
+html body .price-line-note {
+  border: 1.5px solid var(--line) !important;
+  border-radius: var(--r-card) !important;
+  box-shadow: none !important;
+  padding: 12px 16px !important;
+  font-size: var(--fs-15) !important; line-height: 1.6 !important;
+  color: var(--ink-2) !important;
+  height: auto !important; white-space: normal !important;
+}
+html body .price-foot {
+  font-size: var(--fs-13) !important; line-height: 1.6 !important;
+  color: var(--ink-3) !important; margin-top: 16px !important;
+}
+
+/* ---------- 자주 묻는 질문 ---------- */
+html body .faq__item {
+  border: 1.5px solid var(--line) !important;
+  border-radius: var(--r-card) !important;
+  box-shadow: none !important;
+  background: #FFFFFF !important;
+}
+html body .faq__item[open] { border-color: var(--line-ink) !important; }
+html body .faq__item + .faq__item { margin-top: 12px !important; }
+
+/* ---------- 꼬리말 ---------- */
+html body .foot,
+html body .gfoot { border-top: 0 !important; position: relative; }
+html body .foot::before,
+html body .gfoot::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 10px;
+  background: var(--stroke-ink) center / 100% 100% no-repeat; opacity: .26;
+}
+
+/* ================================================================
+   랜딩 첫 화면 — 워드마크 · 문구 · 트리(바닥 띠 + 봉투) · 버튼이 한 화면에
+   ================================================================ */
+html body .hero__info { border-top: 0 !important; position: relative; }
+
+/* 트리 장면 — 바닥 띠 위에 트리, 봉투를 기대 세운다 */
+html body .hero__tree { position: relative; isolation: isolate; }
+html body .hero__tree::before {
+  content: "";
+  position: absolute; left: 2%; right: 2%; bottom: 0; height: 30px;
+  background: url("../art/ground.svg") center / 100% 100% no-repeat;
+  z-index: -1; pointer-events: none;
+}
+html body .hero__tree::after {
+  content: "";
+  position: absolute; right: 2%; bottom: 8px;
+  width: 30%; aspect-ratio: 1100 / 827;
+  background: url("../art/envelope-pastel.webp?v=5") center / contain no-repeat;
+  transform: rotate(-9deg); transform-origin: 30% 100%;
+  mix-blend-mode: multiply; pointer-events: none;
+}
+/* 졸업 시즌(주머니 그림)에는 봉투를 겹치지 않는다 */
+html body .hero__tree:not(:has(.tree-svg))::after { content: none; }
+
+@media (max-width: 899px) {
+  html body .hero { padding: 12px 0 40px !important; }
+  html body .hero .hero__in { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; }
+  /* 트리와 안내문을 따로 배치하려고 무대 상자를 풀어 준다 */
+  html body .hero__stage { display: contents !important; }
+  html body .hero__in > .wordmark { order: 1; }
+  html body .hero__in > .hero__note { order: 2; }
+  html body .hero__tree { order: 3; }
+  html body .hero__in > .hero__cta { order: 4; }
+  html body .hero__in > .hero__fine { order: 5; }
+  html body .hero__info { order: 6; margin-top: 32px !important; padding-top: 24px !important; }
+  html body .hero__info::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 10px;
+    background: var(--stroke-ink) center / 100% 100% no-repeat; opacity: .26;
+  }
+
+  /* 워드마크 한 줄 */
+  html body .hero .wordmark {
+    display: flex !important; flex-wrap: wrap; align-items: baseline;
+    column-gap: .3em; margin: 4px 0 0 !important; line-height: 1 !important;
+  }
+  html body .hero .wordmark__row,
+  html body .hero .wordmark__row + .wordmark__row {
+    font-size: clamp(34px, 10.6vw, 48px) !important;
+    line-height: 1.12 !important; margin: 0 !important;
+  }
+  html body .hero__note {
+    font-size: clamp(var(--fs-20), 5.8vw, var(--fs-24)) !important;
+    line-height: 1.45 !important; margin: 8px 0 0 !important;
+  }
+  /* 트리 높이 = 남는 세로 공간. 짧은 폰에서도 버튼이 첫 화면 끝에 걸치게 */
+  html body .hero__tree {
+    position: relative !important; left: auto !important; bottom: auto !important; transform: none !important;
+    margin: 4px auto 0 !important; width: 100% !important; max-width: none !important;
+    --th: clamp(220px, calc(100svh - 478px), 420px);
+    height: var(--th) !important;
+    display: flex !important; justify-content: center; align-items: flex-end;
+  }
+  html body .hero__tree .tree-svg,
+  html body .hero__tree svg {
+    height: 100% !important; width: auto !important; max-width: 74% !important;
+    max-height: none !important;
+  }
+  /* 트리를 살짝 왼쪽으로 — 오른쪽에 봉투를 기대 세운다.
+     봉투 크기·자리는 트리 높이(--th)에 맞춰, 짧은 폰에서 트리만 작아지고 봉투가 커 보이지 않게 */
+  html body .hero__tree svg { transform: translateX(calc(var(--th) * -.1)); }
+  html body .hero__tree::after {
+    width: auto; height: calc(var(--th) * .26);
+    right: auto; left: calc(50% + var(--th) * .15); bottom: 10px;
+    transform: rotate(-11deg);
+  }
+  html body .hero__cta { margin-top: 16px !important; gap: 10px !important; }
+  html body .hero__cta .btn { min-height: 50px !important; }
+  html body .hero__fine { margin-top: 10px !important; font-size: var(--fs-15) !important; text-align: center; }
+}
+
+@media (min-width: 680px) and (max-width: 899px) {
+  html body .hero__tree { max-width: 480px !important; justify-self: center; }
+}
+@media (min-width: 900px) {
+  html body .hero__tree::before { bottom: 5%; }
+  html body .hero__tree::after { width: 20%; right: -3%; bottom: calc(5% + 4px); }
+}
+/* 넓은 화면 — 트리 오른쪽 여백이 넉넉하니 봉투를 선물과 겹치지 않게 바깥으로 */
+@media (min-width: 1280px) {
+  html body .hero__tree::after { width: 22%; right: -21%; bottom: calc(5% + 2px); }
+  html body .hero__tree::before { right: -24%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .btn:active { transform: none; }
+}
+
+/* ---------- 작은 글씨 바닥값 — 13px 아래로 내려가지 않는다 ---------- */
+html body .seal__count span,
+html body .info__open,
+html body .info__p s { font-size: var(--fs-13) !important; color: var(--ink-3) !important; }
+
+/* ---------- 봉인 섹션 — 좁은 화면에서는 번호·제목이 먼저, 봉투는 그 아래 ---------- */
+@media (max-width: 899px) {
+  html body .seal { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 32px !important; }
+  html body .seal__copy { order: 1 !important; }
+  html body .seal__art { order: 2 !important; margin: 0 !important; }
+}
+
+/* ================================================================
+   만들기 — 카드 안 카드를 걷어 낸다. 패널은 종이 그 자체, 기억 하나만 카드
+   ================================================================ */
+html body .panel {
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  background: transparent !important;
+  padding: 8px 0 24px !important;
+}
+html body .panel__eyebrow {
+  font-size: var(--fs-15) !important; color: var(--red-ink) !important; letter-spacing: .02em !important;
+}
+html body .wiz__h { font-size: clamp(var(--fs-30), 8vw, var(--fs-40)) !important; }
+html body .wiz__sub { color: var(--ink-3) !important; }
+
+/* 기억 카드·안내 상자·잠금·봉인 상자 — 테두리 한 종류, 모서리 18, 흐린 그림자 없음 */
+html body .ep-list > *,
+html body .mem-tip,
+html body .lockbox,
+html body .publish,
+html body .letter-trust,
+html body .quiz-preview,
+html body .letter-paper {
+  border: 1.5px solid var(--line) !important;
+  border-radius: var(--r-card) !important;
+  box-shadow: none !important;
+  background: #FFFFFF !important;
+}
+html body .mem-tip { background: #FFFFFF !important; border-style: dashed !important; }
+html body .add-ep {
+  border: 1.5px dashed var(--ink-4) !important; border-radius: var(--r-card) !important;
+  box-shadow: none !important; min-height: 52px;
+}
+
+/* 입력·칩 — 모서리 10, 터치 44px */
+html body .input,
+html body textarea.input,
+html body select.input {
+  border: 1.5px solid var(--line) !important;
+  border-radius: var(--r-in) !important;
+  box-shadow: none !important;
+  font-size: var(--fs-17) !important;
+}
+html body .input:focus,
+html body .input:focus-visible {
+  border-color: var(--line-ink) !important;
+  outline: 2px solid rgba(216, 52, 31, .22) !important; outline-offset: 1px;
+}
+html body .chip {
+  min-height: 44px !important;
+  border: 1.5px solid var(--line) !important;
+  border-radius: var(--r-in) !important;
+  font-size: var(--fs-15) !important;
+  color: var(--ink-2) !important;
+  background: #FFFFFF !important;
+}
+html body .chip[aria-pressed="true"],
+html body .chip.is-on {
+  border-color: var(--red) !important;
+  color: var(--red-ink) !important;
+  background: #FFFFFF !important;
+}
+
+/* 단계 표시 — 누르는 탭이 아니라 표시라서 높이는 36. 슬라이딩 알약(.wizsteps__pill)이 현재 단계 */
+html body .wizsteps li {
+  height: 36px !important;
+  border: 1.5px solid var(--line) !important;
+  border-radius: var(--r-pill) !important;
+  box-shadow: none !important;
+  font-size: var(--fs-15) !important;
+}
+html body .wizsteps li span { font-size: var(--fs-13) !important; }
+html body .wizsteps li.is-done { background: #FFFFFF !important; color: var(--ink-3) !important; }
+html body .wizsteps li.is-on { color: var(--red-ink) !important; }
+html body .wizsteps__pill { border-radius: var(--r-pill) !important; box-shadow: none !important; }
+html body .wizfoot { border-top: 0 !important; position: relative; }
+html body .wizfoot::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 10px;
+  background: var(--stroke-ink) center / 100% 100% no-repeat; opacity: .26;
+}
+html body .plan-chip { min-height: 40px !important; border-radius: var(--r-pill) !important; font-size: var(--fs-13) !important; }
+html body .plan-chip span, html body .plan-chip b, html body .plan-chip__go { font-size: var(--fs-13) !important; }
+
+/* 작은 글씨 바닥값 — 교보손글씨는 13px 아래에서 획이 뭉개진다 */
+html body .label { font-size: var(--fs-15) !important; color: var(--ink) !important; }
+html body .hint,
+html body .ep__no,
+html body .ep__del,
+html body .ep__photo-hint,
+html body .photo-slot__label,
+html body .tool-badge,
+html body .switch__label,
+html body .badge,
+html body .link-btn,
+html body .letter-trust__desc,
+html body .lockbox__note,
+html body .publish__d,
+html body .holdcap,
+html body .toast,
+html body .letter-paper__mark,
+html body .lockbox p,
+html body .publish p { font-size: var(--fs-13) !important; }
+html body .hint, html body .ep__photo-hint, html body .letter-paper__mark { color: var(--ink-3) !important; }
+html body .letter-paper__mark { letter-spacing: .04em !important; text-transform: none !important; }
+html body .badge.badge--pine { background: #FFFFFF !important; color: var(--ink-2) !important; border: 1px solid var(--line) !important; }
+
+/* ================================================================
+   선물 — 헤더·편지 카드·섹션 머리·꼬리말을 같은 토큰으로
+   ================================================================ */
+html body .gnav { position: sticky; }
+html body .gnav::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 10px;
+  background: var(--stroke-ink) center / 100% 100% no-repeat; opacity: .32; pointer-events: none;
+}
+/* 헤더 안 버튼은 한 단계 작게 — 헤더 높이를 밀어 올리지 않게 (터치 영역은 hand-milky 의 ::after 44px) */
+html body .gnav .btn,
+html body .wizhead .btn { min-height: 40px !important; height: 40px !important; padding: 0 16px !important; font-size: var(--fs-15) !important; }
+
+/* 편지 카드 — 흐린 큰 그림자 대신 테두리 하나 */
+html body .vletter {
+  border: 1.5px solid var(--line) !important;
+  border-radius: var(--r-card) !important;
+  box-shadow: none !important;
+}
+html body .vletter__mark,
+html body .vletter__footmark {
+  font-size: var(--fs-13) !important; letter-spacing: .04em !important;
+  text-transform: none !important; color: var(--ink-3) !important;
+}
+html body .vletter__stamp {
+  font-size: var(--fs-13) !important;
+  border: 1.5px solid var(--red) !important; color: var(--red-ink) !important;
+  border-radius: var(--r-in) !important; padding: 4px 8px !important;
+  transform: rotate(3deg);
+}
+
+/* 섹션 머리(작은) — 번호는 도장, 위쪽 검은 직선 대신 크레용 한 획 */
+html body .sec-mini { border-top: 0 !important; position: relative; padding-top: 24px !important; }
+html body .sec-mini::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 10px;
+  background: var(--stroke-ink) center / 100% 100% no-repeat; opacity: .26;
+}
+html body .sec-mini__no {
+  display: inline-grid !important; place-items: center;
+  width: 36px; height: 36px; flex: none;
+  background: url("../art/stamp.svg") center / 100% 100% no-repeat;
+  color: var(--red-ink) !important; font-size: var(--fs-13) !important; font-style: normal;
+  transform: rotate(-4deg);
+}
+html body .sec-mini__t { font-size: var(--fs-24) !important; }
+html body .sec-mini__d { font-size: var(--fs-15) !important; color: var(--ink-3) !important; }
+html body .reply { border-top: 0 !important; border-bottom: 0 !important; }
+
+/* 잠금·봉인 카드 */
+html body .lockcard,
+html body .sealcard,
+html body .calcard,
+html body .daily {
+  border: 1.5px solid var(--line) !important;
+  border-radius: var(--r-card) !important;
+  box-shadow: none !important;
+}
+html body .lock-input { border-radius: var(--r-in) !important; border: 1.5px solid var(--line) !important; box-shadow: none !important; }
+html body .lock-input:focus { border-color: var(--line-ink) !important; }
+html body .tl__card,
+html body .orn-card,
+html body .quiz > *,
+html body .quiz-lock {
+  border: 1.5px solid var(--line) !important;
+  border-radius: var(--r-card) !important;
+  box-shadow: none !important;
+}
+html body .tl__date { font-size: var(--fs-13) !important; color: var(--ink-3) !important; letter-spacing: .02em !important; }
+html body .tl__text { font-size: var(--fs-15) !important; }
+
+/* ================================================================
+   블라인드 비평 수정 (2026-12-04) — 결함 번호는 보고서와 같다
+   ================================================================ */
+/* D1 첫 화면 작은 문구가 자간 1.5px 로 벌어져 '부 담 스 럽 지'처럼 읽힘 */
+html body .hero__fine { letter-spacing: 0 !important; }
+/* D2 번호 도장과 라벨 사이가 29px 로 떨어져 보임(자간 2.7px + 오른쪽 여백 9px) */
+html body .label-no i { margin: 0 !important; padding: 0 !important; letter-spacing: 0 !important; box-sizing: border-box; }
+/* D3 제목 밑 빨간 밑줄이 2px 점선처럼 보임 → 한 번 문지른 굵기로 */
+html body .sec-head .h2::after,
+html body .seal__copy .h2::after { width: 104px; height: 13px; bottom: -2px; }
+/* D4 요금제 시트의 초록 선택 표시 — 강조색은 빨강 하나(R3). 선택은 먹색 테두리로 */
+html body .plan-row.is-on { background: #FFFFFF !important; box-shadow: inset 0 0 0 1.5px var(--line-ink) !important; border-radius: 14px !important; }
+html body .plan-row.is-on .plan-dot { border-color: var(--ink) !important; }
+html body .plan-row.is-on .plan-dot::after,
+html body .plan-row.is-on .plan-dot i { background: var(--ink) !important; }
+html body .check input:checked + .check-box { background: var(--ink) !important; border-color: var(--ink) !important; }
+html body .check input:focus-visible + .check-box { outline-color: var(--red) !important; }
+html body .stamp-count { color: var(--red-ink) !important; }
+html body .stamp-dots i.on { background: var(--red) !important; border-color: var(--red) !important; }
+/* D5 마지막 단계 아래 빈 띠(약 100px) — 섹션 간격 한 값만 남긴다 */
+html body .steps > .step:last-child { padding-bottom: 0 !important; }
+html body .seal__actions { margin-bottom: 0 !important; }
+/* D6 장식 회색(#8A857B, 3.7:1)이 13px 글자에 쓰여 AA 미달 → 4.6:1 로 */
+:root { --ink-4: #7A756C; }
+html body .brand__latin { color: var(--ink-4) !important; }
+/* D7 공유 시트: 캘린더 상자와 '링크 복사' 버튼이 붙어 있음, 링크 무게 글자 11px */
+html body .calcard { margin: 16px 0 !important; padding: 16px !important; }
+html body .share-actions { margin-top: 16px !important; gap: 8px !important; }
+html body .share-meta, html body .share-meta span { font-size: var(--fs-13) !important; color: var(--ink-3) !important; }
+html body .share-url { border-radius: var(--r-in) !important; border: 1.5px solid var(--line) !important; }
+/* D8 요금 카드 '12월 특가'·요금제 시트 분홍 알약이 서로 다른 모양 → 빨강 테두리 알약 하나로 */
+html body .plan-cut {
+  background: #FFFFFF !important; color: var(--red-ink) !important;
+  border: 1px solid var(--red) !important; border-radius: var(--r-pill) !important;
+}
+/* D9 번호 도장이 결 빈틈이 많아 분홍빛으로 흐림 → stamp.svg 결 빈틈을 줄임 (그림 파일 쪽 수정) */
+/* D10 트리 바닥 띠가 흐려 '바닥에 세운' 느낌이 약함 → ground.svg 진하게, 높이 키움 */
+@media (max-width: 899px) { html body .hero__tree::before { height: 34px; bottom: -4px; } }

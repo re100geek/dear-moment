@@ -516,24 +516,31 @@ async function runGenerate({ regenerate = false } = {}) {
     res = { ok: false };
   }
 
-  const text = normalizeLetter(
-    res.ok && res.text ? res.text : buildLetter(state, { nonce: state.nonce, clean: state.clean }),
-    state.from
-  );
-
-  ta.value = '';
-  await typeIn(text);
-  state.letter = ta.value;
-  state.letterTouched = true;
-  autosize(); paintLetterMeta(); save();
+  /* 어떤 경우에도 버튼이 '쓰는 중…'에 멈추지 않게 한다 */
+  try {
+    const text = normalizeLetter(
+      res.ok && res.text ? res.text : buildLetter(state, { nonce: state.nonce, clean: state.clean }),
+      state.from
+    );
+    ta.value = '';
+    await typeIn(text);
+    state.letter = ta.value;
+    state.letterTouched = true;
+    autosize(); paintLetterMeta(); save();
+  } catch (e) {
+    console.error('[create] letter failed', e);
+    res = { ok: false, failed: true };
+  }
 
   generating = false;
   genBtn.disabled = false;
   genBtn.textContent = label;
   genStatus.classList.remove('is-busy');
-  genStatus.textContent = res.ok && res.source === 'server'
-    ? '적어주신 기억으로 썼어요.'
-    : '기억 세 줄로 썼어요.';
+  genStatus.textContent = res.failed
+    ? '편지를 쓰지 못했어요. 한 번 더 눌러 주세요.'
+    : res.ok && res.source === 'server'
+      ? '적어주신 기억으로 썼어요.'
+      : '기억 세 줄로 썼어요.';
   updateQuiz();
 }
 
@@ -667,7 +674,7 @@ const makeHold = holdToConfirm($('#makeLink'), {
   onComplete: () => publishGift(makeHold)
 });
 
-async function publishGift(hold) {
+async function publishGift(hold, { upgraded = false } = {}) {
   state.letter = ta.value;
   const gift = collect();
 
@@ -726,7 +733,7 @@ async function publishGift(hold) {
   hold.success('봉인했어요');
   await new Promise(r => setTimeout(r, 460));
   hold.reset();
-  openShare(url, gift, { shortId, reason: shortId ? '' : publishErr });
+  openShare(url, gift, { shortId, reason: shortId ? '' : publishErr, upgraded });
 }
 
 function openShare(url, gift, meta = {}) {
@@ -736,12 +743,14 @@ function openShare(url, gift, meta = {}) {
 
   /* 무료/유료 차이 한 줄 — 요금제에 적힌 조건과 같은 말로 적는다 */
   const paidPrice = won(priceOf('single').now);
+  /* 무료로 먼저 만들어 보고, 마음에 들면 같은 열쇠로 워터마크 없이 다시 봉인한다 */
   const planLine = gift.plan === 'free'
     ? `
-      <p class="share-plan">
-        <b>무료 체험</b>
-        <span>사진 2장·기억 5줄까지 · 유료 ${esc(paidPrice)}이면 사진·기억 무제한, 퀴즈·BGM까지</span>
-      </p>`
+      <div class="share-up">
+        <p class="share-up__t"><b>무료 체험으로 만들었어요</b><span>받는 편지 아래에 '무료 체험으로 만든 편지'라고 작게 남아요.</span></p>
+        <button type="button" class="btn btn--paper btn--block" id="upgradeSend">${esc(paidPrice)}에 워터마크 없이 보내기</button>
+        <p class="share-up__d">같은 편지·같은 열쇠로 다시 봉인해서 새 링크를 드려요. 사진·기억 무제한, 퀴즈·BGM도 열려요.</p>
+      </div>`
     : `
       <p class="share-plan">
         <b>${esc(PLANS[gift.plan] ? PLANS[gift.plan].name : gift.plan)}</b>
@@ -758,6 +767,7 @@ function openShare(url, gift, meta = {}) {
       <div class="share-url" id="shareUrl">${esc(url)}</div>
       <div class="share-meta"><span>${short ? '짧은 링크 · 서버 저장됨' : `링크 무게 · ${weight} (${kb}KB)`}</span><span>사진 ${photoCount()}장</span></div>
       ${planLine}
+      ${meta.upgraded ? '<p class="share-up__d share-up__d--swap">워터마크 없는 새 링크예요. 앞서 무료 링크를 보냈다면 이 링크를 다시 보내 주세요.</p>' : ''}
       <div class="calcard" id="calCard">
         <span class="calcard__ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/><path d="M9 14.2l2 2 4-4"/></svg>
@@ -812,6 +822,25 @@ function openShare(url, gift, meta = {}) {
     const r = await shareLink(url, `${gift.to}에게 가는 트리`, '12월 25일에 열리는 선물이야.');
     if (r === 'copied') toast('링크를 복사했어요');
     grant();
+  });
+  const upBtn = s.el.querySelector('#upgradeSend');
+  if (upBtn) upBtn.addEventListener('click', () => {
+    track('upgrade_click', { from: 'share', giftId: meta.shortId || gift.id });
+    openPlans({
+      selected: 'single',
+      reason: '워터마크 없이 보내고, 사진·기억도 무제한으로 쓸 수 있어요.',
+      onConfirm: async ({ plan, extra }) => {
+        if (!plan || plan === 'free') return;
+        state.plan = plan;
+        if (extra) store.set('giftcardExtra', extra);
+        store.set('plan', plan);
+        store.del('paidPending');   /* 바로 다시 봉인하므로 '바로 만들기' 탭은 필요 없다 */
+        paintPlan(); renderEps(); save();
+        s.close();
+        toast('워터마크 없이 다시 봉인할게요');
+        await publishGift(makeHold, { upgraded: true });
+      }
+    });
   });
   const keyBtn = s.el.querySelector('#copyKey');
   if (keyBtn) keyBtn.addEventListener('click', async () => {

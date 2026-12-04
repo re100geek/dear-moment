@@ -191,7 +191,11 @@ async function bootDemo() {
 function finishBoot() {
   document.title = `${gift.to}에게 가는 트리 — 디어모먼트`;
   paintCineEnvelope();
-  if (gift.plan === 'free') document.body.classList.add('is-free');
+  if (gift.plan === 'free') {
+    document.body.classList.add('is-free');
+    const wm = $('#letterFree');
+    if (wm) wm.hidden = false;   /* 무료 체험 표시 — 유료로 다시 봉인하면 사라진다 */
+  }
   $('#loading').hidden = true;
   $('#page').hidden = false;
 
@@ -434,7 +438,7 @@ function paintCineEnvelope() {
   const host = $('#cineEnvArt');
   if (host && !host.firstElementChild) {
     host.innerHTML =
-      '<img class="env2__img" src="assets/art/envelope-pastel.webp?v=4" width="1100" height="827" alt="" decoding="async">';
+      '<img class="env2__img" src="assets/art/envelope-pastel.webp?v=5" width="1100" height="827" alt="" decoding="async">';
   }
 }
 
@@ -581,6 +585,7 @@ function showOpened({ animate = true } = {}) {
   paintTree();
   paintOrnaments();
 
+  /* 편지를 비워 둔 채 봉인했으면 기억으로 여기서 쓴다 (buildLetter 는 예외를 던지지 않는다) */
   const letter = normalizeLetter(gift.letter && gift.letter.trim() ? gift.letter : buildLetter(gift), gift.from || '');
   const paras = letter.split(/\n+/).map(p => p.trim()).filter(Boolean).map(p => ({
     text: p,
