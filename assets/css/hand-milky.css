@@ -855,3 +855,16 @@ html, body, body.page-home, body.page-gift, body.page-create, body.page-letter, 
 @media (max-width: 560px) {
   .gnav:has(.paid-tab) .brand__latin { display: none; }
 }
+
+/* ---------------- 터치 영역 (2026-12-04) ----------------
+   390px 실측에서 40px 미만이던 버튼·링크. 겉모양은 그대로 두고 누르는 영역만 44px로 넓힌다. */
+.foot__links a,
+.foot__links .foot__link,
+.gfoot__links .foot__link { display: inline-flex; align-items: center; min-height: 44px; }
+#upgradeBtn, #replayBtn, #planChip, #musicBtn, .paid-tab, .lbook-nav__btn, .q-hint-btn { position: relative; }
+#upgradeBtn::after, #replayBtn::after, #planChip::after, #musicBtn::after, .paid-tab::after,
+.lbook-nav__btn::after, .q-hint-btn::after {
+  content: ''; position: absolute; left: 50%; top: 50%;
+  width: max(100%, 44px); height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
