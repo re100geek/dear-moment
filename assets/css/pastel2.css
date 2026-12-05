@@ -345,7 +345,8 @@ body > * { position: relative; z-index: 1; }
   z-index: 2;
   pointer-events: none;
   border-radius: inherit;
-  background: radial-gradient(58% 46% at 50% 30%, rgba(255, 214, 138, .45), rgba(255, 214, 138, 0) 72%);
+  /* closest-side — 무대 상자 가장자리에서 0이 되어 사각 테두리가 보이지 않는다 (2026-12-06) */
+  background: radial-gradient(closest-side at 50% 44%, rgba(255, 214, 138, .40), rgba(255, 214, 138, 0) 100%);
   opacity: 1;
   transition: opacity .5s var(--ease), background .5s var(--ease);
 }
