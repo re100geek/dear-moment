@@ -55,7 +55,7 @@ python3 -m http.server 8000
 
 ES 모듈을 쓰기 때문에 `file://`로 직접 열면 동작하지 않습니다.
 
-### 잠금 봉투 회귀 검사 (node 18 이상)
+|잠금 봉투 회귀 검사 (node 18 이상)
 
 ```bash
 node tools/envelope-check.mjs      # 또는 npm run check:envelope
@@ -63,6 +63,28 @@ node tools/envelope-check.mjs      # 또는 npm run check:envelope
 
 `#gift=E...` 봉투가 한 글자만 손상돼도 "틀린 열쇠"로 보이던 문제(2026-12-01)의 재발을 막습니다.
 체크섬이 붙기 전·후 링크 호환, 장식 추가 후 재암호화, 질문형 잠금까지 9개 항목을 검사합니다.
+
+### 편지 엔진 검사 (node 18 이상)
+
+```bash
+node tools/letter-check.mjs        # 또는 npm run check:letter
+```
+
+관계 5 × 말투 3 × 분량 3 조합을 2,730통 써 봅니다. 손님에게 실제로 나가는 본문은 서버
+(`dear-moment-worker/worker.js`)가 쓰기 때문에 **프론트와 서버 두 엔진을 함께** 검사합니다.
+일기체 종결·비슷한 문장 반복·선생님 편지의 감정 되풀이·서명줄 유실을 잡습니다.
+엔진을 고친 뒤에는 `python3 ../dear-moment-worker/sync-engine.py` 로 서버 쪽을 맞추고 다시 돌립니다.
+
+### 공유 카드(OG) 검사
+
+```bash
+node tools/og-check.mjs            # 또는 npm run check:og
+```
+
+index·create·gift 의 og/twitter 메타 태그, 페이지별 전용 이미지(1200×630), 그리고 선물 링크에
+`dearmoment-web` 워커가 그 선물 주소를 og:url 로 넣는지까지 확인합니다.
+OG 이미지를 다시 그릴 때는 `tools/og-card.html?v=home|create|gift` 를 1200×630 으로 캡처합니다.
+
 
 ## 폴더 구조
 
