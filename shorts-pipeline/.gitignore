@@ -4,3 +4,5 @@ episodes/*/clips/*.mov
 episodes/*/clips/FIXTURE.txt
 refs/
 analyze/
+__pycache__/
+*.pyc
