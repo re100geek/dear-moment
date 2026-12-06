@@ -1,0 +1,6 @@
+out/
+episodes/*/clips/*.mp4
+episodes/*/clips/*.mov
+episodes/*/clips/FIXTURE.txt
+refs/
+analyze/
