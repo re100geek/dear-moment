@@ -59,6 +59,8 @@ const MEM = {
   friend: L.demoGift().episodes
 };
 const memFor = (rel) => (rel === 'teacher' ? MEM.teacher : rel === 'mom' || rel === 'dad' ? MEM.parent : MEM.friend);
+/* 한 달 안쪽 기억 — 오늘 기준 n일 전 날짜를 만든다 (시기 어림이 '연말'·'12월쯤'으로 굳지 않는지 검사) */
+const recent = (n) => { const t = new Date(); t.setDate(t.getDate() - n); return t.toISOString().slice(0, 10); };
 
 const BAN_END = /(했다|였다|이었다|이다|것이다|법이다|않는다)\.(\s|$)/;
 const TYPOS = [/그려랐/, /선생님는/, /다시 꺼내볼 테니까 다시 꺼내볼게요/, /(.)\1이 보고 싶/];
@@ -192,7 +194,11 @@ function runEngine(name, build) {
     ['기억 1개', { rel: 'teacher', episodes: [MEM.teacher[0]] }],
     ['긴 기억', { rel: 'mom', episodes: [{ date: '2026-03-02', text: '아침에 늦잠 자서 허둥지둥 나가는데 현관에서 우산이랑 도시락이랑 버스 카드까지 챙겨서 뛰어나와 준 날 '.repeat(2).trim() }] }],
     ['형제', { rel: 'sibling', episodes: MEM.friend }],
-    ['기타 존댓말', { rel: 'other', to: '김부장님', episodes: MEM.teacher }]
+    ['기타 존댓말', { rel: 'other', to: '김부장님', episodes: MEM.teacher }],
+    ['한 달 안쪽 기억', { rel: 'friend', episodes: [
+      { date: recent(2), text: '편의점 앞에서 라면 먹은 날' },
+      { date: recent(20), text: '체육관에서 농구한 날' }
+    ] }]
   ];
   for (const [label, g] of EDGE) {
     for (const length of ['short', 'medium', 'long']) {
@@ -200,6 +206,8 @@ function runEngine(name, build) {
       let t;
       try { t = build({ to: g.to || '지우', from: '민서', tone: 'warm', length, nick: { to: '' }, ...g }, 1); } catch (e) { fail(`경계/${label}/${length}`, `예외: ${e.message}`); continue; }
       checkPhrasing(label, t.replace(/\n—.*$/s, ''));
+      /* 2026-12-06 — 한 달 안쪽 기억은 '얼마 전/며칠 전'으로 읽혀야 한다 */
+      if (label === '한 달 안쪽 기억' && !/(며칠 전|얼마 전)/.test(t)) fail(`경계/${label}/${length}`, '한 달 안쪽 기억이 얼마 전으로 어림되지 않음', t.slice(0, 100));
       if (!t || t.length < 80) fail(`경계/${label}/${length}`, `너무 짧음 ${t ? t.length : 0}자`, t);
       if (/undefined|null|\{[A-Za-z가-힣]+\}/.test(t)) fail(`경계/${label}/${length}`, '채워지지 않은 자리표시', t.match(/undefined|null|\{[A-Za-z가-힣]+\}/)[0]);
       for (const m of g.episodes) if (!t.includes(m.text.split(/\s+/).slice(0, 2).join(' '))) fail(`경계/${label}/${length}`, '기억 누락');
