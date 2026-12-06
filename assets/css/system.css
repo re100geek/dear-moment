@@ -602,7 +602,7 @@ html body .cordhint {
   line-height: 1;
   letter-spacing: -.01em;
   transform: rotate(-7deg);
-  text-shadow: 0 1px 0 #fff, 0 0 6px #fff;
+  text-shadow: 0 1px 0 #fff, 0 0 3px #fff, 0 0 10px #fff;
   opacity: 1;
   transition: opacity .3s var(--ease), transform .3s var(--ease);
   pointer-events: none;

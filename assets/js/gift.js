@@ -1199,6 +1199,11 @@ function bind() {
         hint.classList.add('is-off');
         try { localStorage.setItem('hangru.cordhint', '1'); } catch { /* 저장 실패 무시 */ }
       }, { once: true });
+      /* 스크롤하면 힌트는 물러난다 — 줄은 위에 붙어 있어도 글씨가 나무를 가리지 않게 */
+      const hideOnScroll = () => {
+        if (window.scrollY > 40) { hint.classList.add('is-off'); window.removeEventListener('scroll', hideOnScroll); }
+      };
+      window.addEventListener('scroll', hideOnScroll, { passive: true });
     }
   }
 
