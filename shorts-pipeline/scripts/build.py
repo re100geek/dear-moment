@@ -357,10 +357,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 def make_band(W: int, H: int, out_png: Path) -> None:
     """자막 아래에 까는 종이 띠. 위쪽은 투명, 아래로 갈수록 흰색."""
     from PIL import Image
-    band_h = int(H * 0.34)
+    band_h = int(H * 0.30)
     img = Image.new("RGBA", (W, band_h), (255, 255, 255, 0))
     px = img.load()
-    ramp = max(1, int(H * 0.100))
+    ramp = max(1, int(H * 0.060))
     for y in range(band_h):
         if y < ramp:
             a = int(250 * (y / ramp) ** 1.2)
