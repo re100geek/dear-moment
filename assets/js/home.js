@@ -176,11 +176,11 @@ if (range && growHost) {
 }
 
 /* ---------- 봉인 봉투 일러스트 ----------
-   손으로 그린 오일파스텔 봉투 그림을 그대로 쓴다. 테두리만 아이 손그림처럼
-   삐뚤빼뚤하게 다듬은 판본이라, 종이 질감·접힘선·밀납 인장은 원본 그대로다. */
+   손으로 그린 파스텔 봉투 그림(assets/art/envelope-pastel.webp)을 그대로 쓴다.
+   2026-12-06부터는 숏폼 B-roll 의 분홍 꽃 봉투(br-01) 판본이다. */
 const envHost = $('#sealEnvelope');
 if (envHost) envHost.innerHTML =
-  '<img class="env-pastel" src="assets/art/envelope-pastel.webp?v=5" width="1100" height="827" alt="붉은 밀납으로 봉인된 편지 봉투" loading="lazy" decoding="async">';
+  '<img class="env-pastel" src="assets/art/envelope-pastel.webp?v=6" width="1100" height="827" alt="분홍 꽃 봉투에 붉은 밀납으로 봉인된 편지" loading="lazy" decoding="async">';
 
 /* ---------- plans ---------- */
 $$('[data-open-plans]').forEach(btn => {

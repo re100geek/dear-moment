@@ -218,7 +218,7 @@ html body .hero__tree::after {
   content: "";
   position: absolute; right: 2%; bottom: 8px;
   width: 30%; aspect-ratio: 1100 / 827;
-  background: url("../art/envelope-pastel.webp?v=5") center / contain no-repeat;
+  background: url("../art/envelope-pastel.webp?v=6") center / contain no-repeat;
   transform: rotate(-9deg); transform-origin: 30% 100%;
   mix-blend-mode: multiply; pointer-events: none;
 }
@@ -438,11 +438,61 @@ html body .vletter__footmark {
   font-size: var(--fs-13) !important; letter-spacing: .04em !important;
   text-transform: none !important; color: var(--ink-3) !important;
 }
+
+/* ---------- 편지 카드 — 숏폼 스틸(ep01-14.5) 구도로 맞춘 판 (2026-12-06) ----------
+   · 순백 종이, 은은한 테두리, 위쪽 `○○에게` + 오른쪽 위 사각 날짜 배지
+   · 괘선은 줄간격과 같은 주기(32/34px)로 그어 글줄이 괘선에 앉게 한다 */
+html body .vletter {
+  border-color: var(--line) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 22px 44px -38px rgba(22, 21, 15, .38) !important;
+  background: #FFFFFF !important;
+}
+html body .vletter__head {
+  border-bottom: 1px solid var(--line) !important;
+}
+/* 날짜 배지 — 네모 테두리 우표, 붉은 점은 쓰지 않는다 */
 html body .vletter__stamp {
-  font-size: var(--fs-13) !important;
-  border: 1.5px solid var(--red) !important; color: var(--red-ink) !important;
-  border-radius: var(--r-in) !important; padding: 4px 8px !important;
-  transform: rotate(3deg);
+  display: inline-flex !important;
+  align-items: center !important;
+  font-size: 12.5px !important;
+  line-height: 1.1 !important;
+  letter-spacing: .14em !important;
+  color: #8B857A !important;
+  border: 1px solid rgba(22, 21, 15, .82) !important;
+  border-radius: 2px !important;
+  padding: 5px 6px 5px 8px !important;
+  background: #FFFFFF !important;
+  transform: none !important;
+  flex: none;
+  white-space: nowrap;
+}
+/* 괘선 — 주기 = 줄간격. --vlh 를 줄간격과 함께 바꾼다 */
+html body .vletter__body {
+  --vlh: 34px;
+  padding-bottom: 0 !important;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0, transparent calc(var(--vlh) - 1px),
+    #E8E6E1 calc(var(--vlh) - 1px), #E8E6E1 var(--vlh)
+  ) !important;
+}
+@media (max-width: 560px) {
+  html body .vletter__body { --vlh: 32px; }
+}
+/* 문단 아래 여백도 괘선 주기와 같게 — 문단이 넘어가도 글줄이 괘선에 앉는다 */
+html body .vletter__body p {
+  margin-bottom: var(--vlh) !important;
+}
+html body .vletter__body p:last-child { margin-bottom: 0 !important; }
+/* 서명 — 오른쪽 정렬, 괘선 위에 한 줄 비우고 */
+html body .vletter__body .is-sign {
+  text-align: right !important;
+  color: var(--ink-2) !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  letter-spacing: inherit !important;
+  padding-right: 4px !important;
 }
 
 /* 섹션 머리(작은) — 번호는 도장, 위쪽 검은 직선 대신 크레용 한 획 */

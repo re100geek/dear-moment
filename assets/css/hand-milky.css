@@ -349,9 +349,9 @@ p, li, dd, dt, blockquote { font-size: 1.03em; }
 .plan-orig, .plan-price .plus { font-size: 12.5px !important; }
 
 /* ---------------- 봉투 그림 (손 그림 파스텔) ----------------
-   2026-12-03: 봉투는 손으로 그린 파스텔 그림(assets/art/envelope-pastel.webp)을 그대로 쓴다.
-   종이 질감·접힘선·밀납 인장은 원본 픽셀이고, 테두리만 아이 손그림처럼 삐뚤빼뚤하게
-   다듬어 순백 배경 위에 얹었다. */
+   2026-12-06: 숏폼 B-roll 의 분홍 꽃 봉투 그림(br-01)을 웹 자산으로 다듬어 넣었다.
+   같은 1100×827 구도라 자리·크기는 그대로이고, 바탕만 투명으로 정리했다.
+   밀납 인장 중심은 그림의 49.7% / 58.0%, 지름 19.7% 자리다. */
 .seal__env, .seal__art { background: transparent !important; }
 .env-pastel {
   display: block;
@@ -415,9 +415,9 @@ p, li, dd, dt, blockquote { font-size: 1.03em; }
 
 /* 인장 버튼 = 그림 속 밀납 자리 */
 .env2__seal {
-  left: 50% !important;
-  top: 61.5% !important;
-  width: 19.6% !important;
+  left: 49.7% !important;
+  top: 58% !important;
+  width: 19.7% !important;
   height: auto !important;
   aspect-ratio: 1;
   margin: 0 !important;
@@ -719,8 +719,8 @@ html, body, body.page-home, body.page-gift, body.page-create, body.page-letter, 
 /* ---------------- 개봉 화면: 어디를 누르는지 가리키는 손그림 화살표 ---------------- */
 .env2__point {
   position: absolute;
-  left: 63%;
-  top: 63.5%;
+  left: 44%;
+  top: 58.4%;
   width: min(30%, 120px);
   pointer-events: none;
   z-index: 6;
@@ -728,6 +728,10 @@ html, body, body.page-home, body.page-gift, body.page-create, body.page-letter, 
   animation: dmPoint 1.9s ease-in-out infinite;
 }
 .env2__point svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* 넓은 화면에서는 봉투도 인장도 커진다 — 화살표가 인장을 가리지 않게 오른쪽 아래로 */
+@media (min-width: 760px) {
+  .env2__point { left: 51.5%; top: 61%; width: min(22%, 120px); }
+}
 .env2__point b {
   position: absolute;
   left: 46%;
