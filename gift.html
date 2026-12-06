@@ -38,7 +38,7 @@
 <link rel="stylesheet" href="assets/css/motion-ux.css">
 <link rel="stylesheet" href="assets/css/pastel2.css?v=20261203q">
 <link rel="stylesheet" href="assets/css/hand-milky.css?v=20261206a">
-<link rel="stylesheet" href="assets/css/system.css?v=20261206a">
+<link rel="stylesheet" href="assets/css/system.css?v=20261206b">
 </head>
 <body class="page-gift">
 
@@ -83,10 +83,20 @@
             <span class="stage__pill" id="ddayPill">D-24</span>
             <span class="stage__pill" id="whoPill">지우의 트리</span>
           </div>
-          <button type="button" class="pullcord" id="pullCord" aria-pressed="true" aria-label="트리 조명 끄기">
-            <span class="pullcord__cord" aria-hidden="true"></span>
-            <span class="pullcord__knob" aria-hidden="true"></span>
-          </button>
+          <!-- 조명 줄은 무대 위에 그대로 두되, 스크롤해도 화면 위쪽에 붙어 있게 sticky 레일에 건다 -->
+          <div class="cordrail" id="cordRail">
+            <button type="button" class="pullcord" id="pullCord" aria-pressed="true" aria-label="트리 조명 끄기">
+              <span class="pullcord__cord" aria-hidden="true"></span>
+              <span class="pullcord__knob" aria-hidden="true"></span>
+            </button>
+            <span class="cordhint" id="cordHint" aria-hidden="true">
+              <em>당겨 봐!</em>
+              <svg viewBox="0 0 64 44" width="52" height="36" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <path d="M4 6c14 2 27 9 36 20"/>
+                <path d="M33 30c4 .4 7 .8 10 1.2M40 22c1.6 3 3 6 4.2 9.2"/>
+              </svg>
+            </span>
+          </div>
           <div class="snow" id="gSnow" aria-hidden="true"></div>
           <div id="treeHost" class="gstage__tree"></div>
           <p class="stage__cap" id="treeCap">장식 1개</p>
@@ -177,7 +187,7 @@
           </header>
           <div class="vletter__body" id="letterBody"></div>
           <footer class="vletter__foot">
-            <span class="vletter__footmark"><span class="vletter__seal" id="letterSeal" aria-hidden="true"></span><span class="vletter__mark">DearMoment</span></span>
+            <span class="vletter__footmark"><span class="vletter__seal" id="letterSeal" aria-hidden="true"></span><span class="vletter__mark">디어모먼트 <span class="vletter__mark-latin">DearMoment</span></span></span>
             <button type="button" class="link-btn vletter__replay" id="replayBtn">개봉 장면 다시 보기</button>
           </footer>
           <p class="vletter__free" id="letterFree" hidden>무료 체험으로 만든 편지 · 디어모먼트</p>
@@ -240,7 +250,7 @@
       <div class="wrap gfoot__in">
         <div>
           <p class="tiny">편지와 사진은 브라우저에서 암호화되어 서버에 보관되고, 열쇠를 가진 사람만 열 수 있어요.</p>
-          <p class="tiny">© 2026 디어모먼트 · @dearmoment_kr · <span class="nowrap">MVP demo</span></p>
+          <p class="tiny">© 2026 디어모먼트 DearMoment · @dearmoment_kr · <span class="nowrap">MVP demo</span></p>
         </div>
         <div class="gfoot__links">
           <button type="button" class="foot__link" id="supportBtn">문의 · 도움말</button>
@@ -319,7 +329,7 @@
   </div>
 </div>
 
-<script type="module" src="assets/js/gift.js?v=20261206a"></script>
+<script type="module" src="assets/js/gift.js?v=20261206b"></script>
 <script type="module" src="assets/js/paid-tab.js?v=20261203q"></script>
 </body>
 </html>

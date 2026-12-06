@@ -572,3 +572,93 @@ html body .plan-cut {
 /* D9 번호 도장이 결 빈틈이 많아 분홍빛으로 흐림 → stamp.svg 결 빈틈을 줄임 (그림 파일 쪽 수정) */
 /* D10 트리 바닥 띠가 흐려 '바닥에 세운' 느낌이 약함 → ground.svg 진하게, 높이 키움 */
 @media (max-width: 899px) { html body .hero__tree::before { height: 34px; bottom: -4px; } }
+
+/* ================================================================
+   선물 — 조명 줄을 화면 위에 고정 (2026-12-06 야간)
+   ================================================================ */
+/* 줄을 무대 안에 절대 배치로 두면 스크롤할 때 윗동이 잘려 나간다.
+   sticky 레일에 걸어 무대가 화면에 있는 동안은 화면 위쪽에 매달린 채로 남는다. */
+html body .poster__stage .gstage > .cordrail {
+  position: sticky;
+  top: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+html body .cordrail > .pullcord { pointer-events: auto; }
+
+/* 처음 한 번 — 손글씨로 '당겨 봐!' + 크레용 화살표 (한 번 당기면 사라진다) */
+html body .cordhint {
+  position: absolute;
+  top: calc(58px + 30px);
+  right: 96px;
+  display: inline-flex;
+  align-items: flex-start;
+  color: var(--red);
+  font-family: var(--hand-body);
+  font-size: 21px;
+  line-height: 1;
+  letter-spacing: -.01em;
+  transform: rotate(-7deg);
+  text-shadow: 0 1px 0 #fff, 0 0 6px #fff;
+  opacity: 1;
+  transition: opacity .3s var(--ease), transform .3s var(--ease);
+  pointer-events: none;
+}
+html body .cordhint em { font-style: normal; white-space: nowrap; }
+html body .cordhint svg { margin: 20px 0 0 6px; transform: rotate(18deg); }
+html body .cordhint.is-off { opacity: 0; transform: rotate(-7deg) translateY(-6px); }
+@media (min-width: 900px) {
+  html body .cordhint { top: calc(58px + 26px); right: 104px; }
+}
+@media (max-width: 640px) {
+  html body .cordhint { font-size: 19px; right: 88px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html body .cordhint em { animation: cordhintBob 2.8s ease-in-out infinite; }
+}
+@keyframes cordhintBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+/* ================================================================
+   요금 — 제목과 카드가 같은 축에서 시작하는 3열 (2026-12-06 야간)
+   ================================================================ */
+/* 예전 쌍 요금제는 820px 상자에 가운데 정렬이라 제목(왼쪽 축)과 어긋났다 */
+html body .price-grid--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+}
+html body .price-line-note { max-width: none; margin: 20px 0 0; text-align: left; }
+html body .price-foot { margin-top: 14px; text-align: left; }
+@media (min-width: 680px) and (max-width: 1023px) {
+  html body .price-grid--three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html body .price-grid--three > .pcard:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 679px) {
+  html body .price-grid--three { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 편지 꼬리말 — 한글 이름과 영문 표기를 나란히 (2026-12-06 야간) */
+html body .vletter__mark { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+html body .vletter__mark-latin { font-size: 11.5px; color: var(--ink-4); letter-spacing: .02em; }
+html body .vletter__mark-latin::before { content: ''; }
+
+/* 요금 카드 — 정가(취소선)를 큰 값 위에 한 줄로 올려 값이 뭉개지지 않게 (2026-12-06 야간) */
+html body .pcard .plan-price { display: block; }
+html body .pcard .plan-was {
+  display: block;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0 !important;
+  color: var(--ink-3) !important;
+  font-variant-numeric: normal !important;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.2px;
+  text-underline-offset: 0;
+}
+html body .pcard.is-featured .plan-price s { color: rgba(255, 255, 255, .55) !important; }
+html body .pcard .pcard__price { align-items: flex-end; }
+html body .pcard .pcard__cut { margin-bottom: 8px; }

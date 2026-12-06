@@ -1188,6 +1188,18 @@ function bind() {
       stage: $('#stage'),
       storageKey: 'hangru.lights.' + giftKey()
     });
+
+    /* 처음 한 번만 뜨는 손글씨 힌트 — 한 번 당기거나 불이 이미 꺼져 있으면 감춘다 */
+    const hint = $('#cordHint');
+    if (hint) {
+      let seen = false;
+      try { seen = localStorage.getItem('hangru.cordhint') === '1'; } catch { /* 저장 실패 무시 */ }
+      if (seen || lights.isOff()) hint.classList.add('is-off');
+      cord.addEventListener('pointerdown', () => {
+        hint.classList.add('is-off');
+        try { localStorage.setItem('hangru.cordhint', '1'); } catch { /* 저장 실패 무시 */ }
+      }, { once: true });
+    }
   }
 
   /* 트리에 달린 사진 장식 — 열쇠로 연 뒤에만 확대 */

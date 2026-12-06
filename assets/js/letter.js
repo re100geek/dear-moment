@@ -109,11 +109,37 @@ function withJosa(word, p) {
   return `${t}${p}`;
 }
 
+function daysSince(y, m, d) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const then = new Date(Number(y), Number(m) - 1, Number(d));
+  return Math.floor((today - then) / 86400000);
+}
+
 function approxWhen(iso, used = new Set(), rnd = Math.random) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
   if (!m) return { text: '어느 날', guess: '어느 날', exact: false };
   const mm = Math.min(12, Math.max(1, Number(m[2])));
   const diff = new Date().getFullYear() - Number(m[1]);
+  /* 한 달 안쪽 기억 — '12월쯤'·'연말'로 어림하면 지금 일처럼 안 읽힌다.
+     (2026-12-06) '0개월 전' 같은 어색한 표현 대신 '얼마 전'으로 */
+  const days = daysSince(m[1], m[2], m[3]);
+  if (days >= 0 && days <= 31) {
+    const lastMonth = (() => {
+      const now = new Date();
+      const y = now.getFullYear(), mo = now.getMonth();
+      return (Number(m[1]) === (mo === 0 ? y - 1 : y)) && (Number(m[2]) === (mo === 0 ? 12 : mo));
+    })();
+    const near = days <= 6 ? ['며칠 전', '얼마 전'] : (lastMonth ? ['얼마 전', '지난달'] : ['얼마 전']);
+    /* 가까운 기억은 '며칠 전'을 먼저 — 같은 편지에서 두 번 나오면 다음 표현으로 */
+    const text = near.find((o) => !used.has(o)) || near[0];
+    used.add(text);
+    const hedge = /(쯤|무렵|즈음|때)$/.test(text) ? text : `${text}쯤`;
+    const lastCh = hedge.slice(-1);
+    const hasBatchim = /[가-힣]/.test(lastCh) ? (lastCh.charCodeAt(0) - 0xac00) % 28 !== 0 : false;
+    const guess = `${rnd() < 0.3 ? '아마 ' : ''}${hedge}${hasBatchim ? '이었나' : '였나'}`;
+    return { text, guess, exact: false };
+  }
   const cores = WHEN_BY_MONTH[mm] || ['그 무렵'];
   const head = yearHead(diff);
   const options = [];
