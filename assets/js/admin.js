@@ -270,7 +270,7 @@ async function load() {
 }
 
 /* ---------------- 시작 ---------------- */
-export function initAdminPage() {
+function initAdminPage() {
   const sheetBtn = document.querySelector('#openSheetBtn');
   if (sheetBtn) sheetBtn.addEventListener('click', openAdmin);
 
