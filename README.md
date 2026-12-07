@@ -28,7 +28,7 @@
 | `/create.html?plan=free` | 3분 위저드 (예시 채우기 버튼 있음) |
 | `/gift.html` | 예시 트리 (봉인 상태) |
 | `/gift.html?open=1225` | 예시 트리 (25일 개봉 상태) |
-| `/?admin=1` | 퍼널 · K-팩터 · 스탬프 성장 대시보드 |
+| `/admin.html` | 무료→유료 3단 퍼널 · 서버 누적 · 이 브라우저 기록 (noindex) |
 | `/?season=graduation` | 2027 졸업·새해 복주머니 테마 미리보기 |
 
 ## 요금제 (12월 특가)
@@ -126,7 +126,7 @@ PRD.md                제품 정의서
 - 열쇠를 맞혔을 때만 `POST /api/gifts/:id/unlock` 이 암호문을 돌려주고, 복호화는 다시 브라우저에서 일어납니다.
 - 장식은 `POST /api/gifts/:id/ornaments` 로 서버에 쌓여서, 같은 링크를 연 사람 모두가 같은 트리를 봅니다(45초 폴링 · `clientId` 중복 방지).
 - 편지 생성은 `POST /api/letter` (Workers AI → OpenRouter → 서버 로컬 엔진). 실패하면 브라우저 엔진으로 즉시 대체합니다. 사용자가 입력하는 API 키는 없습니다.
-- 퍼널 이벤트는 `POST /api/events` 로도 남고, `?admin=1` 대시보드가 `/api/stats` 를 함께 읽습니다. 브라우저 `localStorage` 에는 클릭 횟수만 기록합니다.
+- 퍼널 이벤트는 `POST /api/events` 로도 남고, `/admin.html` 이 `/api/stats` 를 함께 읽습니다. 브라우저 `localStorage` 에는 클릭 횟수만 기록합니다.
 
 API 규격은 `/workspace/dear-moment-worker/INTEGRATION.md` 를 참고하세요.
 

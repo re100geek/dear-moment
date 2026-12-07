@@ -90,7 +90,8 @@ export function resetFunnel() {
 }
 
 /* ---------------- dashboard ---------------- */
-export function openAdmin() {  const m = metrics();
+export function openAdmin() {
+  const m = metrics();
   const max = Math.max(1, ...EVENTS.map(e => m.counts[e.id]));
   const rows = EVENTS.map((e, i) => {
     const v = m.counts[e.id];
@@ -128,7 +129,7 @@ export function openAdmin() {  const m = metrics();
     </div>
     ${kHTML}
     <div class="admin-server" id="admServer">
-      <p class="admin-server__t">서버 · 최근 7일</p>
+      <p class="admin-server__t">서버 · D1 누적 + 최근 7일 이벤트</p>
       <p class="tiny" id="admServerBody">불러오는 중…</p>
     </div>
     <div class="funnel">${rows}</div>
@@ -191,7 +192,7 @@ export function openAdmin() {  const m = metrics();
   return s;
 }
 
-/* 서버(D1) 통계 — 최근 7일 이벤트와 누적 수치 */
+/* 서버(D1) 누적 수치와 최근 7일 이벤트 — 이벤트 이름은 화면 라벨로 바꿔 적는다 */
 async function loadServerStats(wrap) {
   const host = wrap.querySelector('#admServerBody');
   if (!host) return;
@@ -202,6 +203,7 @@ async function loadServerStats(wrap) {
   }
   const t = s.totals || {};
   const events = (s.events || []).slice(0, 8);
+  const label = (name) => (EVENTS.find((e) => e.id === name) || {}).label || name;
   host.innerHTML = `
     <div class="admin-server__row"><span>선물 생성</span><b>${t.gifts || 0}</b></div>
     <div class="admin-server__row"><span>열람</span><b>${t.views || 0}</b></div>
@@ -210,6 +212,6 @@ async function loadServerStats(wrap) {
     <div class="admin-server__row"><span>문의</span><b>${t.support || 0}</b></div>
     <div class="admin-server__row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px">
       <span>7일 이벤트</span>
-      <b>${events.length ? events.map(e => `${esc(e.name)} ${e.n}`).join(' · ') : '없음'}</b>
+      <b>${events.length ? events.map((e) => `${esc(label(e.name))} ${e.n}`).join(' · ') : '없음'}</b>
     </div>`;
 }

@@ -5,24 +5,124 @@
 <meta name="robots" content="noindex,nofollow">
 <title>디어모먼트 · 운영자 대시보드</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F6F2'/%3E%3Cpath d='M16 5l6.4 10.4h-4.2L24 27H8l5.8-11.6H9.6z' fill='%232F7A4E'/%3E%3Ccircle cx='16' cy='4.6' r='1.9' fill='%23DE3B22'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/base.css?v=20261203h">
 <link rel="stylesheet" href="assets/css/extras.css?v=20261203h">
 <link rel="stylesheet" href="assets/css/hand-milky.css?v=20261206a">
+<link rel="stylesheet" href="assets/css/admin.css?v=20261208a">
 </head>
 <body class="page-admin">
 <main class="wrap admin-wrap">
   <div class="admin-head">
-    <h1>운영자 대시보드</h1>
+    <div>
+      <p class="admin-eyebrow">DearMoment · Operator</p>
+      <h1>운영자 대시보드</h1>
+    </div>
     <a class="admin-back" href="./">← 사이트로</a>
   </div>
-  <p class="admin-empty">방문·완성·공유 퍼널은 이 브라우저 기준으로 집계되고, 선물 생성·열람 같은 서버 지표는 아래 대시보드에서 함께 볼 수 있어요. 개인정보와 편지 본문은 저장하지 않습니다.</p>
-  <p style="margin-top:18px"><button type="button" class="btn btn--ink" id="openAdminBtn">성장 대시보드 열기</button></p>
+  <p class="admin-lead">
+    방문해서 무료 편지를 만들고, 선물로 건네고, 유료를 고르기까지 — 최근 7일의 서버 기록을 3단으로 세웁니다.
+    아래 ‘이 브라우저 기록’은 이 기기의 localStorage에만 남고, 편지 본문과 개인정보는 어디에도 저장하지 않아요.
+  </p>
+
+  <!-- 3단 요약 -->
+  <section class="adm-sec" aria-labelledby="funnelTitle">
+    <div class="adm-sec__head">
+      <h2 id="funnelTitle">무료 → 유료 전환 퍼널</h2>
+      <p class="adm-sec__meta" id="funnelMeta" aria-live="polite">최근 7일 · 서버 기록 불러오는 중…</p>
+    </div>
+    <div class="admin-notice admin-notice--info" id="adminNotice" role="status" hidden></div>
+    <div class="stage-grid" id="stageGrid" aria-busy="true">
+      <article class="fstat is-loading">
+        <p class="fstat__no"><span>01</span>1단계</p>
+        <h3 class="fstat__title">방문 · 만들기 시작</h3>
+        <p class="fstat__from">방문 <b>···</b>번 중</p>
+        <p class="fstat__v">···<span>번</span></p>
+        <p class="fstat__cap">만들기 시작</p>
+        <p class="fstat__ratio"><b>···</b> 시작률</p>
+        <div class="fstat__bar"><i style="width:0%"></i></div>
+        <p class="fstat__hint">사이트에 들어온 뒤 3분 만들기 화면을 연 비율</p>
+      </article>
+      <article class="fstat is-loading">
+        <p class="fstat__no"><span>02</span>2단계</p>
+        <h3 class="fstat__title">무료 · 편지 생성</h3>
+        <p class="fstat__from">선물 만들기 시작 <b>···</b></p>
+        <p class="fstat__v">···<span>통</span></p>
+        <p class="fstat__cap">편지 완성</p>
+        <p class="fstat__ratio"><b>···</b> 완성률</p>
+        <div class="fstat__bar"><i style="width:0%"></i></div>
+        <p class="fstat__hint">무료 요금으로 링크까지 만들어진 편지</p>
+      </article>
+      <article class="fstat is-loading">
+        <p class="fstat__no"><span>03</span>3단계</p>
+        <h3 class="fstat__title">선물 공유 · 전환 의향</h3>
+        <p class="fstat__from">선물 완성 <b>···</b></p>
+        <p class="fstat__v">···<span>회</span></p>
+        <p class="fstat__cap">공유</p>
+        <p class="fstat__ratio"><b>···</b> 공유</p>
+        <div class="fstat__bar"><i style="width:0%"></i></div>
+        <p class="fstat__hint">완성한 선물을 복사하거나 전달한 횟수</p>
+      </article>
+    </div>
+    <p class="adm-legend">
+      같은 7일 동안의 ‘횟수’ 기준이에요. 한 사람이 여러 번 하면 비율이 100%를 넘을 수 있어요.
+      방문은 페이지가 열릴 때마다 세고, 유료 플랜 선택은 아직 결제가 아니라 <b>요금제 화면에서 유료를 고른 횟수</b>예요.
+    </p>
+  </section>
+
+  <!-- 서버 누적 -->
+  <section class="adm-sec" aria-labelledby="totalTitle">
+    <div class="adm-sec__head">
+      <h2 id="totalTitle">전체 누적</h2>
+      <div class="adm-sec__tools">
+        <p class="adm-sec__meta">D1 · 전체 기간</p>
+        <button type="button" class="btn btn--ghost btn--sm" id="adminRetry">다시 불러오기</button>
+      </div>
+    </div>
+    <div class="tile-grid" id="totalGrid">
+      <div class="tile is-muted"><span>선물 생성</span><b>—</b><em>불러오는 중…</em></div>
+      <div class="tile is-muted"><span>선물 열람</span><b>—</b></div>
+      <div class="tile is-muted"><span>열쇠 해제</span><b>—</b></div>
+      <div class="tile is-muted"><span>장식</span><b>—</b></div>
+      <div class="tile is-muted"><span>문의</span><b>—</b></div>
+    </div>
+  </section>
+
+  <!-- 7일 이벤트 -->
+  <section class="adm-sec" aria-labelledby="eventTitle">
+    <div class="adm-sec__head">
+      <h2 id="eventTitle">최근 7일 이벤트</h2>
+      <p class="adm-sec__meta">많은 순 · 막대는 가장 큰 값 기준</p>
+    </div>
+    <div class="event-list" id="eventList">
+      <p class="admin-empty">불러오는 중…</p>
+    </div>
+  </section>
+
+  <!-- 이 브라우저 -->
+  <section class="adm-sec" aria-labelledby="localTitle">
+    <div class="adm-sec__head">
+      <h2 id="localTitle">이 브라우저 기록</h2>
+      <p class="adm-sec__meta">localStorage · 최근 7일</p>
+    </div>
+    <div class="tile-grid" id="localGrid">
+      <div class="tile is-muted"><span>방문</span><b>—</b></div>
+      <div class="tile is-muted"><span>선물 만들기 시작</span><b>—</b></div>
+      <div class="tile is-muted"><span>선물 완성</span><b>—</b></div>
+      <div class="tile is-muted"><span>공유</span><b>—</b></div>
+      <div class="tile is-muted"><span>유료 플랜 선택</span><b>—</b></div>
+    </div>
+    <p class="adm-legend" id="localNote">이 브라우저에만 저장돼요.</p>
+    <div class="adm-tools">
+      <button type="button" class="btn btn--paper btn--sm" id="openSheetBtn">브라우저 기록 자세히 · JSON 내보내기</button>
+    </div>
+  </section>
+
+  <noscript>
+    <p class="admin-empty" style="margin-top:32px">자바스크립트를 켜면 지표가 보여요.</p>
+  </noscript>
 </main>
-<script type="module">
-import { openAdmin } from './assets/js/analytics.js';
-document.getElementById('openAdminBtn').addEventListener('click', openAdmin);
-setTimeout(openAdmin, 150);
-</script>
+<script type="module" src="assets/js/admin.js?v=20261208a"></script>
 </body>
 </html>
