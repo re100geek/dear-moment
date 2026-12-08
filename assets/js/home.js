@@ -5,7 +5,7 @@ import { demoGift } from './letter.js';
 import { openPlans, openStampInfo, stampHTML } from './plans.js';
 import { promo } from './promos.js';
 import { season, seasonNow, pouchSVG, seasonOpenAt } from './season.js';
-import { track, openAdmin } from './analytics.js';
+import { track, openAdmin } from './analytics.js?v=20261209a';
 import { openSupport } from './support.js';
 import { seal } from './lock.js';
 

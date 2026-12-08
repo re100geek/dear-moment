@@ -2,7 +2,7 @@
 
 import { sheet, toast, esc, $, store } from './core.js';
 import { PLANS, priceOf, calcTotal, won, promo, savePromo, useTicket, ticketReady, STAMP_GOAL, FLOOR, COUPON } from './promos.js';
-import { track, trackStamp } from './analytics.js';
+import { track, trackStamp } from './analytics.js?v=20261209a';
 
 const GIFT_AMOUNTS = [3000, 5000, 10000];
 

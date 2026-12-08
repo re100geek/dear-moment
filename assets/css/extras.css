@@ -48,6 +48,11 @@
 .funnel-bar { grid-column: 1 / -1; height: 3px; background: var(--bg-soft); border-radius: 3px; overflow: hidden; margin-top: 6px; }
 .funnel-bar i { display: block; height: 100%; background: var(--pine); border-radius: 3px; }
 
+/* 퍼널 단계가 아닌 보조 이벤트 묶음 */
+.funnel-sec { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+.funnel-sec__t { font-size: 12.5px; font-weight: 700; color: var(--ink-2); letter-spacing: -.01em; }
+.funnel-sec__s { font-size: 11px; color: var(--ink-4); line-height: 1.5; margin-top: 2px; }
+
 .stamp-mini-card {
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
   margin-top: 16px; padding: 14px 16px;

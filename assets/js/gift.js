@@ -14,7 +14,7 @@ import { buildLetter, buildQuiz, checkAnswer, addressOf, normalizeLetter, demoGi
 import { openPlans } from './plans.js';
 import { grantReplyCoupon } from './promos.js';
 import { musicBox } from './audio.js';
-import { track } from './analytics.js';
+import { track } from './analytics.js?v=20261209a';
 import { openSupport } from './support.js';
 import { isEnvelope, decodeEnvelope, unseal, patchPublic, publicPart, lockInfo, normalizeSecret } from './lock.js';
 import { getGift, unlockGift, addOrnament, getOrnaments } from './api.js';

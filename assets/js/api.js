@@ -146,11 +146,27 @@ export async function aiLetter({ recipient, sender, relation, nickname, tone, le
 }
 
 /* ---------- 이벤트 · 통계 · 문의 ---------- */
+/* meta 는 서버 스키마와 같은 상한(1024바이트 JSON)을 넘기 전에 여기서 덜어 낸다.
+   넘겨도 서버가 자르지만, 덜린 결과를 보내는 편이 잘린 JSON 조각이 남지 않는다. */
+const META_MAX = 1024;
+
+function fitMeta(meta) {
+  if (!meta || typeof meta !== 'object' || Array.isArray(meta)) return null;
+  const enc = typeof TextEncoder === 'function' ? new TextEncoder() : null;
+  const size = (o) => (enc ? enc.encode(JSON.stringify(o)).length : JSON.stringify(o).length);
+  const out = { ...meta };
+  while (Object.keys(out).length && size(out) > META_MAX) {
+    const keys = Object.keys(out);
+    delete out[keys[keys.length - 1]];
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 export function sendEvent(name, { giftId, meta } = {}) {
   if (!/^[a-z0-9_]{1,40}$/i.test(name)) return;
   call('/api/events', {
     method: 'POST',
-    body: { name, session: sessionId(), giftId: giftId || null, meta: meta || null },
+    body: { name, session: sessionId(), giftId: giftId || null, meta: fitMeta(meta) },
     timeout: 4000
   }).catch(() => {});
 }

@@ -6,6 +6,9 @@ import { sendEvent, getStats } from './api.js';
 
 const KEY = 'funnel';
 
+/* 퍼널 단계 — 배열 순서가 곧 단계 순서다.
+   metrics().steps 와 openAdmin() 의 m.steps[2]·m.steps[4], K-팩터 계산이 이 순서에 걸려 있으니
+   이벤트를 더할 때는 아래 SECONDARY_EVENTS 로 넣는다. */
 export const EVENTS = [
   { id: 'visit', label: '방문', hint: '사이트에 들어온 횟수' },
   { id: 'create_start', label: '선물 만들기 시작', hint: '3분 만들기 화면을 연 수' },
@@ -16,23 +19,63 @@ export const EVENTS = [
   { id: 'paid_intent_click', label: '유료 플랜 선택', hint: '유료 요금제를 고른 수' }
 ];
 
+/* 보조 이벤트 — 세는 값은 쌓지만 퍼널 단계·비율·K-팩터에는 넣지 않는다.
+   화면(gift.js·create.js)이 실제로 부르는 이름은 여기에 있어야 버려지지 않는다. */
+export const SECONDARY_EVENTS = [
+  { id: 'unlock_ok', label: '열쇠 열림', hint: '잠긴 선물을 열쇠·질문으로 연 수' },
+  { id: 'ornament_add', label: '장식 달기', hint: '단체 트리에 장식을 단 수' },
+  { id: 'letter_length', label: '편지 분량 변경', hint: '짧게·보통·길게에서 분량을 바꾼 수' },
+  { id: 'upgrade_click', label: '업그레이드 클릭', hint: '무료 공유 화면에서 유료 전환을 누른 수' }
+];
+
+export const ALL_EVENTS = [...EVENTS, ...SECONDARY_EVENTS];
+
+/* 서버로 보내는 meta 는 숫자·짧은 이름표만. 편지 본문·이름·연락처는 어떤 경로로도 나가지 않는다. */
+const META_KEYS = new Set(['length', 'from', 'plan', 'ratio', 'count', 'step', 'kind', 'ok']);
+const META_MAX_BYTES = 1024;
+const META_TEXT = /^[0-9A-Za-z가-힣_.\- ]{1,24}$/;
+
+function metaBytes(obj) {
+  const json = JSON.stringify(obj);
+  if (typeof TextEncoder === 'function') return new TextEncoder().encode(json).length;
+  return json.length;
+}
+
+export function cleanMeta(meta) {
+  if (!meta || typeof meta !== 'object' || Array.isArray(meta)) return null;
+  const out = {};
+  Object.keys(meta).forEach((k) => {
+    if (!META_KEYS.has(k)) return;
+    const v = meta[k];
+    if (typeof v === 'number' && Number.isFinite(v)) out[k] = Math.round(v * 100) / 100;
+    else if (typeof v === 'boolean') out[k] = v;
+    else if (typeof v === 'string' && META_TEXT.test(v)) out[k] = v;
+  });
+  /* 1024바이트를 넘으면 뒤에서부터 덜어 낸다 (지금 호출부에서는 나오지 않는 방어선) */
+  while (Object.keys(out).length && metaBytes(out) > META_MAX_BYTES) {
+    const keys = Object.keys(out);
+    delete out[keys[keys.length - 1]];
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 function blank() {
   const c = {};
-  EVENTS.forEach(e => { c[e.id] = 0; });
+  ALL_EVENTS.forEach(e => { c[e.id] = 0; });
   return { v: 1, counts: c, stamps: 0, first: null, last: null, days: {} };
 }
 
 export function funnel() {
   const f = store.get(KEY, null);
   if (!f || !f.counts) return blank();
-  EVENTS.forEach(e => { if (typeof f.counts[e.id] !== 'number') f.counts[e.id] = 0; });
+  ALL_EVENTS.forEach(e => { if (typeof f.counts[e.id] !== 'number') f.counts[e.id] = 0; });
   f.stamps = f.stamps || 0;
   f.days = f.days || {};
   return f;
 }
 
 export function track(name, meta) {
-  if (!EVENTS.some(e => e.id === name)) return;
+  if (!ALL_EVENTS.some(e => e.id === name)) return;
   const f = funnel();
   f.counts[name] = (f.counts[name] || 0) + 1;
   const now = new Date();
@@ -42,8 +85,14 @@ export function track(name, meta) {
   f.first = f.first || now.toISOString();
   f.last = now.toISOString();
   store.set(KEY, f);
-  /* 같은 이벤트를 서버(7일 통계)에도 남긴다. 실패해도 화면은 그대로. */
-  sendEvent(name, { giftId: meta && meta.giftId ? String(meta.giftId).slice(0, 16) : null });
+  /* 같은 이벤트를 서버(7일 통계)에도 남긴다. 실패해도 화면은 그대로.
+     예전 호출부의 {meta:{length}} 처럼 한 겹 더 싸인 것도 벗겨서 보낸다. */
+  const m = meta && typeof meta === 'object' && !Array.isArray(meta) ? meta : {};
+  const flat = m.meta && typeof m.meta === 'object' && !Array.isArray(m.meta) ? { ...m.meta, ...m } : m;
+  sendEvent(name, {
+    giftId: flat.giftId ? String(flat.giftId).slice(0, 16) : null,
+    meta: cleanMeta(flat)
+  });
 }
 
 export function trackStamp() {
@@ -113,6 +162,24 @@ export function openAdmin() {
       </div>`;
   }).join('');
 
+  /* 보조 이벤트 — 단계 번호·비율 없이 횟수만. 막대는 보조 이벤트끼리만 견준다. */
+  const secMax = Math.max(1, ...SECONDARY_EVENTS.map(e => m.counts[e.id]));
+  const secRows = SECONDARY_EVENTS.map(e => {
+    const v = m.counts[e.id];
+    return `
+      <div class="funnel-row">
+        <div class="funnel-row__l">
+          <span class="funnel-row__i">·</span>
+          <div>
+            <p class="funnel-row__n">${e.label}</p>
+            <p class="funnel-row__h">${e.hint}</p>
+          </div>
+        </div>
+        <div class="funnel-row__r"><b class="funnel-row__v">${v}</b></div>
+        <div class="funnel-bar"><i style="width:${Math.max(2, (v / secMax) * 100)}%"></i></div>
+      </div>`;
+  }).join('');
+
   const kHTML = `
     <div class="kcard">
       <p class="kcard__t">추정 K-팩터</p>
@@ -133,6 +200,11 @@ export function openAdmin() {
       <p class="tiny" id="admServerBody">불러오는 중…</p>
     </div>
     <div class="funnel">${rows}</div>
+    <div class="funnel-sec">
+      <p class="funnel-sec__t">보조 이벤트</p>
+      <p class="funnel-sec__s">퍼널 단계 계산에는 넣지 않고 횟수만 세요.</p>
+      <div class="funnel">${secRows}</div>
+    </div>
     <div class="stamp-mini-card">
       <div class="stamp-mini-card__l">
         <p class="stamp-mini-card__t">3+1 스탬프 현황</p>
@@ -145,6 +217,7 @@ export function openAdmin() {
     </div>
     <div class="admin-note">
       개인정보와 편지 본문은 저장하지 않아요. 브라우저 localStorage에 <b>클릭 횟수만</b> 기록돼요.
+      서버로도 이벤트 이름·분량 같은 <b>숫자와 짧은 이름표</b>만 가요.
       ${m.first ? `<br>첫 기록 ${esc(new Date(m.first).toLocaleString('ko-KR'))}` : ''}
     </div>
     <div class="admin-actions">
@@ -202,8 +275,8 @@ async function loadServerStats(wrap) {
     return;
   }
   const t = s.totals || {};
-  const events = (s.events || []).slice(0, 8);
-  const label = (name) => (EVENTS.find((e) => e.id === name) || {}).label || name;
+  const events = (s.events || []).slice(0, 12);
+  const label = (name) => (ALL_EVENTS.find((e) => e.id === name) || {}).label || name;
   host.innerHTML = `
     <div class="admin-server__row"><span>선물 생성</span><b>${t.gifts || 0}</b></div>
     <div class="admin-server__row"><span>열람</span><b>${t.views || 0}</b></div>

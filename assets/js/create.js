@@ -6,7 +6,7 @@ import { RULES, polish } from './humanize.js';
 import { openPlans } from './plans.js';
 import { priceOf, won, PLANS, grantPairCoupon, grantReplyCoupon } from './promos.js';
 import { generateLetter } from './ai.js';
-import { track } from './analytics.js';
+import { track } from './analytics.js?v=20261209a';
 import { seasonNow, seasonOpenAt } from './season.js';
 import { seal, publicPart } from './lock.js';
 import { apiAlive, createGift } from './api.js';
@@ -458,7 +458,7 @@ if (lenRow) {
     state.length = next;
     paintLen();
     save();
-    track('letter_length', { meta: { length: next } });
+    track('letter_length', { length: next });
     /* 미리보기를 그 분량으로 바로 다시 쓴다 */
     if (filledEps().length) await runGenerate({ regenerate: true });
   });

@@ -6,7 +6,7 @@
 
 import { esc } from './core.js';
 import { getStats } from './api.js';
-import { EVENTS, funnel, metrics, openAdmin } from './analytics.js';
+import { ALL_EVENTS, funnel, metrics, openAdmin } from './analytics.js?v=20261209a';
 
 const fmt = (n) => Number(n || 0).toLocaleString('ko-KR');
 const DAY = 86400000;
@@ -16,7 +16,7 @@ const kstStamp = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false
 });
 
-const LABEL = Object.fromEntries(EVENTS.map((e) => [e.id, e.label]));
+const LABEL = Object.fromEntries(ALL_EVENTS.map((e) => [e.id, e.label]));
 
 const STAGES = [
   {
@@ -38,7 +38,7 @@ const STAGES = [
   }
 ];
 
-const ZERO = () => Object.fromEntries(EVENTS.map((e) => [e.id, 0]));
+const ZERO = () => Object.fromEntries(ALL_EVENTS.map((e) => [e.id, 0]));
 
 function pct(a, b) {
   return b > 0 ? (a / b) * 100 : null;
@@ -120,7 +120,7 @@ function stageCard(stage, counts, empty) {
 function renderStages(counts) {
   const grid = document.querySelector('#stageGrid');
   if (!grid) return;
-  const empty = !EVENTS.some((e) => (counts[e.id] || 0) > 0);
+  const empty = !ALL_EVENTS.some((e) => (counts[e.id] || 0) > 0);
   grid.classList.remove('is-loading');
   grid.setAttribute('aria-busy', 'false');
   grid.innerHTML = STAGES.map((s) => stageCard(s, counts, empty)).join('');

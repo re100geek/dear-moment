@@ -126,7 +126,7 @@ PRD.md                제품 정의서
 - 열쇠를 맞혔을 때만 `POST /api/gifts/:id/unlock` 이 암호문을 돌려주고, 복호화는 다시 브라우저에서 일어납니다.
 - 장식은 `POST /api/gifts/:id/ornaments` 로 서버에 쌓여서, 같은 링크를 연 사람 모두가 같은 트리를 봅니다(45초 폴링 · `clientId` 중복 방지).
 - 편지 생성은 `POST /api/letter` (Workers AI → OpenRouter → 서버 로컬 엔진). 실패하면 브라우저 엔진으로 즉시 대체합니다. 사용자가 입력하는 API 키는 없습니다.
-- 퍼널 이벤트는 `POST /api/events` 로도 남고, `/admin.html` 이 `/api/stats` 를 함께 읽습니다. 브라우저 `localStorage` 에는 클릭 횟수만 기록합니다.
+- 퍼널 이벤트는 `POST /api/events` 로도 남고, `/admin.html` 이 `/api/stats` 를 함께 읽습니다. 브라우저 `localStorage` 에는 클릭 횟수만 기록합니다. 단계가 아닌 보조 이벤트(`unlock_ok`·`ornament_add`·`letter_length`·`upgrade_click`)는 횟수만 쌓고 단계 비율·K-팩터에는 넣지 않습니다(`SECONDARY_EVENTS`). 서버로 가는 `meta` 는 숫자·짧은 이름표만 1024바이트 이내로 보냅니다.
 
 API 규격은 `/workspace/dear-moment-worker/INTEGRATION.md` 를 참고하세요.
 
