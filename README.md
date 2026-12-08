@@ -85,6 +85,16 @@ index·create·gift 의 og/twitter 메타 태그, 페이지별 전용 이미지(
 `dearmoment-web` 워커가 그 선물 주소를 og:url 로 넣는지까지 확인합니다.
 OG 이미지를 다시 그릴 때는 `tools/og-card.html?v=home|create|gift` 를 1200×630 으로 캡처합니다.
 
+### 퍼널 이벤트 검사
+
+```bash
+node tools/analytics-check.mjs     # 또는 npm run check:analytics
+```
+
+`analytics.js` 를 화면 없이 그대로 불러와, 화면이 부르는 이벤트가 화이트리스트에서 버려지지 않는지,
+`meta` 가 숫자·짧은 이름표만 1024바이트 이내로 가는지(편지 본문·이름·연락처 제외),
+퍼널 단계(`steps[2]`·`steps[4]`)와 K-팩터 공식이 그대로인지를 27개 항목으로 확인합니다.
+
 
 ## 폴더 구조
 
