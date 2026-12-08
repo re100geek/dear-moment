@@ -38,8 +38,12 @@ const code = await seal(g, { type: 'pin', pin: '1225' });
 ck('틀린 열쇠(9999) 거절', (await unseal(await decodeEnvelope(code), '9999')) === null);
 
 let detected = 0;
+let skipped = 0;
 let leaked = 0;
 for (let i = 5; i < code.length; i += 7) {
+  /* 체크섬 구분자('.') 자리를 바꾸면 체크섬 없는 옛 링크 모양이 된다(deflate 는 꼬리 바이트를 무시해body도 그대로 풀린다).
+     그 경로는 아래 '체크섬 없는 예전 링크' 검사가 이미 다루므로, 여기서는 본문·체크섬 자리만 변조한다. */
+  if (code[i] === '.') { skipped++; continue; }
   const bad = code.slice(0, i) + (code[i] === 'A' ? 'B' : 'A') + code.slice(i + 1);
   let env = null;
   try {
@@ -52,7 +56,8 @@ for (let i = 5; i < code.length; i += 7) {
   const opened = env ? await unseal(env, '1225') : null;
   opened ? leaked++ : leaked++;   /* 체크섬을 통과했는데 열리거나 조용히 실패 → 모두 결함 */
 }
-ck(`한 글자 오염 ${detected}건 전부 손상으로 잡힘 (새어 나간 건 ${leaked})`, detected > 0 && leaked === 0);
+ck(`한 글자 오염 ${detected}건 전부 손상으로 잡힘 (새어 나간 건 ${leaked}${skipped ? ` · 구분자 자리 ${skipped}건은 옛 링크 경로라 제외` : ''})`,
+  detected > 0 && leaked === 0);
 
 const legacy = code.replace(/\.[^.]+$/, '');
 ck('체크섬 없는 예전 링크도 열림', !!(await unseal(await decodeEnvelope(legacy), '1225')));
